@@ -5154,3 +5154,26 @@ html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content {
   }
   .mv-atm-dots .mv-atm-dot-active::before { background: currentColor; }
 }
+
+.mv-atm-dots.mv-atm-adaptive {
+  display: flex; flex-direction: column-reverse; align-items: flex-start;
+  max-width: calc(100% - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  padding: 0; border: 0; background: none; overflow: visible; backdrop-filter: none;
+  transition: none;
+}
+.mv-atm-adaptive .mv-atm-toggle {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid #777; border-radius: 50%; background: #19181c; color: #f0ece4; cursor: pointer;
+}
+.mv-atm-adaptive .mv-atm-panel {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  max-width: 100%; box-sizing: border-box; padding: 8px;
+  border-radius: 16px; background: #19181c;
+}
+.mv-atm-adaptive .mv-atm-panel[hidden] { display: none !important; }
+.mv-atm-adaptive button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 600px), (pointer: coarse) {
+  .mv-atm-adaptive .mv-atm-panel { max-height: 50dvh; overflow-y: auto; }
+  .mv-atm-adaptive .mv-atm-panel button { min-width: 44px; min-height: 44px; }
+  .mv-atm-adaptive .mv-atm-dot::before { inset: 16px; }
+}
