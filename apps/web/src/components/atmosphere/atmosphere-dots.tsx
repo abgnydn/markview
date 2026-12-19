@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, useId } from 'react';
 import { Volume2, VolumeX, RefreshCw, Shuffle, Sun, Moon, Monitor, Sunrise, Footprints, Zap, Palette } from 'lucide-react';
 import { useThemeStore, type Atmosphere } from '@/stores/theme-store';
 import {
@@ -38,6 +38,18 @@ export function AtmosphereDots() {
   const mode = useThemeStore((s) => s.mode);
   const setMode = useThemeStore((s) => s.setMode);
   const isLive = atmosphere !== 'none';
+  const [expanded, setExpanded] = useState(false);
+  const panelId = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!expanded) return;
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !dock.current?.contains(event.target)) setExpanded(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [expanded]);
 
   const [muted, setMuted] = useState(() => isAtmosphereMuted());
   const [tintOn, setTintOn] = useState(() => getTimeTintMode() !== 'off');
@@ -115,13 +127,24 @@ export function AtmosphereDots() {
   const ModeIcon = mode === 'dark' ? Moon : mode === 'light' ? Sun : Monitor;
 
   return (
-    <div className="mv-atm-dots" role="group" aria-label="Atmosphere">
+    <div ref={dock} className="mv-atm-dots mv-atm-adaptive" data-expanded={expanded} role="group" aria-label="Atmosphere" onKeyDown={event => {
+      if (event.key === 'Escape' && expanded) {
+        event.stopPropagation();
+        setExpanded(false);
+        trigger.current?.focus();
+      }
+    }}>
+      <button ref={trigger} type="button" className="mv-atm-toggle" aria-label="Atmosphere controls" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(value => !value)}>
+        <Palette size={20} />
+      </button>
+      <div id={panelId} className="mv-atm-panel" hidden={!expanded}>
       {OPTIONS.map((opt) => (
         <button
           key={opt.id}
           type="button"
           aria-label={opt.label}
           title={opt.label}
+          aria-pressed={atmosphere === opt.id}
           className={`mv-atm-dot mv-atm-dot-${opt.id}${atmosphere === opt.id ? ' mv-atm-dot-active' : ''}`}
           onClick={() => {
             setAtmosphere(opt.id);
@@ -216,13 +239,7 @@ export function AtmosphereDots() {
         <Sunrise size={12} />
       </button>
 
-      {/* Collapse handle — the always-visible floating button. On a hover
-          device the rest of the bar is tucked away and unfurls when this is
-          hovered/focused (see .mv-atm-dots collapse in zen.css). Hidden on
-          touch, where the whole bar stays open. */}
-      <span className="mv-atm-handle" aria-hidden="true">
-        <Palette size={13} />
-      </span>
+      </div>
     </div>
   );
 }
