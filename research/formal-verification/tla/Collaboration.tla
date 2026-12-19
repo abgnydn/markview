@@ -30,5 +30,5 @@ TypeOK == /\ known \in [Peers -> SUBSET Updates]
 NoInventedUpdates == \A p \in Peers : known[p] \subseteq issued
 RoomIsolation == \A p \in Peers : \A u \in known[p] : Room[p] = Room[Owner[u]]
 LocalDurability == \A u \in issued : u \in known[Owner[u]]
-MonotonicKnowledge == [] (\A p \in Peers : known[p] \subseteq known'[p])
+MonotonicKnowledge == [][\A p \in Peers : known[p] \subseteq known'[p]]_vars
 ====
