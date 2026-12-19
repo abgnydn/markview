@@ -11,5 +11,5 @@ Next == Edit \/ Save \/ Navigate
 Spec == Init /\ [][Next]_vars
 TypeOK == /\ revision \in 0..MaxRevision /\ saved \in 0..MaxRevision /\ document \in {1, 2}
 SavedNotAhead == saved <= revision
-NoDirtyNavigation == [](document' # document => saved = revision)
+NoDirtyNavigation == [][document' # document => saved = revision]_vars
 ====
