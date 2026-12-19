@@ -6,6 +6,9 @@ on:
       - 'apps/web/visual/**'
       - 'apps/web/playwright.visual.config.ts'
       - '.github/workflows/visual-qa.yml'
+  push:
+    branches: [test/visual-playwright-matrix]
+    paths: ['.github/workflows/visual-qa.yml']
   workflow_dispatch:
     inputs:
       scope:
@@ -17,14 +20,14 @@ permissions:
   contents: read
 jobs:
   capture:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v6
       - uses: oven-sh/setup-bun@v2
@@ -38,13 +41,13 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: visual-browser-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          key: visual-browser-${{ runner.os }}-${{ matrix.browser }}-${{ hashFiles('bun.lock') }}
       - run: bunx playwright install --with-deps ${{ matrix.browser }}
         working-directory: apps/web
-      - run: bunx playwright test -c playwright.visual.config.ts --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/4
+      - run: bunx playwright test -c playwright.visual.config.ts --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/8
         working-directory: apps/web
         env:
-          VISUAL_SCOPE: ${{ inputs.scope }}
+          VISUAL_SCOPE: ${{ inputs.scope || 'full' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -71,7 +74,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: visual-browser-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          key: visual-browser-${{ runner.os }}-chromium-${{ hashFiles('bun.lock') }}
       - run: bunx playwright install --with-deps chromium
         working-directory: apps/web
       - run: bunx playwright test -c playwright.visual.config.ts --project=chromium --grep '390x844 dark|1440x900 light'
