@@ -30,6 +30,16 @@ for (const [width,height] of sizes) for (const theme of ['light','dark'] as cons
     }
     await page.evaluate(async () => { await document.fonts.ready; });
     await expect(page.locator('.content-loading')).toHaveCount(0);
+    const documentText = page.locator('.viewer-content .markdown-content').first();
+    await expect(documentText).toBeVisible();
+    await expect(documentText).toContainText(/\S/);
+    await expect.poll(async () => documentText.evaluate(el => {
+      for (let node: Element | null = el; node; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (Number(style.opacity) < 0.99 || style.visibility !== 'visible') return false;
+      }
+      return true;
+    })).toBe(true);
     const screenshot = await page.screenshot({ animations: 'disabled', path: info.outputPath('viewport.png') });
     await info.attach('viewport', { body: screenshot, contentType: 'image/png' });
     const layout = await page.evaluate(() => ({
