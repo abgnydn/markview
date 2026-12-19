@@ -40,6 +40,14 @@ for (const [width,height] of sizes) for (const theme of ['light','dark'] as cons
       }).filter(el => el.right > innerWidth + 1 || el.left < -1).slice(0, 80),
     }));
     await info.attach('layout', { body: JSON.stringify(layout, null, 2), contentType: 'application/json' });
+    if (item.id !== 'none' && width <= 600) {
+      const toolbar = await page.locator('.mv-atm-dots').boundingBox();
+      expect(toolbar).not.toBeNull();
+      if (toolbar) {
+        expect(toolbar.x).toBeGreaterThanOrEqual(0);
+        expect(toolbar.x + toolbar.width).toBeLessThanOrEqual(width + 1);
+      }
+    }
     expect(layout.overflow, JSON.stringify(layout)).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
   });
