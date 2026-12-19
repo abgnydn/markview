@@ -1,6 +1,9 @@
 ---- MODULE Collaboration ----
 EXTENDS Naturals, FiniteSets
 CONSTANTS Peers, Updates, Room, Owner
+CONSTANTS p1, p2, p3, u1, u2, u3
+RoomMapping == [p \in Peers |-> IF p = p3 THEN 2 ELSE 1]
+OwnerMapping == [u \in Updates |-> IF u = u1 THEN p1 ELSE IF u = u2 THEN p2 ELSE p3]
 VARIABLES known, online, issued
 vars == <<known, online, issued>>
 Init == /\ known = [p \in Peers |-> {}]
