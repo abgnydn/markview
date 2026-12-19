@@ -5099,12 +5099,10 @@ html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content {
   .mv-atm-dots > * { flex-shrink: 0; }
 }
 
-/* The mobile mount has a 14px border: keep the decorative roller within it. */
-@media (max-width: 600px) {
-  html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content::after {
-    left: 0;
-    right: 0;
-  }
+/* Keep the decorative roller within the mount at every viewport width. */
+html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content::after {
+  left: 0;
+  right: 0;
 }
 
 /* Preserve the editorial hierarchy without consuming the narrow reading column. */
