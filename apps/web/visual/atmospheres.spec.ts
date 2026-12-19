@@ -37,7 +37,7 @@ for (const [width,height] of sizes) for (const theme of ['light','dark'] as cons
       offenders: Array.from(document.querySelectorAll('body *')).map(el => {
         const rect = el.getBoundingClientRect();
         return { tag: el.tagName, className: el.getAttribute('class'), left: rect.left, right: rect.right, position: getComputedStyle(el).position };
-      }).filter(el => el.right > innerWidth + 1 || el.left < -1).slice(0, 80),
+      }).filter(el => el.right > innerWidth + 1 && el.left >= 0).sort((a, b) => b.right - a.right).slice(0, 80),
     }));
     await info.attach('layout', { body: JSON.stringify(layout, null, 2), contentType: 'application/json' });
     if (item.id !== 'none' && width <= 600) {
