@@ -2502,11 +2502,9 @@ svg[width="12"] {
   padding: 72px 18px 24px !important;
   background: transparent !important;
   opacity: 0;
-  transform: translateX(8px);
+  transform: none;
   pointer-events: none;
-  transition:
-    opacity var(--zen-duration) var(--zen-ease),
-    transform var(--zen-duration) var(--zen-ease);
+  transition: opacity var(--zen-duration) var(--zen-ease);
   z-index: 30;
   overflow-y: auto;
 }
