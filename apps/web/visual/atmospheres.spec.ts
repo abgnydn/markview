@@ -58,6 +58,26 @@ for (const [width,height] of sizes) for (const theme of ['light','dark'] as cons
             if (overflow < baseline) results.push({ ...details, property, value, overflow });
           }
         }
+        const content = document.querySelector('.viewer-content');
+        const descendants = content ? Array.from(content.querySelectorAll('*')) : [];
+        for (const el of descendants.slice(0, 500)) {
+          const previous = el.getAttribute('style');
+          el.setAttribute('style', (previous ?? '') + ';display:none!important');
+          const overflow = measure();
+          if (previous === null) el.removeAttribute('style'); else el.setAttribute('style', previous);
+          if (overflow < baseline) results.push({ tag: el.tagName, className: el.getAttribute('class') ?? '', right: el.getBoundingClientRect().right, width: el.getBoundingClientRect().width, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, position: getComputedStyle(el).position, overflowX: getComputedStyle(el).overflowX, property: 'descendant-display', value: 'none', overflow });
+        }
+        const probe = document.createElement('style');
+        document.head.append(probe);
+        const pseudo = [];
+        for (const selector of ['.viewer-content', '.viewer-content *']) {
+          for (const part of ['::before', '::after']) {
+            probe.textContent = selector + part + ' { content: none !important; display: none !important; }';
+            pseudo.push({ selector, part, overflow: measure() });
+          }
+        }
+        probe.remove();
+        console.warn('PSEUDO_EXPERIMENTS ' + JSON.stringify(pseudo));
         return { baseline, candidates: candidates.length, results: results.sort((a,b) => a.overflow-b.overflow).slice(0,30) };
       });
       await info.attach('overflow-experiments', { body: JSON.stringify(experiments, null, 2), contentType: 'application/json' });
