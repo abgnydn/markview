@@ -32,7 +32,15 @@ for (const [width,height] of sizes) for (const theme of ['light','dark'] as cons
     await expect(page.locator('.content-loading')).toHaveCount(0);
     const screenshot = await page.screenshot({ animations: 'disabled', path: info.outputPath('viewport.png') });
     await info.attach('viewport', { body: screenshot, contentType: 'image/png' });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    const layout = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      offenders: Array.from(document.querySelectorAll('body *')).map(el => {
+        const rect = el.getBoundingClientRect();
+        return { tag: el.tagName, className: el.getAttribute('class'), left: rect.left, right: rect.right, position: getComputedStyle(el).position };
+      }).filter(el => el.right > innerWidth + 1 || el.left < -1).slice(0, 80),
+    }));
+    await info.attach('layout', { body: JSON.stringify(layout, null, 2), contentType: 'application/json' });
+    expect(layout.overflow, JSON.stringify(layout)).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
   });
 }
