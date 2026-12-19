@@ -5122,3 +5122,35 @@ html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content {
     font-size: 2.7em;
   }
 }
+
+/* The floating strip has a dark surface in both appearance modes. */
+.mv-atm-dots .mv-atm-icon,
+.mv-atm-dots .mv-atm-count { color: #e0dcd5; }
+.mv-atm-dots .mv-atm-icon:hover,
+.mv-atm-dots .mv-atm-icon:focus-visible { color: #fff; background: rgba(255,255,255,.14); }
+.mv-atm-dots .mv-atm-icon.is-on { color: #f0d5ff; }
+.mv-atm-dots .mv-atm-sep { background: rgba(255,255,255,.24); }
+@media (max-width: 600px) {
+  .mv-atm-dots {
+    gap: 6px;
+    padding: 6px 8px;
+    background: rgba(11,10,13,.85);
+  }
+  .mv-atm-dots .mv-atm-icon { min-width: 24px; min-height: 24px; justify-content: center; }
+  .mv-atm-dots .mv-atm-dot {
+    width: 24px;
+    height: 24px;
+    border: 0;
+    position: relative;
+    background: transparent;
+    box-shadow: none;
+  }
+  .mv-atm-dots .mv-atm-dot::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+  .mv-atm-dots .mv-atm-dot-active::before { background: currentColor; }
+}
