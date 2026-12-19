@@ -1,0 +1,9 @@
+// Experimental finite classifier; not a URL parser.
+// Codes 1, 2, 3 represent canonical http, https, mailto.
+// Every other byte represents a rejected classification.
+#[total]
+pub fn accepts(code: u8) -> u8
+    ensures { result ≡ specs.accepts code }
+{
+    if code == 1 { 1 } else if code == 2 { 1 } else if code == 3 { 1 } else { 0 }
+}
