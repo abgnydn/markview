@@ -5086,3 +5086,17 @@ html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content {
   /* mount-sway.ts does not run here; nothing moves, so no layer. */
   html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content { will-change: auto; }
 }
+
+/* Keep every atmosphere control reachable on narrow viewports. */
+@media (max-width: 600px) {
+  .mv-atm-dots,
+  .mv-atm-dots:hover,
+  .mv-atm-dots:focus-within {
+    box-sizing: border-box;
+    max-width: calc(100% - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    flex-wrap: wrap;
+    border-radius: 18px;
+    overflow: visible;
+  }
+  .mv-atm-dots > * { flex-shrink: 0; }
+}
