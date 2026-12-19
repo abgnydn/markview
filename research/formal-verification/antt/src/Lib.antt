@@ -1,0 +1,19 @@
+from std.Nat use ℕ, zero
+from std.Path use refl, ◌≡◌
+
+abbrev pub accepts : ℕ → ℕ
+accepts 1 = 1
+accepts 2 = 1
+accepts 3 = 1
+accepts _ = 0
+
+pub http : accepts 1 ≡ 1
+http = refl
+pub https : accepts 2 ≡ 1
+https = refl
+pub mailto : accepts 3 ≡ 1
+mailto = refl
+pub unknown : accepts 4 ≡ 0
+unknown = refl
+pub empty : accepts zero ≡ 0
+empty = refl
