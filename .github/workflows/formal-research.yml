@@ -21,9 +21,23 @@ jobs:
           ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
           path: upstream-rattle
           persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: |
+            upstream-rattle/antt/target
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: antt-${{ runner.os }}-3237c1496bb7566637d2bacf51c67d8c984d4e56-v1
       - name: Build proof checker
         working-directory: upstream-rattle/antt
         run: cargo build --release -p antt -p antt-core -j 2
+      - uses: actions/cache/save@v6
+        with:
+          path: |
+            upstream-rattle/antt/target
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: antt-${{ runner.os }}-3237c1496bb7566637d2bacf51c67d8c984d4e56-v1
       - name: Check isolated specification
         working-directory: research/formal-verification/antt
         run: |
