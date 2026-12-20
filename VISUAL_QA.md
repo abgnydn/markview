@@ -37,3 +37,5 @@ bun run test:production-visual
 ```
 
 This smoke matrix covers mobile portrait, mobile landscape, tablet and desktop viewports, light and dark themes, and one painting per pack plus None (the deployed counterpart of the PR pilot, not the full painting audit). Artifacts go to `production-visual-results` and `production-visual-report` and are ignored by Git; upload or inspect them locally rather than committing bulk images. Record the deployed revision, browser versions and any defects found. Do not treat this production smoke matrix as a substitute for the local full audit or physical-device testing.
+
+The production Playwright configs disable QUIC for Chromium so runner networks that drop UDP/443 do not surface as `net::ERR_QUIC_PROTOCOL_ERROR`; the smoke checks still exercise the deployed site over TCP. Production visual runs default to half the available CPU cores, capped at four workers (override with `PRODUCTION_VISUAL_WORKERS`).

@@ -32,7 +32,8 @@ for (const [width, height] of sizes) {
         if (!baseURL) throw new Error('Production baseURL is required');
         const appOrigin = new URL(baseURL).origin;
         const errors: string[] = [];
-        const failedRequests: string[] = [];
+        const failedRequests: Array<{ method: string; url: string; error: string }> = [];
+        const finishedUrls = new Set<string>();
         const badResponses: string[] = [];
         const externalRequests: string[] = [];
 
@@ -56,12 +57,23 @@ for (const [width, height] of sizes) {
             // Ignore non-URL request identifiers (for example data: documents).
           }
         });
-        const successfulUrls = new Set<string>();
         page.on('requestfailed', request => {
           try {
             if (new URL(request.url()).origin === appOrigin) {
-              failedRequests.push(`${request.method()} ${request.url()} — ${request.failure()?.errorText ?? 'unknown error'}`);
+              failedRequests.push({
+                method: request.method(),
+                url: request.url(),
+                error: request.failure()?.errorText ?? 'unknown error',
+              });
             }
+          } catch {
+            // Ignore non-URL request identifiers.
+          }
+        });
+        page.on('requestfinished', request => {
+          try {
+            const url = request.url();
+            if (new URL(url).origin === appOrigin) finishedUrls.add(url);
           } catch {
             // Ignore non-URL request identifiers.
           }
@@ -69,12 +81,8 @@ for (const [width, height] of sizes) {
         page.on('response', response => {
           try {
             const url = new URL(response.url());
-            if (url.origin === appOrigin) {
-              if (response.status() >= 400) {
-                badResponses.push(`${response.status()} ${response.url()}`);
-              } else {
-                successfulUrls.add(response.url());
-              }
+            if (url.origin === appOrigin && response.status() >= 400) {
+              badResponses.push(`${response.status()} ${response.url()}`);
             }
           } catch {
             // Ignore non-URL response identifiers.
@@ -94,7 +102,7 @@ for (const [width, height] of sizes) {
           await expect.poll(async () => painting.evaluate(image => {
             const element = image as HTMLImageElement;
             return element.complete && element.naturalWidth > 0;
-          })).toBe(true);
+          }), { timeout: 15_000 }).toBe(true);
         }
         await page.evaluate(async () => { await document.fonts.ready; });
         await expect(page.locator('.content-loading')).toHaveCount(0);
@@ -137,12 +145,13 @@ for (const [width, height] of sizes) {
         }
         const unexpectedExternal = externalRequests.filter(url => !allowedMarketingOrigins.has(new URL(url).origin));
         expect(unexpectedExternal).toEqual([]);
-        // Firefox reports a duplicate image preload as NS_BINDING_ABORTED when
-        // the same URL also completes successfully for the rendered <img>.
+        // Firefox reports a duplicate image preload as NS_BINDING_ABORTED and
+        // Chromium can report a cancelled duplicate as net::ERR_ABORTED when
+        // the same URL also finishes successfully for the rendered element.
         // Keep real failed loads in the assertion.
-        expect(failedRequests.filter(entry => {
-          const aborted = entry.includes(' — NS_BINDING_ABORTED');
-          return !(aborted && Array.from(successfulUrls).some(url => entry.includes(` ${url} `)));
+        expect(failedRequests.filter(({ url, error }) => {
+          const aborted = error === 'NS_BINDING_ABORTED' || error === 'net::ERR_ABORTED';
+          return !(aborted && finishedUrls.has(url));
         })).toEqual([]);
         expect(badResponses).toEqual([]);
         expect(layout.overflow, JSON.stringify(layout)).toBeLessThanOrEqual(1);
