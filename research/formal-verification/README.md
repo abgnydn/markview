@@ -29,7 +29,8 @@ Run the TypeScript reference cases with Bun 1.3.13:
 bun test research/formal-verification/url-policy.test.ts
 ```
 
-Download `tla2tools.jar` from the [TLA+ v1.7.4 release](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4),
+Download `tla2tools.jar` from the [TLA+ v1.7.4 release](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4)
+and verify its SHA-256 (`936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88`),
 then run the same models as the formal research workflow. Set `TLC_JAR` to
 the absolute path of the downloaded jar.
 

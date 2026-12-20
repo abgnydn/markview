@@ -5,6 +5,11 @@ on:
     paths:
       - 'research/formal-verification/**'
       - '.github/workflows/formal-research.yml'
+  pull_request:
+    paths:
+      - 'research/formal-verification/**'
+      - '.github/workflows/formal-research.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -12,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           repository: anthropics/rattle
           ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
@@ -30,7 +35,7 @@ jobs:
           key: antt-${{ runner.os }}-3237c1496bb7566637d2bacf51c67d8c984d4e56-v1
       - name: Build proof checker
         working-directory: upstream-rattle/antt
-        run: cargo build --release -p antt -p antt-core -j 2
+        run: cargo build --locked --release -p antt -p antt-core -j 2
       - uses: actions/cache/save@v6
         with:
           path: |
@@ -49,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
@@ -61,11 +66,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Fetch versioned TLC release
-        run: curl --fail --location --retry 3 https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o "$RUNNER_TEMP/tla2tools.jar"
+        run: |
+          curl --fail --location --retry 3 https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o "$RUNNER_TEMP/tla2tools.jar"
+          echo "936A262061C914694DFD669A543BE24573C45D5AA0FF20A8B96B23D01E050E88  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c -
       - name: Model-check editor, collaboration, and scheme policy
         working-directory: research/formal-verification/tla
         run: |
