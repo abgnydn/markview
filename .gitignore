@@ -39,6 +39,11 @@ Thumbs.db
 coverage/
 test-results/
 playwright-report/
+production-results/
+production-visual-results/
+production-visual-report/
+visual-results/
+visual-report/
 
 # Misc
 *.log

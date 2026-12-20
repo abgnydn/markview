@@ -24,3 +24,16 @@ Use synthetic fixtures, fresh isolated storage, pinned painting via supported UI
 Capture viewport and relevant full-page screenshots with deterministic filenames (commit/engine/viewport/theme/atmosphere/painting/mode). Store artifacts in CI, not bulk images in git. Produce contact sheets for navigation plus inspect originals at native resolution. Compare against approved baselines, investigate diffs, and manually assess composition; pixel similarity alone is insufficient. Record pass/fail/not-run for each case, screenshot path, reproduction, severity and proposed fix. P0 unusable/data loss; P1 unreadable or blocked core interaction; P2 significant visual regression; P3 polish. No P0/P1 visual regressions may be accepted for release. Never automatically approve changed baselines. Do not claim unexecuted devices passed.
 
 Use focused PRs for fixes and rerun affected matrix plus smoke checks. Owner approval is required for production-impacting merges. This protocol specifies required testing; it does not itself implement or execute the harness.
+
+## Production verification
+
+After deployment, `deploy.yml` runs `playwright.production.config.ts` against `https://markview.ai`. It checks the served release revision, security headers, first-party network boundaries and a reader with a painting asset from the app origin.
+
+For a broader deployed-site capture across Chromium, Firefox and WebKit, run:
+
+```bash
+cd apps/web
+bun run test:production-visual
+```
+
+This smoke matrix covers mobile portrait, mobile landscape, tablet and desktop viewports, light and dark themes, and one painting per pack plus None (the deployed counterpart of the PR pilot, not the full painting audit). Artifacts go to `production-visual-results` and `production-visual-report` and are ignored by Git; upload or inspect them locally rather than committing bulk images. Record the deployed revision, browser versions and any defects found. Do not treat this production smoke matrix as a substitute for the local full audit or physical-device testing.

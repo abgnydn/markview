@@ -12,6 +12,7 @@ import {
   setGenerativeOptedIn,
   type GenStatus,
 } from '@/lib/generation';
+import { setEmbeddingsOptedIn } from '@/lib/ai-consent';
 
 interface AiChatProps {
   onClose: () => void;
@@ -114,6 +115,9 @@ export function AiChat({ onClose }: AiChatProps) {
 
   const handleOptIn = () => {
     setGenerativeOptedIn(true);
+    // Chat retrieval needs the embedding model too; the same explicit opt-in
+    // covers both downloads and wakes the lazy backfill.
+    setEmbeddingsOptedIn(true);
     setOptedIn(true);
     void warmGenerative();
   };
@@ -192,7 +196,8 @@ export function AiChat({ onClose }: AiChatProps) {
             <p className="ai-chat-opt-in-body">
               Chat is powered by <code>SmolLM2-360M</code> running entirely
               in your browser tab. No cloud, no API keys. One-time download
-              of about <strong>220 MB</strong>, cached forever after.
+              of about <strong>220 MB</strong>, plus the ~23 MB embedding
+              model used to find relevant notes, cached forever after.
             </p>
             <p className="ai-chat-opt-in-body ai-chat-opt-in-body-quiet">
               Answers are grounded in your workspace via semantic retrieval —

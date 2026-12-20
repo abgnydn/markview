@@ -4,7 +4,8 @@ import { Search, FileText, Sparkles, Type } from 'lucide-react';
 import { searchFiles, type SearchResult } from '@/lib/markdown/pipeline';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import { db } from '@/lib/storage/db';
-import { embedQuery, searchEmbeddings, onModelStatus, type ModelStatus, type SimilarityHit } from '@/lib/embeddings';
+import { embedQuery, searchEmbeddings, backfillWorkspace, onModelStatus, type ModelStatus, type SimilarityHit } from '@/lib/embeddings';
+import { EMBEDDINGS_OPT_IN_EVENT, isEmbeddingsOptedIn, setEmbeddingsOptedIn } from '@/lib/ai-consent';
 
 type Mode = 'text' | 'meaning';
 
@@ -27,6 +28,7 @@ export function SearchDialog() {
   const [semResults, setSemResults] = useState<SimilarityHit[]>([]);
   const [semLoading, setSemLoading] = useState(false);
   const [modelStatus, setModelStatusState] = useState<ModelStatus>({ state: 'idle' });
+  const [optedIn, setOptedIn] = useState<boolean>(() => isEmbeddingsOptedIn());
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
@@ -49,6 +51,20 @@ export function SearchDialog() {
   // Embedding model status — surfaces "downloading…" the first time.
   useEffect(() => onModelStatus(setModelStatusState), []);
 
+  // Keep the opt-in state in sync if consent is granted/revoked elsewhere.
+  useEffect(() => {
+    const onOptIn = (event: Event) => {
+      setOptedIn(Boolean((event as CustomEvent<boolean>).detail));
+    };
+    window.addEventListener(EMBEDDINGS_OPT_IN_EVENT, onOptIn);
+    return () => window.removeEventListener(EMBEDDINGS_OPT_IN_EVENT, onOptIn);
+  }, []);
+
+  const handleEnableEmbeddings = useCallback(() => {
+    setEmbeddingsOptedIn(true);
+    if (activeWorkspaceId) void backfillWorkspace(activeWorkspaceId);
+  }, [activeWorkspaceId]);
+
   // Focus on open + reset state.
   useEffect(() => {
     if (isOpen) {
@@ -56,6 +72,7 @@ export function SearchDialog() {
       setTextResults([]);
       setSemResults([]);
       setSelectedIndex(0);
+      setOptedIn(isEmbeddingsOptedIn());
       setTimeout(() => inputRef.current?.focus(), 50);
     }
   }, [isOpen]);
@@ -80,8 +97,9 @@ export function SearchDialog() {
   }, [query, activeWorkspaceId, mode]);
 
   // Semantic search — debounced longer (embedding takes longer than grep).
+  // Requires explicit opt-in: no model download happens until the user asks.
   useEffect(() => {
-    if (mode !== 'meaning' || !activeWorkspaceId || !query.trim()) {
+    if (mode !== 'meaning' || !activeWorkspaceId || !query.trim() || !optedIn) {
       setSemResults([]);
       setSemLoading(false);
       return;
@@ -103,7 +121,7 @@ export function SearchDialog() {
       }
     }, 250);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [query, activeWorkspaceId, mode]);
+  }, [query, activeWorkspaceId, mode, optedIn]);
 
   const rows: DisplayRow[] = mode === 'text'
     ? textResults.map((r) => ({
@@ -186,6 +204,18 @@ export function SearchDialog() {
           <kbd className="search-kbd">ESC</kbd>
         </div>
 
+        {mode === 'meaning' && !optedIn && (
+          <div className="search-model-status">
+            <span>
+              Semantic search needs the local MiniLM model (~23 MB). It downloads once
+              from huggingface.co and is cached in your browser — your notes stay on this device.
+            </span>
+            <button className="search-opt-in-btn" onClick={handleEnableEmbeddings}>
+              Download &amp; enable
+            </button>
+          </div>
+        )}
+
         {showDownloadHint && (
           <div className="search-model-status">
             Downloading local embedding model… {downloadPct !== null ? `${downloadPct}%` : ''}
@@ -223,7 +253,7 @@ export function SearchDialog() {
           </div>
         )}
 
-        {query && !semLoading && rows.length === 0 && !showDownloadHint && (
+        {query && !semLoading && rows.length === 0 && !showDownloadHint && (optedIn || mode === 'text') && (
           <div className="search-empty">
             <p>
               {mode === 'text'
