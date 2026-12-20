@@ -1,7 +1,7 @@
 name: Deploy web → Cloudflare Pages
 
 # Deploys apps/web after successful CI for the current main revision.
-# To retry a release, rerun CI on the current main commit.
+# To retry a release, dispatch CI on main.
 # Replaces the broken git-integration auto-deploy (last working
 # 2026-05-22; reason unknown). Source of truth for the production
 # build from here on.
@@ -25,7 +25,10 @@ permissions:
 
 jobs:
   build-and-deploy:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository
+    if: >-
+      github.event.workflow_run.conclusion == 'success'
+      && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
+      && github.event.workflow_run.head_repository.full_name == github.repository
     concurrency:
       group: deploy-main
       cancel-in-progress: false

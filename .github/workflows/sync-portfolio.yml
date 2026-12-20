@@ -12,7 +12,7 @@ on:
 
 permissions:
   contents: write
-  actions: write # to dispatch deploy.yml after the bot push
+  actions: write # to dispatch ci.yml after the bot push
 
 concurrency:
   group: sync-portfolio
@@ -58,19 +58,21 @@ jobs:
           git add apps/web/public/portfolio
           if git diff --staged --quiet; then
             echo "no portfolio changes — skipping commit"
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git commit -m "chore(portfolio): daily sync $(date -u +%Y-%m-%d)"
-          git push
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      # Pushes made with GITHUB_TOKEN don't fire push-triggered workflows,
-      # so the site would stay frozen on the last human deploy. Dispatch
-      # deploy.yml explicitly (workflow_dispatch is exempt from that rule).
-      - name: Trigger deploy
-        if: steps.commit.outputs.pushed == 'true'
+      - name: Push portfolio update
+        if: steps.commit.outputs.changed == 'true'
+        run: git push origin HEAD:main
+
+      # Pushes made with GITHUB_TOKEN don't fire push-triggered workflows.
+      # Explicitly dispatch the same CI gate used for other main revisions.
+      - name: Trigger CI
+        if: steps.commit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        run: gh workflow run deploy.yml --ref main
+        run: gh workflow run ci.yml --ref main
