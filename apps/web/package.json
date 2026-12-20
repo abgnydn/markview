@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:production": "playwright test -c playwright.production.config.ts",
+    "test:production-visual": "playwright test -c playwright.production-visual.config.ts",
     "prerender:projects": "node scripts/prerender-projects.mjs"
   },
   "dependencies": {
