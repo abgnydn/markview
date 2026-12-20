@@ -8,8 +8,9 @@
  * happen after an explicit user opt-in — opening a workspace, saving a file
  * or switching views must never reach the network on its own.
  *
- * Generative chat already stores its own opt-in in generation.ts; opting in
- * there covers the embedding model it needs for retrieval too.
+ * This local-AI opt-in covers the embedding model (semantic search and chat
+ * retrieval) and the optional painting-atmosphere depth model. Generative
+ * chat sends its own opt-in through generation.ts, which also sets this one.
  */
 
 export const EMBEDDINGS_OPT_IN_KEY = 'markview-embeddings-opt-in';
@@ -24,9 +25,14 @@ function readFlag(key: string): boolean {
   }
 }
 
-/** True only after the user explicitly opted into downloading AI models. */
-export function isEmbeddingsOptedIn(): boolean {
+/** True only after the user explicitly opted into downloading local AI models. */
+export function isLocalAiOptedIn(): boolean {
   return readFlag(EMBEDDINGS_OPT_IN_KEY) || readFlag(GENERATIVE_OPT_IN_KEY);
+}
+
+/** True after the user opted into the embedding model (or generative chat). */
+export function isEmbeddingsOptedIn(): boolean {
+  return isLocalAiOptedIn();
 }
 
 /** Record the embedding-model opt-in and wake any lazy backfill listeners. */

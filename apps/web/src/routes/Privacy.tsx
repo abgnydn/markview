@@ -62,7 +62,7 @@ export default function PrivacyPage() {
           <h2>7. Third-Party Services</h2>
           <ul style={{ color: '#a1a1aa', lineHeight: '2', paddingLeft: '20px' }}>
             <li><strong>GitHub API</strong> — Used only when you explicitly import from a GitHub repository</li>
-            <li><strong>Hugging Face</strong> — When you use an AI feature (workspace chat, semantic search, or the painting-atmosphere depth effect), the model weights are downloaded once from Hugging Face&apos;s CDN and cached. The models then run entirely in your browser — your documents and questions are never uploaded.</li>
+            <li><strong>Hugging Face</strong> — Only after you opt into local AI (workspace chat or semantic search) are on-device models downloaded once from Hugging Face&apos;s CDN and cached: the ~23 MB embedding model, the ~220 MB chat model, and — when you use the painting-atmosphere depth effect on a capable device — the ~50 MB depth model. The models then run entirely in your browser — your documents and questions are never uploaded.</li>
           </ul>
 
           <h2>8. Desktop Application</h2>

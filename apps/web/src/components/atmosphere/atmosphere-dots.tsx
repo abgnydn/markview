@@ -9,6 +9,11 @@ import {
 } from '@/lib/atmosphere/audio';
 import { nextPaintingFor, shufflePaintingFor, paintingPositionFor } from '@/components/atmosphere/atmospheres';
 import { getTimeTintMode, setTimeTintMode } from '@/lib/atmosphere/time-of-day';
+import {
+  isLiteGraphicsActive,
+  setLiteGraphicsPreference,
+  subscribeLiteGraphics,
+} from '@/lib/atmosphere/lite-mode';
 
 const OPTIONS: Array<{ id: Atmosphere; label: string }> = [
   { id: 'none',   label: 'Paper · no atmosphere' },
@@ -54,11 +59,11 @@ export function AtmosphereDots() {
   const [muted, setMuted] = useState(() => isAtmosphereMuted());
   const [tintOn, setTintOn] = useState(() => getTimeTintMode() !== 'off');
   // Lite / performance mode — render the painting as a static image with no
-  // WebGL depth shader or particle loop. Persisted; PaintingAtmosphere
-  // reacts to the 'markview:atmosphere-lite' event.
-  const [lite, setLite] = useState(() => {
-    try { return localStorage.getItem('mv-atmosphere-lite') === '1'; } catch { return false; }
-  });
+  // WebGL depth shader or particle loop. Mobile/constrained devices default
+  // to lite until the user picks a different option (explicit choice wins and
+  // is persisted). PaintingAtmosphere reacts to the lite event.
+  const [lite, setLite] = useState(() => isLiteGraphicsActive());
+  useEffect(() => subscribeLiteGraphics(() => setLite(isLiteGraphicsActive())), []);
 
   // "k / n" gallery position — shows how deep the current pack is and
   // which painting you're on. Refreshes on cycle events + atmosphere
@@ -99,8 +104,7 @@ export function AtmosphereDots() {
   const toggleLite = () => {
     const next = !lite;
     setLite(next);
-    try { localStorage.setItem('mv-atmosphere-lite', next ? '1' : '0'); } catch { /* ignore */ }
-    window.dispatchEvent(new Event('markview:atmosphere-lite'));
+    setLiteGraphicsPreference(next);
   };
 
   const cycleNext = () => {
@@ -196,6 +200,7 @@ export function AtmosphereDots() {
             onClick={() => { toggleLite(); playTick(); }}
             title={lite ? 'Lite graphics · on — static painting, smoothest' : 'Lite graphics · off — full depth + particles'}
             aria-label="Toggle lite graphics (performance mode)"
+            aria-pressed={lite}
           >
             <Zap size={12} />
           </button>

@@ -207,8 +207,10 @@ export function SearchDialog() {
         {mode === 'meaning' && !optedIn && (
           <div className="search-model-status">
             <span>
-              Semantic search needs the local MiniLM model (~23 MB). It downloads once
-              from huggingface.co and is cached in your browser — your notes stay on this device.
+              Semantic search needs the local MiniLM model (~23 MB). Enabling local AI
+              downloads it once from huggingface.co and caches it in your browser; the
+              optional atmosphere depth model (~50 MB) may also download when you use an
+              atmosphere. Your notes stay on this device.
             </span>
             <button className="search-opt-in-btn" onClick={handleEnableEmbeddings}>
               Download &amp; enable
