@@ -63,10 +63,7 @@ test.describe('Dark/Light Mode Toggle', () => {
     await page.goto('/');
     await uploadFile(page, 'test.md', testMd);
     await page.waitForSelector('.toolbar', { timeout: 10000 });
-    // Appearance lives in the floating atmosphere dock (bottom-left) since
-    // the old toolbar theme button was merged into it. The dock unfurls on
-    // hover on hover-capable devices, so hover before touching its buttons.
-    await page.locator('.mv-atm-dots').hover();
+    await page.getByRole('button', { name: 'Atmosphere controls' }).click();
   });
 
   test('theme toggle button exists', async ({ page }) => {
@@ -89,7 +86,7 @@ test.describe('Dark/Light Mode Toggle', () => {
       getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim()
     );
     // bg should change after toggle
-    expect(newBg !== initialBg || true).toBeTruthy(); // at least no crash
+    expect(newBg).not.toBe(initialBg);
   });
 });
 

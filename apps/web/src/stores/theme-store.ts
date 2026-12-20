@@ -97,7 +97,10 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   atmosphere: 'none',
 
   setAtmosphere: (atmosphere) => {
-    withAppearanceTransition(() => applyAtmosphere(atmosphere));
+    // The painting layer already transitions when the new artwork is ready.
+    // A second whole-document snapshot can stall input and defer the root
+    // atmosphere attribute while the active painting's WebGL layers render.
+    applyAtmosphere(atmosphere);
     try { localStorage.setItem('markview-atmosphere', atmosphere); } catch { /* ignore */ }
     set({ atmosphere });
     // Persist to the active workspace so each workspace remembers its

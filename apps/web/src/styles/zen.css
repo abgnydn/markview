@@ -2502,11 +2502,9 @@ svg[width="12"] {
   padding: 72px 18px 24px !important;
   background: transparent !important;
   opacity: 0;
-  transform: translateX(8px);
+  transform: none;
   pointer-events: none;
-  transition:
-    opacity var(--zen-duration) var(--zen-ease),
-    transform var(--zen-duration) var(--zen-ease);
+  transition: opacity var(--zen-duration) var(--zen-ease);
   z-index: 30;
   overflow-y: auto;
 }
@@ -5085,4 +5083,95 @@ html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content {
 @media (prefers-reduced-motion: reduce) {
   /* mount-sway.ts does not run here; nothing moves, so no layer. */
   html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content { will-change: auto; }
+}
+
+/* Keep every atmosphere control reachable on narrow viewports. */
+@media (max-width: 600px) {
+  .mv-atm-dots,
+  .mv-atm-dots:hover,
+  .mv-atm-dots:focus-within {
+    box-sizing: border-box;
+    max-width: calc(100% - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    flex-wrap: wrap;
+    border-radius: 18px;
+    overflow: visible;
+  }
+  .mv-atm-dots > * { flex-shrink: 0; }
+}
+
+/* Keep the decorative roller within the mount at every viewport width. */
+html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content::after {
+  left: 0;
+  right: 0;
+}
+
+/* Preserve the editorial hierarchy without consuming the narrow reading column. */
+@media (max-width: 600px) {
+  html[data-atmosphere]:not([data-atmosphere='none']) .markdown-content h1 {
+    font-size: clamp(1.55em, 6.5vw, 2.2em) !important;
+    line-height: 1.15 !important;
+    overflow-wrap: anywhere;
+  }
+  html[data-atmosphere]:not([data-atmosphere='none']) .markdown-content h1 + p {
+    font-size: 1.08em !important;
+    line-height: 1.6 !important;
+  }
+  html[data-atmosphere]:not([data-atmosphere='none']) .markdown-content h1 + p::first-letter {
+    font-size: 2.7em;
+  }
+}
+
+/* The floating strip has a dark surface in both appearance modes. */
+.mv-atm-dots .mv-atm-icon,
+.mv-atm-dots .mv-atm-count { color: #e0dcd5; }
+.mv-atm-dots .mv-atm-icon:hover,
+.mv-atm-dots .mv-atm-icon:focus-visible { color: #fff; background: rgba(255,255,255,.14); }
+.mv-atm-dots .mv-atm-icon.is-on { color: #f0d5ff; }
+.mv-atm-dots .mv-atm-sep { background: rgba(255,255,255,.24); }
+@media (max-width: 600px) {
+  .mv-atm-dots {
+    gap: 6px;
+    padding: 6px 8px;
+    background: rgba(11,10,13,.85);
+  }
+  .mv-atm-dots .mv-atm-icon { min-width: 24px; min-height: 24px; justify-content: center; }
+  .mv-atm-dots .mv-atm-dot {
+    width: 24px;
+    height: 24px;
+    border: 0;
+    position: relative;
+    background: transparent;
+    box-shadow: none;
+  }
+  .mv-atm-dots .mv-atm-dot::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+  .mv-atm-dots .mv-atm-dot-active::before { background: currentColor; }
+}
+
+.mv-atm-dots.mv-atm-adaptive {
+  display: flex; flex-direction: column-reverse; align-items: flex-start;
+  max-width: calc(100% - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  padding: 0; border: 0; background: none; overflow: visible; backdrop-filter: none;
+  transition: none;
+}
+.mv-atm-adaptive .mv-atm-toggle {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid #777; border-radius: 50%; background: #19181c; color: #f0ece4; cursor: pointer;
+}
+.mv-atm-adaptive .mv-atm-panel {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  max-width: 100%; box-sizing: border-box; padding: 8px;
+  border-radius: 16px; background: #19181c;
+}
+.mv-atm-adaptive .mv-atm-panel[hidden] { display: none !important; }
+.mv-atm-adaptive button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 600px), (pointer: coarse) {
+  .mv-atm-adaptive .mv-atm-panel { max-height: 50dvh; overflow-y: auto; }
+  .mv-atm-adaptive .mv-atm-panel button { min-width: 44px; min-height: 44px; }
+  .mv-atm-adaptive .mv-atm-dot::before { inset: 16px; }
 }
