@@ -1,0 +1,62 @@
+name: Tooling audit
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/tooling-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tool: oxlint
+            version: '1.98.0'
+          - tool: oxfmt
+            version: '0.83.0'
+          - tool: knip
+            version: '6.57.0'
+          - tool: sherif
+            version: '1.13.0'
+    env:
+      TOOL: ${{ matrix.tool }}
+      TOOL_VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.13'
+      - run: bun install --frozen-lockfile
+      - name: Check pinned candidate version
+        run: bunx --package "$TOOL@$TOOL_VERSION" "$TOOL" --version
+      - name: Read-only candidate audit
+        id: findings
+        # Candidate findings inform adoption decisions. The existing CI gates
+        # continue to enforce the project's lint, type and test requirements.
+        continue-on-error: true
+        shell: bash
+        run: |
+          candidate=(bunx --package "$TOOL@$TOOL_VERSION" "$TOOL")
+          case "$TOOL" in
+            oxlint) time "${candidate[@]}" apps/web/src apps/web/e2e ;;
+            oxfmt) "${candidate[@]}" --check apps/web/src ;;
+            knip | sherif) "${candidate[@]}" ;;
+            *) exit 2 ;;
+          esac
+      - name: Summarize candidate result
+        if: steps.findings.outcome == 'success' || steps.findings.outcome == 'failure'
+        env:
+          AUDIT_OUTCOME: ${{ steps.findings.outcome }}
+        run: |
+          if [[ "$AUDIT_OUTCOME" == failure ]]; then
+            echo "::warning::$TOOL $TOOL_VERSION exited nonzero. Review the audit log before adopting it."
+            echo "$TOOL $TOOL_VERSION exited nonzero. See the audit log for details." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "$TOOL $TOOL_VERSION completed successfully." >> "$GITHUB_STEP_SUMMARY"
+          fi
