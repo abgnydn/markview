@@ -6,9 +6,6 @@ on:
       - 'apps/web/visual/**'
       - 'apps/web/playwright.visual.config.ts'
       - '.github/workflows/visual-qa.yml'
-  push:
-    branches: [test/visual-playwright-matrix]
-    paths: ['.github/workflows/visual-qa.yml']
   workflow_dispatch:
     inputs:
       scope:
@@ -20,7 +17,7 @@ permissions:
   contents: read
 jobs:
   capture:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
@@ -47,7 +44,7 @@ jobs:
       - run: bunx playwright test -c playwright.visual.config.ts --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/8 --grep-invert 'responsive geometry properties'
         working-directory: apps/web
         env:
-          VISUAL_SCOPE: ${{ inputs.scope || 'full' }}
+          VISUAL_SCOPE: ${{ inputs.scope }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
