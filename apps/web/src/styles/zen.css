@@ -2479,6 +2479,21 @@ svg[width="12"] {
   font-size: 12px;
   letter-spacing: 0;
 }
+.search-opt-in-btn {
+  align-self: flex-start;
+  background: var(--zen-accent);
+  color: #fff;
+  border: 0;
+  padding: 8px 16px;
+  border-radius: 3px;
+  font-family: var(--zen-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity 200ms var(--zen-ease);
+}
+.search-opt-in-btn:hover { opacity: 0.88; }
 
 .search-result-score {
   font-family: var(--zen-mono) !important;

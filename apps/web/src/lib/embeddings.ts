@@ -8,10 +8,12 @@
  * 384-dim vectors. WebGPU when available, WASM fallback. ~3-10 ms per
  * paragraph on M-series Mac.
  *
- * The model is loaded LAZILY — first call awaits the download. Subsequent
- * calls reuse the in-memory pipeline. Calls to `embedFile()` happen on
- * every save, so the first save in a new browser triggers the one-time
- * 23 MB pull, then it's instant.
+ * The model is loaded LAZILY — the first call after opt-in awaits the
+ * download. Subsequent calls reuse the in-memory pipeline.
+ *
+ * Network boundary: the pull only happens after explicit user opt-in (see
+ * ai-consent.ts). Opening a workspace, saving, or searching literally stays
+ * fully offline until the user asks to enable local AI.
  *
  * Per-paragraph vectors live in `db.embeddings`. Search at query time
  * cosines against in-memory float32 arrays — no FAISS, no HNSW, just
@@ -21,6 +23,7 @@
 
 import { db, type DBEmbedding } from '@/lib/storage/db';
 import { parseFrontmatter } from '@/lib/markdown/frontmatter';
+import { isEmbeddingsOptedIn } from '@/lib/ai-consent';
 
 // MODEL_ID lives in embeddings-worker.ts, which owns the pipeline.
 const DIM = 384;
@@ -95,6 +98,9 @@ function getWorker(): Worker {
 
 /** Run the model over `texts`, returning the raw concatenated vectors. */
 function embedTexts(texts: string[]): Promise<Float32Array> {
+  if (!isEmbeddingsOptedIn()) {
+    return Promise.reject(new Error('Local AI is not enabled. Opt in before downloading the embedding model.'));
+  }
   const w = getWorker();
   const id = nextRequestId++;
   return new Promise<Float32Array>((resolve, reject) => {
@@ -131,6 +137,8 @@ export async function embedFile(fileId: string, workspaceId: string, content: st
     await db.embeddings.where('fileId').equals(fileId).delete();
     return 0;
   }
+  // Never start a background model download from a save without consent.
+  if (!isEmbeddingsOptedIn()) return 0;
   // Embed in small batches. Passing every paragraph at once builds one tensor
   // of (N · seqLen · dim); on a large file that overflowed int32 inside ONNX
   // Runtime ("Integer overflow" → an uncaught rejection). Batching keeps each
@@ -242,6 +250,8 @@ export async function relatedToParagraph(
  * the UI stays responsive. Returns when done.
  */
 export async function backfillWorkspace(workspaceId: string): Promise<{ embedded: number; skipped: number }> {
+  // Background backfill must stay offline until the user opts into AI.
+  if (!isEmbeddingsOptedIn()) return { embedded: 0, skipped: 0 };
   const files = await db.files.where('workspaceId').equals(workspaceId).toArray();
   let embedded = 0;
   let skipped = 0;

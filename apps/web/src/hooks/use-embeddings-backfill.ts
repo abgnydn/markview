@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useEffect } from 'react';
+import { EMBEDDINGS_OPT_IN_EVENT, isEmbeddingsOptedIn } from '@/lib/ai-consent';
 
 /**
  * useEmbeddingsBackfill — kicks off a lazy embed pass for any file in
@@ -16,6 +17,10 @@ import { useEffect } from 'react';
  * yield to any in-flight rendering. Cancelling on unmount keeps it from
  * firing for a workspace the user navigated away from.
  *
+ * Network boundary: the model download happens only after explicit opt-in.
+ * Without consent this hook is inert; granting consent (for example from
+ * semantic search) wakes it immediately.
+ *
  * No-op when `workspaceId` is null.
  */
 const BACKFILL_DELAY_MS = 10_000;
@@ -29,14 +34,22 @@ export function useEmbeddingsBackfill(workspaceId: string | null | undefined): v
       cancelIdleCallback?: (h: number) => void;
     };
     let idleHandle: number | null = null;
+    let cancelled = false;
 
     const run = () => {
+      if (cancelled || !isEmbeddingsOptedIn()) return;
       void import('@/lib/embeddings').then(({ backfillWorkspace }) => {
-        void backfillWorkspace(workspaceId);
+        if (!cancelled) void backfillWorkspace(workspaceId);
       });
     };
 
+    const onOptIn = (event: Event) => {
+      if ((event as CustomEvent<boolean>).detail) run();
+    };
+    window.addEventListener(EMBEDDINGS_OPT_IN_EVENT, onOptIn);
+
     const timeoutHandle = window.setTimeout(() => {
+      if (!isEmbeddingsOptedIn()) return;
       if (typeof w.requestIdleCallback === 'function') {
         idleHandle = w.requestIdleCallback(run, { timeout: 5_000 });
       } else {
@@ -45,6 +58,8 @@ export function useEmbeddingsBackfill(workspaceId: string | null | undefined): v
     }, BACKFILL_DELAY_MS);
 
     return () => {
+      cancelled = true;
+      window.removeEventListener(EMBEDDINGS_OPT_IN_EVENT, onOptIn);
       window.clearTimeout(timeoutHandle);
       if (idleHandle !== null && typeof w.cancelIdleCallback === 'function') {
         w.cancelIdleCallback(idleHandle);
