@@ -38,30 +38,36 @@ try {
   /* ignore */
 }
 
-function ensureContext(): AudioContext {
-  if (!ctx) {
-    const AC = getAudioContextCtor();
-    // Behavior-equivalent to the old unguarded `new AC()`: environments
-    // with no AudioContext at all throw; callers already guard with try.
-    if (!AC) throw new Error('AudioContext unavailable');
-    ctx = new AC();
-    masterGain = ctx.createGain();
-    masterGain.gain.value = muted ? 0 : storedVolume;
+function ensureContext(): AudioContext | null {
+  if (ctx) return ctx;
+  const AC = getAudioContextCtor();
+  // Web Audio can be unavailable even when the constructor exists (for
+  // example a headless or hardened browser). Treat that like any other
+  // missing-audio environment: visuals keep working and sound stays off.
+  if (!AC) return null;
+  try {
+    const next = new AC();
+    const gain = next.createGain();
+    gain.gain.value = muted ? 0 : storedVolume;
     // The analyser sits after the master gain, so it reads what actually
     // reaches the speakers (nothing while muted). getAtmosphereSignal()
     // divides the master gain back out so the numbers do not follow the
     // volume slider.
-    const analyser = ctx.createAnalyser();
+    const analyser = next.createAnalyser();
     analyser.fftSize = SIGNAL_FFT_SIZE;
     analyser.smoothingTimeConstant = 0;
-    masterGain.connect(analyser).connect(ctx.destination);
+    gain.connect(analyser).connect(next.destination);
+    ctx = next;
+    masterGain = gain;
     tap = {
       analyser,
       time: new Float32Array(analyser.fftSize),
       freq: new Float32Array(analyser.frequencyBinCount),
     };
+    return ctx;
+  } catch {
+    return null;
   }
-  return ctx;
 }
 
 function rampGainTo(value: number, durationSec = 1.2) {
@@ -101,10 +107,12 @@ const sampleCache = new Map<string, AudioBuffer | null>();
 async function loadSample(id: string): Promise<AudioBuffer | null> {
   if (sampleCache.has(id)) return sampleCache.get(id) ?? null;
   try {
+    const ac = ensureContext();
+    if (!ac) { sampleCache.set(id, null); return null; }
     const res = await fetch(`/atmospheres/audio/${id}.opus`);
     if (!res.ok) { sampleCache.set(id, null); return null; }
     const bytes = await res.arrayBuffer();
-    const decoded = await ensureContext().decodeAudioData(bytes);
+    const decoded = await ac.decodeAudioData(bytes);
     sampleCache.set(id, decoded);
     return decoded;
   } catch {
@@ -117,6 +125,7 @@ async function loadSample(id: string): Promise<AudioBuffer | null> {
 /** Loop a decoded recording with the same slow fade-in the synths use. */
 function playSample(buffer: AudioBuffer): ActiveAudio {
   const ac = ensureContext();
+  if (!ac) return { stop: () => {} };
   const out = ac.createGain();
   out.gain.value = 0;
   if (masterGain) out.connect(masterGain); // ensureContext() has just set it
@@ -167,10 +176,14 @@ export function setAtmosphereAudio(id: Atmosphere) {
     active = null;
   }
   if (id === 'none' || muted) return;
-  ensureContext();
+  const ac = ensureContext();
+  if (!ac) {
+    currentId = null;
+    return;
+  }
   // If the context was suspended (no user gesture yet), defer until first
   // interaction. We'll be re-called from the gesture handler.
-  if (ctx && ctx.state === 'suspended') return;
+  if (ac.state === 'suspended') return;
 
   // Real recording if we have one, synthesis otherwise. The load is async,
   // so re-check that the user hasn't switched away (or muted) before this
@@ -335,6 +348,7 @@ interface ActiveAudio { stop: () => void }
 /** Pentatonic E-minor drone + slow temple-bell chimes. */
 function startFuji(): ActiveAudio {
   const ac = ensureContext();
+  if (!ac) return { stop: () => {} };
   const out = ac.createGain();
   out.gain.value = 0.0;
   out.connect(masterGain!);
@@ -406,6 +420,7 @@ function startFuji(): ActiveAudio {
  *  bell-buoy clang, slow stereo pan so the surf moves across the ears. */
 function startWave(): ActiveAudio {
   const ac = ensureContext();
+  if (!ac) return { stop: () => {} };
   const out = ac.createGain();
   out.gain.value = 0.0;
   out.connect(masterGain!);
@@ -478,6 +493,7 @@ function startWave(): ActiveAudio {
  *  once like temple wind chimes catching a gust). */
 function startSnow(): ActiveAudio {
   const ac = ensureContext();
+  if (!ac) return { stop: () => {} };
   const out = ac.createGain();
   out.gain.value = 0.0;
   out.connect(masterGain!);
@@ -545,6 +561,7 @@ function startSnow(): ActiveAudio {
  *  notes that sustain like a distant farmer's pipe. */
 function startFields(): ActiveAudio {
   const ac = ensureContext();
+  if (!ac) return { stop: () => {} };
   const out = ac.createGain();
   out.gain.value = 0.0;
   out.connect(masterGain!);
@@ -622,6 +639,7 @@ function startFields(): ActiveAudio {
  *  the shower swells and eases, and sparse high drips. */
 function startRain(): ActiveAudio {
   const ac = ensureContext();
+  if (!ac) return { stop: () => {} };
   const out = ac.createGain();
   out.gain.value = 0.0;
   if (masterGain) out.connect(masterGain); // ensureContext() has just set it
