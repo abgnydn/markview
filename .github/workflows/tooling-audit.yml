@@ -2,11 +2,27 @@ name: Tooling audit
 on:
   pull_request:
     paths:
-      - '.github/workflows/tooling-audit.yml'
+      - '.github/workflows/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Lint workflows
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
+
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -26,7 +42,7 @@ jobs:
       TOOL: ${{ matrix.tool }}
       TOOL_VERSION: ${{ matrix.version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
