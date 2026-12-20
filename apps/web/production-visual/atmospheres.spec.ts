@@ -56,6 +56,7 @@ for (const [width, height] of sizes) {
             // Ignore non-URL request identifiers (for example data: documents).
           }
         });
+        const successfulUrls = new Set<string>();
         page.on('requestfailed', request => {
           try {
             if (new URL(request.url()).origin === appOrigin) {
@@ -67,8 +68,13 @@ for (const [width, height] of sizes) {
         });
         page.on('response', response => {
           try {
-            if (new URL(response.url()).origin === appOrigin && response.status() >= 400) {
-              badResponses.push(`${response.status()} ${response.url()}`);
+            const url = new URL(response.url());
+            if (url.origin === appOrigin) {
+              if (response.status() >= 400) {
+                badResponses.push(`${response.status()} ${response.url()}`);
+              } else {
+                successfulUrls.add(response.url());
+              }
             }
           } catch {
             // Ignore non-URL response identifiers.
@@ -131,7 +137,13 @@ for (const [width, height] of sizes) {
         }
         const unexpectedExternal = externalRequests.filter(url => !allowedMarketingOrigins.has(new URL(url).origin));
         expect(unexpectedExternal).toEqual([]);
-        expect(failedRequests).toEqual([]);
+        // Firefox reports a duplicate image preload as NS_BINDING_ABORTED when
+        // the same URL also completes successfully for the rendered <img>.
+        // Keep real failed loads in the assertion.
+        expect(failedRequests.filter(entry => {
+          const aborted = entry.includes(' — NS_BINDING_ABORTED');
+          return !(aborted && Array.from(successfulUrls).some(url => entry.includes(` ${url} `)));
+        })).toEqual([]);
         expect(badResponses).toEqual([]);
         expect(layout.overflow, JSON.stringify(layout)).toBeLessThanOrEqual(1);
         expect(errors).toEqual([]);
