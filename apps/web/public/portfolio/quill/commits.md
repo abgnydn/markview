@@ -1,5 +1,43 @@
 # Commits — quill
 
+## 2026-10-06
+
+- `06:33` **Merge pull request #14 from abgnydn/claude/fallback-height-cap** — +12 −3 — [`67e56ed`](https://github.com/abgnydn/nib/commit/67e56ed4f347b57714d8bfb68bdb36c9cac0bc0d)
+- `06:28` **overlay: cap fallback panel height, scroll rows internally** — +12 −3 — [`7a7d040`](https://github.com/abgnydn/nib/commit/7a7d040a2520a5f318f41b639113a4111eaeba10)
+- `05:47` **Merge pull request #13 from abgnydn/claude/docs-honesty** — +34 −34 — [`f4fdfb3`](https://github.com/abgnydn/nib/commit/f4fdfb3b5386e2f826decf6475180dcbdea2f43a)
+- `05:42` **docs: README+site match reality (tiers, compat, counts, 404 note)** — +34 −34 — [`91bff01`](https://github.com/abgnydn/nib/commit/91bff01b049f1aed5cbd9e7c9fe7f925955dd2b3)
+- `03:50` **Merge pull request #12 from abgnydn/claude/qwen3-default** — +40 −38 — [`ccdbea8`](https://github.com/abgnydn/nib/commit/ccdbea89bdae6820f4da33b209b52cd4c8d3f48f)
+- `03:45` **default brain is now Qwen3-0.6B (462MB bundle, 83.3% strict)** — +40 −38 — [`eb92e96`](https://github.com/abgnydn/nib/commit/eb92e96973da22f163ac8ac2641645e9f9797cab)
+
+## 2026-10-02
+
+- `13:40` **Merge pull request #11 from abgnydn/claude/qwen3-fullsweep** — +1581 −0 — [`79c0cb0`](https://github.com/abgnydn/nib/commit/79c0cb06f67baba89dbcb44187d09e031a8dbf0c)
+- `13:35` **qwen3: full-suite scores (83.3/83.3/81.7), docs recommend it** — +1581 −0 — [`77e4354`](https://github.com/abgnydn/nib/commit/77e43542a6330bb6cfb93d838fbf856f78ad6011)
+- `12:48` **Merge pull request #10 from abgnydn/claude/qwen3-wins** — +2294 −0 — [`2d44bcd`](https://github.com/abgnydn/nib/commit/2d44bcdf5863f834b5a8a4000bb4fa0b79cb8946)
+- `12:43` **eval: Qwen3-0.6B 83.3% holdout, smoke LoRA 88.9% traps** — +2294 −0 — [`3bae484`](https://github.com/abgnydn/nib/commit/3bae484db48c205f007f6144919e759ada008bb1)
+- `07:17` **Merge pull request #9 from abgnydn/claude/cjk-qwen3-registry** — +46 −3 — [`6b01cb1`](https://github.com/abgnydn/nib/commit/6b01cb1e16bc48464d5875cbeacf6eef0fc9c982)
+- `07:12` **eval+models: CJK-safe keep matching, Qwen3-0.6B registry entry** — +46 −3 — [`205cff9`](https://github.com/abgnydn/nib/commit/205cff966df9a1d287227cf1e9bb45fea0fdf807)
+- `05:29` **Merge pull request #8 from abgnydn/claude/qwen3-nothink** — +2961 −7 — [`f777aee`](https://github.com/abgnydn/nib/commit/f777aee532e08208de67b60906123614ce021ec8)
+- `05:17` **qwen3: strip think traces, auto no_think by arch, 74.4% traps** — +2961 −7 — [`411ee94`](https://github.com/abgnydn/nib/commit/411ee949e48aaefd7d41ca3a36ab9f76b6df67e1)
+
+## 2026-09-30
+
+- `07:06` **Merge pull request #7 from abgnydn/claude/loop-phase3** — +2184 −2 — [`1ddf542`](https://github.com/abgnydn/nib/commit/1ddf5425dc1161e2bdc22675489ff218b99a31e8)
+- `07:01` **loop phase3: 832 SFT rows, training verdict, both baselines (lfm 28.9…** — +2184 −2 — [`4ba8202`](https://github.com/abgnydn/nib/commit/4ba82028d90a5cb902bd38f130a3712adbcdf306)
+- `06:01` **Merge pull request #6 from abgnydn/claude/loop-phase2** — +1485 −3 — [`40efe7e`](https://github.com/abgnydn/nib/commit/40efe7e2a44c9ff3748360f4b89122f845b4910f)
+- `05:56` **loop phase2: tone leash, 20 negative pairs, 28.9% trap baseline, P-gates** — +1485 −3 — [`74694ad`](https://github.com/abgnydn/nib/commit/74694ad062f9dd4e5ebfd76f79d273d599e08835)
+- `05:35` **Merge pull request #5 from abgnydn/claude/loop-phase1** — +269 −9 — [`34d6616`](https://github.com/abgnydn/nib/commit/34d66160acc017cc56dba28e1a03f2264b01e090)
+- `05:30` **loop phase1: failure bank, 505 eval cases, scorer gates, plain-first,…** — +269 −9 — [`00a327b`](https://github.com/abgnydn/nib/commit/00a327b3f31d001c5866aaf45e7de2378921d1b4)
+
+## 2026-09-28
+
+- `12:25` **Merge pull request #4 from abgnydn/claude/nib-pages-site** — +11 −11 — [`6f475f7`](https://github.com/abgnydn/nib/commit/6f475f7ffbe810577bb1df5c6212a7276e86e62a)
+- `12:20` **site: point canonical links at nib-app.pages.dev, MIT footer** — +11 −11 — [`d88f272`](https://github.com/abgnydn/nib/commit/d88f272da57416aa0e3b2f6b0f8b86f5810e2ef0)
+- `08:19` **Merge pull request #3 from abgnydn/claude/hot-reload-toks** — +209 −14 — [`9114f11`](https://github.com/abgnydn/nib/commit/9114f114faf27835f2d8970ad7e89c4f1b1b603f)
+- `08:13` **shell: hot-reload personal adapter, tok/s bench numbers, fix env-race…** — +209 −14 — [`19d168e`](https://github.com/abgnydn/nib/commit/19d168e265bd253c0b83307e7439157e6c1254e6)
+- `07:32` **Merge pull request #2 from abgnydn/claude/fix-and-improve** — +1403 −104 — [`6b5f17d`](https://github.com/abgnydn/nib/commit/6b5f17dee31282b5e163fbfbdce33990d794fef1)
+- `06:37` **shell+train: close gaps batch - utf16 overlay, atomic apply, chunked …** — +1403 −104 — [`98def69`](https://github.com/abgnydn/nib/commit/98def699ecdccab26a036386cc3513ceecf25996)
+
 ## 2026-08-12
 
 - `05:59` **Merge pull request #1 from abgnydn/claude/fix-and-improve** — +5924 −1279 — [`532ae22`](https://github.com/abgnydn/nib/commit/532ae22e69eb95e03c16d97d81f959d7d6ee68d4)
@@ -44,38 +82,3 @@
 - `12:12` **v2.3 dataset: 780 samples — pure self-bootstrap, no new targeted seeds** — +1560 −0 — [`27c25c6`](https://github.com/abgnydn/nib/commit/27c25c6214652743113e2f90a9c3a38c83af0d0c)
 - `12:02` **writeup: $0 self-improving RSFT loop on Qwen 2.5-1.5B** — +217 −0 — [`0686ebd`](https://github.com/abgnydn/nib/commit/0686ebd1b04a53f8609ff7beb6f18bd370036f81)
 - `11:22` **v2.2 verified: 93.3% on 60-case held-out, +5pp over v2.1, strict domi…** — +1145 −0 — [`35805c4`](https://github.com/abgnydn/nib/commit/35805c4b13d93b4e31c3a385242712bbf1ac4843)
-
-## 2026-05-29
-
-- `08:00` **v2.2 dataset: 827 samples — self-bootstrap from v2.1 + targeted hard-…** — +1664 −0 — [`4a8ae78`](https://github.com/abgnydn/nib/commit/4a8ae7879caa9af362cf094007febe8cda65d225)
-- `07:53` **held-out benchmark + harness v2 + bootstrap plumbing** — +3973 −4 — [`7bfea6d`](https://github.com/abgnydn/nib/commit/7bfea6d3e885f43b03a0d1caf1471b33d6662f18)
-- `07:35` **v2.1 eval result: Qwen + 551-sample LoRA = 48/50 (96%)** — +521 −0 — [`7498407`](https://github.com/abgnydn/nib/commit/74984079641868844ba62617fcbd93431c424469)
-- `06:42` **adapter-only architecture + 4× RSFT dataset + Colab one-click flow** — +1659 −71 — [`b93a91e`](https://github.com/abgnydn/nib/commit/b93a91ebe79347ebcf8784c32358eabb4a6bcbc6)
-
-## 2026-05-28
-
-- `16:00` **v2.0: ship faithful-rewrite LoRA on Qwen 2.5-1.5B (34% → 70%)** — +922 −18 — [`207c34c`](https://github.com/abgnydn/nib/commit/207c34cd2ea4dfcc96133492503b62f68a29c839)
-- `13:28` **v2.0 step 2: rejection-sampling data-gen script** — +233 −0 — [`703e7ea`](https://github.com/abgnydn/nib/commit/703e7ea28d962775c2b2e2b36337d254325f491c)
-- `13:24` **v1.4.1: ship the +16pp template fix to users** — +8 −3 — [`66f2c4a`](https://github.com/abgnydn/nib/commit/66f2c4ad789ca569c5ddaf6b4c228ff797a741af)
-- `12:51` **v1.4.1: ChatML system+user split — 18% → 34% on eval, zero training** — +79 −15 — [`149bd76`](https://github.com/abgnydn/nib/commit/149bd7607a8f0fab9bc691cb81c869c3560ad7c0)
-- `11:16` **v2.0 step 1: eval harness for faithful-rewrite training** — +365 −0 — [`5ba9f51`](https://github.com/abgnydn/nib/commit/5ba9f51224e18a605a78eb91be1c29868534d46b)
-
-## 2026-05-27
-
-- `11:19` **v1.4.0: refactor pass before training sprint** — +16 −266 — [`76b4cf5`](https://github.com/abgnydn/nib/commit/76b4cf5b608e311e7e490b45345e5c77b2f6917e)
-- `09:16` **v1.3.4: popover stickiness + stricter rewrite instruction** — +39 −11 — [`0ac8873`](https://github.com/abgnydn/nib/commit/0ac88736c8a34c7bb0e420b19de34eb947103bbc)
-- `09:02` **v1.3.3: stop main from collapsing — page scrolls instead** — +8 −7 — [`5c10cda`](https://github.com/abgnydn/nib/commit/5c10cda75728219731092e8f2888592333e50bf4)
-- `08:35` **v1.3.2: tray icon + branding leak + training explainer + textarea min…** — +120 −9 — [`18cf8d2`](https://github.com/abgnydn/nib/commit/18cf8d29e2628cb0dc800c28b07cfd4d35d099d2)
-- `08:16` **v1.3.1: Full installer variant — both models pre-bundled** — +127 −31 — [`f2907a1`](https://github.com/abgnydn/nib/commit/f2907a15be578860d0c8719edc835cded76f667e)
-- `08:05` **v1.3.0: multi-model picker — LFM2.5-1.2B-Instruct as premium download** — +593 −10 — [`83c92a7`](https://github.com/abgnydn/nib/commit/83c92a7d94a193c40e85cafeebb7378dae7555f4)
-- `07:38` **v1.2.1: instruction quality fixes for the rewrite panel** — +83 −4 — [`151cb07`](https://github.com/abgnydn/nib/commit/151cb077437a5c579cd6f1a4b941591f2e71d480)
-- `07:24` **v1.2.0: color-coded categories + tone chips + pause presets** — +313 −16 — [`893a8c7`](https://github.com/abgnydn/nib/commit/893a8c77960ef9aa1c405a6520d46fd54be03c50)
-- `07:13` **v1.1.2: 300ms hide + 18px trigger + popover is word-only** — +29 −38 — [`81015e8`](https://github.com/abgnydn/nib/commit/81015e817799e525386a7d802064f921616cd738)
-- `07:06` **v1.1.1: selection-update fires on every tick** — +40 −30 — [`12a455c`](https://github.com/abgnydn/nib/commit/12a455ce03f3dab310c0046fe284606a4c928816)
-- `07:00` **v1.1.0: Grammarly-style selection trigger + dedicated rewrite panel** — +418 −4 — [`3a9aafb`](https://github.com/abgnydn/nib/commit/3a9aafb638799bf4aa4ee9960953f9cbcd583387)
-- `06:42` **v1.0.9: stale-underlines fix + context-aware hide + sentence-scoped r…** — +101 −32 — [`ec20752`](https://github.com/abgnydn/nib/commit/ec207528d0923f57c4f6fd37a4826c4af27a94f1)
-- `06:37` **v1.0.8: clamp popover to screen.availHeight, not window.innerHeight** — +30 −14 — [`0e481c5`](https://github.com/abgnydn/nib/commit/0e481c5809e4641439c8864b67696171ba4c7c6e)
-- `06:31` **v1.0.7: popover doesn't overflow + sticks 3s instead of 600ms** — +35 −18 — [`28b2212`](https://github.com/abgnydn/nib/commit/28b22129e72dce0c0866dd0cf4ddc1facb5df803)
-- `06:25` **v1.0.6: ignore focus-steal events so buttons actually apply** — +21 −4 — [`7eafeff`](https://github.com/abgnydn/nib/commit/7eafefff9f8a99413e67a139414473eed926d272)
-- `06:16` **v1.0.5: remove desktop chip + sweep remaining 'Quill' strings** — +27 −40 — [`1a12c13`](https://github.com/abgnydn/nib/commit/1a12c1392d36cffb3a2dc6441603e113c0674c35)
-- `06:07` **chore(install): auto-cleanup old versions on every build** — +37 −0 — [`466be33`](https://github.com/abgnydn/nib/commit/466be3311f8e07e073c750e90a92d33c08fa7ef6)

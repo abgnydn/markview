@@ -1,5 +1,20 @@
 # Commits — gpubench
 
+## 2026-08-16
+
+- `02:02` **README: stop restating a moving tally; /api/results is the count** — +3 −4 — [`8e1dbd4`](https://github.com/abgnydn/gpubench/commit/8e1dbd4004ceb2f13f3a5035f1e6ea2c89dafdba)
+
+## 2026-08-15
+
+- `05:42` **sites.ts: resync (barisgunaydin identity rewording)** — +1 −1 — [`abc1842`](https://github.com/abgnydn/gpubench/commit/abc1842f26792a8dce5bf127dc07b6b3bf716dbd)
+- `05:05` **sites.ts: regenerate — header states the enforced invariant, fusedlor…** — +5 −4 — [`8defa1f`](https://github.com/abgnydn/gpubench/commit/8defa1f55a9ace8e8662d2e2d74e0289ffdd689e)
+- `03:37` **fix: resync sites.ts — now emitted by sync.mjs, not hand-copied** — +14 −10 — [`0eafef0`](https://github.com/abgnydn/gpubench/commit/0eafef0b9df8a45bf89c10724681c2b26bb3782d)
+- `03:06` **Delete the dead STATS block; keep its medians-not-means rationale whe…** — +11 −31 — [`a40f6d3`](https://github.com/abgnydn/gpubench/commit/a40f6d31ca3ba918fd6881207302c81d4261b35e)
+- `03:05` **fix: de-number the transformer paper card; unpin a version DOI; resyn…** — +10 −6 — [`7cf439e`](https://github.com/abgnydn/gpubench/commit/7cf439e41ef0bc1f8148654cb8d60ce0a691fa32)
+- `02:55` **fix: rule 7 pass — resync sites.ts, strip unbacked ratios from prose …** — +28 −25 — [`b75ece5`](https://github.com/abgnydn/gpubench/commit/b75ece5774f1ba2a5fb1cfec9dbfee20bc78527d)
+- `02:32` **fix: resync sites.ts to regenerated authority; retire the 92/890 counts** — +36 −30 — [`079a00d`](https://github.com/abgnydn/gpubench/commit/079a00dc50363e7c009473e9df6c257471322c04)
+- `02:10` **fix: resync sites.ts from facts.json; correct README run counts** — +17 −16 — [`206fbdc`](https://github.com/abgnydn/gpubench/commit/206fbdc051e0a5ae0bf6491bf6436c6d082cf383)
+
 ## 2026-07-25
 
 - `07:23` **Port data layer to Cloudflare D1 (restores production data APIs) (#2)** — +539 −273 — [`c5c8bd5`](https://github.com/abgnydn/gpubench/commit/c5c8bd5eacb8e39d1e674ba1c190ee969309420a)
@@ -70,18 +85,3 @@
 - `14:49` **fix: remove visualGen reference, update gen label** — +1 −1 — [`4fef766`](https://github.com/abgnydn/gpubench/commit/4fef76634a3d4a04a16c7f67f0d77906717ddf7a)
 - `14:43` **feat: single bird replay, proper P2P evaluate-then-accept** — +88 −130 — [`25efb2f`](https://github.com/abgnydn/gpubench/commit/25efb2fc8e15545573b83bebfc1a6808ff2721fc)
 - `14:33` **fix: fitness function — pipe count as integer, sub-pipe signals fract…** — +6 −5 — [`91d5099`](https://github.com/abgnydn/gpubench/commit/91d509960a97da46a83fb7aa668682a663adc390)
-- `14:12` **feat: proper ES learning — rank normalization, Adam, better fitness** — +115 −28 — [`d11792d`](https://github.com/abgnydn/gpubench/commit/d11792d83dac8e2061bd8fd1aa65b18e7f66b0f5)
-- `12:22` **fix: P2P elite exchange, add speed control + pause, diagnostic logging** — +31 −10 — [`0933ff6`](https://github.com/abgnydn/gpubench/commit/0933ff693300ba5652adfb274abc9a0aa25895b4)
-- `12:04` **feat: add /swarm page** — +283 −0 — [`586edaf`](https://github.com/abgnydn/gpubench/commit/586edaf64ef0e0fc414ff703a70c41614ed0ecb9)
-- `12:01` **feat: real-world results, share modal, /results explorer, device tele…** — +5029 −53 — [`3cf2b85`](https://github.com/abgnydn/gpubench/commit/3cf2b85752bb059dc45e0ee8b32ca3853cc9bba7)
-
-## 2026-04-01
-
-- `09:14` **Add Vercel Web Analytics, update privacy disclosure** — +48 −2 — [`803520a`](https://github.com/abgnydn/gpubench/commit/803520afcb90e40c8d038b232b9f5b25d7875806)
-
-## 2026-03-31
-
-- `13:12` **fix: correct config count from 9 to 6 on transformer benchmark page** — +1 −1 — [`f500929`](https://github.com/abgnydn/gpubench/commit/f500929ac433f7f4fc42d432e7452ca14055d7dc)
-- `12:25` **Update privacy page to match all collected data fields** — +5 −2 — [`2846b18`](https://github.com/abgnydn/gpubench/commit/2846b18c42673fea4ee440aa70a17e9b0c2ad570)
-- `11:34` **DRY: PaperCard component, DOI constants, transformer research section** — +66 −38 — [`863905b`](https://github.com/abgnydn/gpubench/commit/863905b8965af6ca47a652d92e4f8027c8d23f23)
-- `10:51` **Add transformer fusion benchmark tab, config selector, fix scrollbar** — +2199 −4 — [`f4372de`](https://github.com/abgnydn/gpubench/commit/f4372dea523bb479e5c78b37938324b32d2e7e25)

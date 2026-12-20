@@ -7,6 +7,343 @@ from `0.1.0`.
 
 ## [Unreleased]
 
+### 2026-09-22 — Kev decision models: typed questions, not chat
+
+- `?model=kev` (Kev-0.6B) and `?model=kev4b` (Kev-4B, Qwen3 generation):
+  jaredpalmer/kev's pointer-head decision models, TypeSafe's `/v1/systemone`
+  shape, served by `src/zero-tvm/kev.ts` over two new engine primitives —
+  `forwardHiddenAt[Many]` (post-final-norm rows at chosen positions) and
+  `forwardHiddenPacked` (every question branch of one state in ONE chunk).
+- New kernel `attention_prefill_seg.wgsl`: prefix from the paged cache, the
+  chunk's own K/V from the chunk buffers, causal within a branch. Bit-exact
+  against branch-by-branch `attention_prefill` (`tests/kernels/compile-qwen35.mjs`).
+- Fidelity: engine == mlx_lm on the same 4-bit weights, 21/21 argmax on both
+  checkpoints (`scripts/kev-parity.mjs`). Quantization survival is measured per
+  checkpoint (`scripts/kev-quant-sweep.py`): the 0.6B loses 4 of 21 argmaxes
+  at 4 bits, the 4B loses 1.
+- `scripts/kev-merge.py` fails hard when peft matches no adapter key: kev's
+  LoRA wraps the bare backbone, and wrapping the CausalLM silently yields the
+  base model — the first day's numbers were measured on that.
+- `?model=kev4bq35`: kev-4b on Qwen3.5-4B-Base, the DeltaNet hybrid and the
+  best kev — served for the first time in a browser, through a per-branch
+  GDN snapshot/rewind path (`forwardHiddenPacked` on hybrids). 21/21 vs
+  mlx_lm. Delimiters are now resolved from the checkpoint's tokenizer by
+  name; Qwen3.5 renumbers Qwen3's special tokens.
+- Hybrids pack branches now: `gdn_conv_seq_packed.wgsl` and
+  `gdn_recur_packed.wgsl` restart every branch from the prefix's ring and
+  state inside one chunk, nothing persisted — 25 questions on the Qwen3.5
+  Kev-4B go 7634 → 1488 ms. Bit-exact vs per-branch kernels with one-segment
+  negative controls; the snapshot/rewind path stays as the fallback.
+
+
+## [0.3.0] — 2026-08-25
+
+### 2026-08-24 — main had been red for six days behind a green local suite
+
+`scripts/native/shims.mjs` imports `webgpu` for dawn.node. The package was in
+neither `package.json` nor `package-lock.json` — it existed only as an unsaved
+`npm i --no-save webgpu`. So `npm ci` never installed it, and
+`tests/unit/native-opfs-shim.test.ts` failed with three `ERR_MODULE_NOT_FOUND`
+on every CI run from `959b9ed` onward, the commit that added the test, whose own
+run failed on 2026-08-17. On any machine carrying the unsaved install the same
+test passed. The check ran, and reported green exactly where the package
+happened to be present.
+
+Declaring it fixes it: on a clean `npm ci`, typecheck, `test:unit` and build all
+exit 0; hiding `node_modules/webgpu` reproduces CI's failure exactly. npm's
+script-blocking default is harmless here — `webgpu@0.4.0` ships its Dawn
+binaries in `dist/`.
+
+Not changed: which package the native path uses. `@kmamal/gpu` is already a
+devDependency and closer than it looks — same `enable-dawn-features` array,
+and it spreads the same globals onto its export rather than exposing a `globals`
+object — but switching changes which Dawn build the native host loads, which
+moves measurement conditions.
+
+Note for anyone reading the suites: they do not share a provider.
+`test:kernels`, `:qwen`, `:qwen35`, `:spec` and `:real` take their adapter from
+`@kmamal/gpu` via `tests/kernels/gpu.mjs` and need no install. `test:kernels:mlx`
+uses neither — `mlx-repack.mjs` is byte-exact repack arithmetic off the
+safetensors shards, "No GPU, no tolerance". `test:kernels:sgmat` runs
+`gemm-sweep-native.mjs`, which goes through the same `shims.mjs` as the native
+host and so does need the `webgpu` package — `npm ci` now provides it.
+
+### 2026-08-24 — the release checklist dropped a row it could not run
+
+`release-check.mjs` tags each check PASS, FAIL, UNRUN or MISSING. MISSING — set
+when a check's `cwd` does not exist — was pushed into `results` and referenced
+nowhere after: not printed, not tallied, not listed. With no sibling
+`sites-shared` checkout the `facts registry` row simply vanished, the run
+reported one fewer check than it holds, and it still exited 0. UNRUN was loud by
+design; MISSING was silent.
+
+It surfaced by producing a wrong published number — a draft of this release note
+said the checklist "names twelve rows", read off a run where the row had been
+swallowed. MISSING now prints with the path it wanted, gets its own summary
+line, and the tally states the total so a short list shows up as arithmetic.
+`tests/unit/release-check-accounting.test.ts` asserts that every status the
+script can assign appears in its reporting half.
+
+### 2026-08-24 — a mutation the gate could not check, from a merge git could not see
+
+Two branches, each green alone. One added the `chunk-quarantine` mutation; the
+other added `expect` — the test file that must be among the failures, not merely
+THAT the suite went red — and filled it in for the nine entries on its own side.
+Neither could know about the other's line and the textual merge was clean.
+Merged, `MUTATIONS` held ten entries with exactly one missing `expect`, and
+`!run.failed.includes(undefined)` is always true, so the gate reported
+`WRONG CHECK — expected undefined` and main went red on the very job the second
+branch had added.
+
+The coverage was never wrong; `chunk-cap-quarantine.test.ts` is exactly the file
+that fired. Naming it gives `10/10 mutations without holes` — established, not
+restored: no earlier commit could have printed that line.
+
+The gate's own config was the one thing the gate did not gate, so
+`tests/unit/mutation-gate-config.test.ts` now asserts that every mutation names
+an `expect` and that the file exists. Seen red before it was trusted. It reads
+`mutation-gate.mjs` as text and never imports it — that file runs at module
+scope and ends in `process.exit`, so importing it from a test would rewrite
+`src/` mid-suite and kill the runner.
+
+Left alone: the message printed for a missing `expect` still talks about a test
+named "undefined". Its wording deserves its own change.
+
+### 2026-08-23 — the gates this repo believed it had
+
+CI ran typecheck, unit, build and the lavapipe kernel job, and stopped. The
+mutation gate and the release checklist both existed, both were good, and
+nothing forced either. Measured at ~40s, so the gate runs on every PR;
+`release-check.mjs --list` runs beside it as a report, not a gate, so the
+GPU-only checks stay visible in the log rather than in someone's memory.
+
+The mutation gate proved only that the suite went red SOMEWHERE. A mutation
+caught by a downstream test is a hole reporting green: the check whose name
+claims that defect never fired. Each mutation now names the file that must be
+among the failures, `WRONG CHECK` is reported distinctly from `NOT CAUGHT` and
+counted as a hole, and an unreadable vitest report exits 2 rather than falling
+back to the weaker claim. Every value was derived by running the gate and
+reading which files failed.
+
+Nothing asked whether a new spec is dispositioned everywhere. Five test files
+already iterate `SHIPPED_MODELS`, each checking one property well;
+`tests/unit/registry-disposition.test.ts` asks the other question — can a
+twelfth spec land with no branding, a chat template nothing renders, or
+dimensions the ingest checker would have refused, and still go green? It could.
+`toolDialectFor` returns `chatml-json` for any id it does not recognise and
+`modelBranding` returns Phi-3's card for any id it does not know; both are
+silent fall-throughs, and a first draft of the test asserted tautologies over
+them.
+
+`test:kernels:mlx` printed "mlx repack correct" having run almost nothing. Its
+summary now names what happened. Two siblings with the same shape,
+`needle-test.mjs` and `agentic-eval.mjs`, are NOT fixed.
+
+### 2026-08-23 — a damaged weight cache produced fluent text from a buffer nothing wrote
+
+`weight-loader-mlx` sized a GPU buffer from the length of whatever file it found
+in OPFS. `cacheWrite` is fire-and-forget and `opfsWrite` creates the entry
+before writing, so a tab closed mid-download leaves a zero-length file — which
+is truthy, so the refetch branch never ran and the entry was permanent. A
+zero-SIZE buffer is legal and zero-filled; what is illegal is a bind group entry
+with a zero-size range, which invalidates the encoder and makes WebGPU discard
+the submit. Generation then continued on a buffer submit never wrote. No throw,
+no console line, no badge. No gate could reach it — every harness starts from a
+clean or complete cache — and the guard was already written in the slab path,
+while the MLC loader sizes from the manifest and raises on a short shard. The
+silent path served 8 of the 11 shipped specs.
+
+The cache read now checks against `planBytes()` — defined in `mlx-weights.ts`
+and already called 166 lines above the read, in the function that reports the
+download size — and refetches on a mismatch. `loading-ui` gains an
+`uncapturederror` listener; no shipped build input had one. `opfsDirFor` folds
+in an optional `weightsRevision`, set on `qwen36q3`, because a directory keyed
+by `spec.id` alone is a name rather than a fact about bytes. That costs every
+warm client of the 35B MoE one re-download, and the stale directory is not
+swept: the sweep matches `zero-tvm-weights-` with a dash while MLX directories
+use a dot, so no MLX weight directory has ever been swept.
+
+Also in this pass: `room-host` set `generating = true` outside its `try`, so
+`{"type":"chat","messages":[{}]}` from any guest wedged the host permanently on
+both hosting surfaces; `engine-lock.release()` took no argument and checked
+nothing, so a double release with two waiters granted the lock to two holders —
+the exact interleave the file exists to prevent, and the first fix of it
+reintroduced the bug, found by a reviewer who ran it rather than read it. The
+lock had never had a test despite being pure and synchronous.
+
+`agent-server` and `station` both sent `access-control-allow-origin: *` with no
+auth; `EventSource` is a simple CORS GET, so a cross-origin page could read the
+job stream. Chrome 142's Local Network Access narrows the realistic reach, and
+the wildcard was still wrong. A second hole survived the first fix: a no-cors
+GET sends no `Origin` at all and still reached the handler that evicts the host
+tab. `Sec-Fetch-Site` cannot be forged by a page, so a cross-site request is
+refused while a native client passes. `?server=` now validates scheme and host.
+
+`?matmul=scalar` could not reach scalar on any MLX checkpoint — the affine
+ladder's two `sg` rungs did not consult `variant` — which is the one bisection
+lever aimed at silent kernel wrongness, dead on the models most likely to have
+it. The test that should have caught it hand-typed 40 of the interface's 94
+fields and asserted the negation of shipped behaviour.
+
+`optionalFeatures` was a parameter of `bootEngine` and six callers invented four
+lists, producing three engine compositions: `share.ts` claimed the two hosting
+surfaces "cannot drift" while running a different prefill GEMM at a different
+chunk cap, `validate.ts` requested nothing so `validate.html` refused every MoE
+model, and `timestamp-query` — suspected of serialising Metal command execution
+— was requested on the chat page and not the native path, so BENCH.md compares
+numbers taken under different conditions. `ENGINE_GPU_FEATURES` and
+`PROFILE_GPU_FEATURES` now live in `variants.ts`; `?profile=1` is the only way
+to opt into the timer.
+
+### 2026-08-20 — qwen38's chunked prefill quarantined at 256; the chunking gate ran at six tokens
+
+On qwen38, chunked prefill and the per-token path disagree at long context. The
+contract chunked prefill is held to is empirical TOKEN identity — it has never
+been bit-equal to per-token — and at ~16k that fails: correct per-token and at
+cap 256, invents tool names at the shipped cap of 1024, generic greeting at
+4096. Cleared at a depth that fails: the model (`mlx_lm` correct at every depth
+tried), the prompt (byte-identical to the vendor jinja), int8 KV, cross-turn
+reuse, retrieval. `gdn_recur`'s workgroup barriers are correct, including the
+one before the staging buffers are reused. Those runs were made by hand against
+a loaded station and their OUTPUTS are not committed. The harness that re-runs
+the identity check at depth is `scripts/chunk-prefill-test.mjs` with an explicit
+PROMPT and CAP (the invocation is recorded on the `maxChunkCap` field);
+`chunk-cap-sweep.mjs` sweeps the same caps but measures tok/s and compares no
+output, so it does not reproduce the correctness column.
+
+**The mechanism is not found.** `ModelSpec.maxChunkCap` bounds the damage where
+the bisection put the threshold — 256 for qwen38, the largest cap TESTED
+correct, not a proven ceiling (512 was never swept for correctness at this
+depth — BENCH.md has it at 931.3 tok/s in the throughput sweep — so the
+threshold is somewhere in (256, 1024]; 24k is untested under the quarantine). It
+clamps the DEFAULT only: an explicit cap is honoured, because the sweep that
+found the threshold has to be able to cross it. `resolveChunkCap` derives that
+default — a pooled MoE build lowers it again downstream — and was extracted so a
+test can assert the real function rather than a copy; the mutation gate
+reinstates the pre-quarantine expression.
+
+Not free, though qwen38's own cost is UNMEASURED: the closest comparable sweep
+is llama32 at 4k (844.7 vs 972.1 tok/s, ~13% between those caps) and llama32 is
+not clamped. The GDN rewind ring's lookback drops from ~4k tokens to ~1k; what
+that ring buys was measured on an unquarantined qwen36q3 session, so that cost
+is unmeasured too. E5 survives the clamp (256 satisfies `CHUNK_CAP % 64 === 0`,
+and qwen38's d/qDim/ffn/gdnVDim are all multiples of 64).
+
+Why nothing saw it: `gdn_chunk_chain` asserted chunk-vs-stepwise bit identity at
+SIX tokens against a shipped cap of 1024 and stayed green throughout. It is now
+parameterized by scale with a 1024 arm — which still does NOT reach the failing
+configuration: it runs qwen35 dims through `int4_matmul_batched_dyn`, while cap
+1024 is reached by default only where the subgroup-matrix feature exists, which
+is exactly when the engine picks E5. `skip()` also returns `pass: true`, so a
+machine without 32-lane subgroups reports PASS while running nothing.
+
+Recorded, not fixed: the chunk-GEMM `dimsOK` guard omits `gdnProjRows`, and
+among the shipped hybrids qwen38 is the only one whose value is not a multiple
+of 64 (16480 = 64x257 + 32; the other four are 12352 = 64x193). E5 tiles N by 32
+and guards the ragged column, so this is a lead, not a diagnosis.
+
+Also: `chunkCap`'s documented default disagreed with the code in SIX places
+across four files — three inside `engine-core.ts`, plus `src/lib/index.ts`,
+`CLAUDE.md` and `tests/kernels/compile-qwen35.mjs`; all six now agree.
+`scripts/chunk-prefill-test.mjs` (which contradicts itself),
+`scripts/gemm-bench.mjs`, `docs/PAGING_PLAN.md`, `docs.html` and
+`hf-space/README.md` still say 64, and `scripts/chunk-cap-sweep.mjs` still
+frames 256 as the shipped cap; none are touched. BENCH.md's cap-1024 token
+identity result and its "pinned bit-exactly" note are scoped rather than
+retracted, and THREE stale qwen35 suite counts are deleted rather than
+incremented (`CLAUDE.md`'s and both of `BENCH.md`'s round-A ones);
+`docs/PAGING_PLAN.md` still carries two and is left for follow-up.
+`scripts/mutation-gate.mjs` is NOT concurrency-safe — it mutates
+`src/` in place, so two runs in one worktree each see a false red baseline.
+
+### 2026-08-19 — the agentic loop at depth: three prompt bugs, none of them a kernel
+
+qwen36q3 through the station at ~24k tokens of history read all three files it
+needed, computed the right answer, and then replied in prose instead of calling
+the tool. Perfect at ~500 tokens. int8 KV was cleared first (`KV8=0` failed
+identically), then cross-turn reuse and the rewind ring. The fault was in the
+prompt we build, above the engine; no WGSL was involved.
+
+Settled by asking mlx_lm the same question with the same conversation through
+the checkpoint's own jinja (`scripts/toolcall-depth-ref.py`): it emits the call
+at 0 / 8k / 24k where we emitted prose.
+
+- **Tool results were sent unwrapped.** Both hosts mapped `role: 'tool'` to
+  `'user'` and passed the tool's output through as the turn's whole content;
+  the template wants `<tool_response>…</tool_response>`. `renderToolResults`
+  had done this correctly, with tests, since it was written — and had **zero
+  callers**. The model read every tool result as something the user had typed.
+- **An empty `<think>` block on every past assistant turn.** No Qwen template
+  does that. At 24k it was 286 spurious blocks and 5,434 characters. The real
+  rule is three generations, now three `chatTemplateId` values: `chatml`
+  (Qwen3 — only a trailing turn), `chatml-q35` (Qwen3.5/3.6 — the current tool
+  round), `chatml-q38` (Qwen3.8 — every turn, because its condition opens
+  `preserve_thinking is undefined` and nothing defines it).
+- **The tool dialect was wrong for both Qwen3.5 builds**, which were served the
+  Qwen3-era JSON dialect against templates that ship the XML form. It was a
+  prefix match on the model's NAME, hand-written in both hosts; it is derived
+  from the chat-template id now, in one place.
+- **`|trim` and the `</think>` split**, found by the same method after the
+  first two: Qwen3 trims nothing, 3.5+ trims every message; 3.5/3.6 split a
+  `</think>` back out of assistant text and 3.8 does not. Reachable from a
+  remote guest's history in a room.
+- **The rewind ring was only filled by chunked prefill.** Invisible until now —
+  the spurious `<think>` block had made every turn an exact token extension, so
+  reuse never needed a rewind. Rendering correctly ended that, and any build
+  that cannot chunk (a pooled MoE, a hybrid without subgroups, `?chunk=0`)
+  would have gone from full reuse to none. Snapshots now come from the
+  per-token path too.
+- `detectChatTemplate` learned the three generations, so `add-model` stops
+  reintroducing this — Qwen3.8 shipped with the wrong id on 2026-08-17 and was
+  hand-corrected two days later.
+
+All six ChatML specs now render byte-identical to their own templates, verified
+by `scripts/render-diff.py` (which diffs our prompt against the checkpoint's
+jinja) at depth 0, 8000 and 24000 and across a battery of awkward shapes. The
+24k eval goes from prose to SOLVED: 3/3 files, no wasted reads.
+
+Published copy corrected in the same pass — the int8 default, the KV figures,
+split-K's availability, and the prefix-reuse claims this batch made false.
+
+### 2026-08-17/18 — agent serving: the cache stops re-reading, int8 KV goes wide
+
+Driven by a real Cline session on qwen36q3 that cost ~5.5 minutes per turn.
+Four independent faults, none of which was "the cache doesn't work".
+
+- **GDN rewind ring.** Hybrid prefix reuse was all-or-nothing: the recurrence
+  cannot be rewound a token at a time, so ONE changed token late in a prompt
+  re-read the whole conversation. Agent clients regenerate a trailing metadata
+  block every turn, so this fired constantly — 16 changed tokens discarded
+  43,693 good ones. Four snapshots of the recurrent state are now kept at chunk
+  boundaries and a divergence replays from the nearest one: **392.50s → 12.76s**
+  on the session that prompted it. Lookback is 4 × CHUNK_CAP. Allocated lazily,
+  so engines that never chunk do not pay the 0.19–0.57 GB.
+- **The KV disk pool had never worked.** The native OPFS shim wrote strings as
+  a LENGTH, so every `meta.json` — the commit record — was zero bytes beside a
+  payload of hundreds of megabytes. Restores reported "no entry" forever.
+- **Cancel did nothing**, and prefill progress was measuring submissions rather
+  than work: `record()` only submits, so the CPU walked 43 chunks in
+  milliseconds and then blocked on one un-cancellable readback.
+- **int8 KV left the fused path.** It required fused QKV, which meant Phi-3
+  alone — a 4k window, the one model where the cache never binds. It now runs
+  unfused, on hybrids, and through chunked prefill (new
+  `attention_prefill_int8.wgsl`), **1.98× smaller cache** for a measured
+  −0.09%/+0.10% perplexity, i.e. nothing. 4-bit was measured too and REJECTED:
+  +0.77% at 4k windows, growing with context.
+- **`kv_quantize_int8` packed only the first 32 words of a row**, so every
+  head-dim-256 spec left dims 128..255 holding stale bytes — fluent wrong text,
+  not noise. Latent since the kernel was written; only reachable once int8 left
+  Phi-3.
+- **Tool calls**: unparseable ones are no longer forwarded (they made clients
+  fail the tool and retry an identical prompt — six errors then a loop),
+  truncation reports `finish_reason: length`, and schema mismatches are named.
+- **Station** (`npm run station`): owns model lifecycle on :8017, proxying to
+  the engine on :8019, so a model swap never changes a client's URL.
+
+TurboQuant was investigated and **killed**: its premise is a few dominant
+channels for a rotation to spread, and our K/V measure 3.1× max-over-median,
+not the 20× assumed. docs/TURBOQUANT_PLAN.md carries the measurements.
+
 ### Added — Qwen3.6-35B-A3B: the first MoE, the first MLX checkpoint, and a 3-bit build
 
 - **`?model=qwen36`** — Qwen3.6-35B-A3B (30 GDN + 10 attention layers, 256
@@ -415,5 +752,6 @@ attention + page-table read combined).
   to the same model size.
 - [kernelfusion.dev](https://kernelfusion.dev) — research umbrella.
 
+[0.3.0]: https://github.com/abgnydn/zero-tvm/releases/tag/v0.3.0
 [0.2.0]: https://github.com/abgnydn/zero-tvm/releases/tag/v0.2.0
 [0.1.0]: https://github.com/abgnydn/zero-tvm/releases/tag/v0.1.0

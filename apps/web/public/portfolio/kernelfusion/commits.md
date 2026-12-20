@@ -1,5 +1,19 @@
 # Commits — kernelfusion
 
+## 2026-08-16
+
+- `02:02` **De-number the body copy; resolve the vendor-count self-contradiction** — +8 −8 — [`0bb6faf`](https://github.com/abgnydn/kernelfusion/commit/0bb6faf329e7a2e3fe7cb5e2aba1fbf966bef5b9)
+
+## 2026-08-15
+
+- `05:42` **sites.ts: resync (barisgunaydin identity rewording)** — +1 −1 — [`94b8384`](https://github.com/abgnydn/kernelfusion/commit/94b838496172cfc38a811136eec3561682dae603)
+- `05:05` **sites.ts: regenerate — header states the enforced invariant, fusedlor…** — +5 −4 — [`d715c04`](https://github.com/abgnydn/kernelfusion/commit/d715c04466a0bcb242c151903b7b3518fc12ca36)
+- `03:37` **fix: resync sites.ts — now emitted by sync.mjs, not hand-copied** — +14 −10 — [`930f488`](https://github.com/abgnydn/kernelfusion/commit/930f4882b9f930912906286ac179ce17cd6981c3)
+- `03:04` **fix: de-number the paper cards; resync the de-numbered zerotvm tagline** — +25 −24 — [`a664347`](https://github.com/abgnydn/kernelfusion/commit/a6643477488ebc40f38bc4f93f7f8c9ee7439923)
+- `02:56` **fix: rule 7 pass — resync sites.ts, de-ratio metadata, hero, tiles an…** — +46 −48 — [`f8b1861`](https://github.com/abgnydn/kernelfusion/commit/f8b1861a648d3db28bc8843eccf3613432170973)
+- `02:33` **fix: resync sites.ts to regenerated authority; retire the 92-devices …** — +62 −48 — [`30b8804`](https://github.com/abgnydn/kernelfusion/commit/30b88040c113a3d2a7ef5b11d10d5db318834766)
+- `02:10` **fix: resync sites.ts from facts.json — zero-tvm comparison sign was i…** — +11 −13 — [`43d85d4`](https://github.com/abgnydn/kernelfusion/commit/43d85d4b4127632b4f806c2b4b63ebde9a7d0f93)
+
 ## 2026-06-30
 
 - `10:23` **docs: add CITATION.cff with Zenodo concept DOI** — +15 −0 — [`701bf49`](https://github.com/abgnydn/kernelfusion/commit/701bf49fd0c51d56e3472c43a80325ab5717144e)

@@ -1,8 +1,10 @@
 # @webgpu-fusion/core
 
+> **Status: archived.** A limit study in how far single-dispatch execution goes. Development has concluded; the fusion research line continues at [kernelfusion.dev](https://kernelfusion.dev).
+
 Fused WebGPU compute kernels for transformer inference. Cross-vendor medians, fused vs unfused on the same device: **71× Apple Silicon**, **56× NVIDIA**, **20× phones** (92 unique devices, 7 GPU vendors).
 
-One import. One dispatch. All tokens, all layers, all operations fused into a single GPU kernel — best for small-to-mid models (D≤768). For production-size transformers (D≥2048), the multi-kernel design in [`zero-tvm`](https://github.com/abgnydn/webgpu-fusion-webllm) is the right factoring; this SDK is the limit-study companion.
+One import. One dispatch. All tokens, all layers, all operations fused into a single GPU kernel — best for small-to-mid models (D≤768). For production-size transformers (D≥2048), the multi-kernel design in [`zero-tvm`](https://github.com/abgnydn/zero-tvm) is the right factoring; this SDK is the limit-study companion.
 
 ## Install
 
@@ -99,7 +101,7 @@ Run it on your device: [gpubench.dev/transformer](https://gpubench.dev/transform
 | `maxSeqLen` | number | 256 | Maximum sequence length |
 | `mode` | `'parallel'` \| `'single-thread'` | `'parallel'` | Kernel mode |
 | `precision` | `'f32'` \| `'f16'` | `'f32'` | Compute precision |
-| `workgroupSize` | number | 64 | Threads per workgroup (parallel mode) |
+| `workgroupSize` | number | 256 | Threads per workgroup (parallel mode) |
 
 ### `model.forward(embeddings, seqLen?)`
 
