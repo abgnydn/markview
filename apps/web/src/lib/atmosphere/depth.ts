@@ -99,7 +99,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
  * the parallax / splat to feel dimensional when the ML model is slow or
  * unavailable, so entering a painting NEVER fails or hangs.
  */
-async function proceduralDepth(imageUrl: string): Promise<DepthResult | null> {
+async function computeProceduralDepth(imageUrl: string): Promise<DepthResult | null> {
   try {
     const img = await loadImage(imageUrl);
     const n = DEPTH_SIZE;
@@ -130,6 +130,30 @@ async function proceduralDepth(imageUrl: string): Promise<DepthResult | null> {
   } catch {
     return null;
   }
+}
+
+// The same painting recurs as the atmosphere rotates, and procedural depth
+// is deterministic per image URL. Cache the bitmap so a re-entry skips the
+// 384x384 per-pixel pass. Consumers only sample the bitmap (they dispose
+// their textures, never the bitmap itself), so sharing it is safe. Bounded
+// FIFO: a long session cycling many paintings must not pin them forever.
+const proceduralCache = new Map<string, Promise<DepthResult | null>>();
+const PROCEDURAL_CACHE_MAX = 24;
+
+function proceduralDepth(imageUrl: string): Promise<DepthResult | null> {
+  const hit = proceduralCache.get(imageUrl);
+  if (hit) return hit;
+  const pending = computeProceduralDepth(imageUrl);
+  proceduralCache.set(imageUrl, pending);
+  if (proceduralCache.size > PROCEDURAL_CACHE_MAX) {
+    const oldest = proceduralCache.keys().next().value;
+    if (oldest !== undefined) proceduralCache.delete(oldest);
+  }
+  const forget = (result: DepthResult | null) => {
+    if (!result && proceduralCache.get(imageUrl) === pending) proceduralCache.delete(imageUrl);
+  };
+  void pending.then(forget, () => forget(null));
+  return pending;
 }
 
 /** Run the Depth-Anything model and cache the result. Returns null on any

@@ -1165,6 +1165,20 @@
   height: auto;
 }
 
+/* Presentation: the diagram keeps the theme it was rendered with, while the
+   deck theme is independently chosen (midnight is dark, sand is light). Give
+   the diagram card a surface that matches the DIAGRAM, not the deck, so its
+   labels never land as ink on ink. `mermaid-dark` is set by
+   presentation-mode.tsx from the app theme + atmosphere at render time. */
+.presentation-slide .mermaid-wrapper {
+  background: #fdfbf6 !important;
+  border-color: rgba(28, 24, 18, 0.14) !important;
+}
+.presentation-overlay.mermaid-dark .presentation-slide .mermaid-wrapper {
+  background: #16181f !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
 /* Mermaid hover toolbar */
 .mermaid-toolbar {
   position: absolute;

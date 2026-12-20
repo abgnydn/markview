@@ -37,34 +37,45 @@ export function createFormatBubble(apply: (view: EditorView, kind: string) => vo
           el.addEventListener('mousedown', (e) => {
             e.preventDefault(); // keep the selection alive
             apply(view, b.kind);
-            requestAnimationFrame(() => this.position());
+            this.measure();
           });
           this.dom.appendChild(el);
         }
         view.dom.appendChild(this.dom);
-        this.position();
+        this.measure();
       }
 
       update(u: ViewUpdate) {
-        if (u.selectionSet || u.geometryChanged || u.docChanged || u.focusChanged) this.position();
+        if (u.selectionSet || u.geometryChanged || u.docChanged || u.focusChanged) this.measure();
       }
 
-      position() {
-        const sel = this.view.state.selection.main;
-        if (sel.empty || !this.view.hasFocus) {
-          this.dom.style.display = 'none';
-          return;
-        }
-        const from = this.view.coordsAtPos(sel.from);
-        const to = this.view.coordsAtPos(sel.to);
-        if (!from || !to) {
-          this.dom.style.display = 'none';
-          return;
-        }
-        const box = this.view.dom.getBoundingClientRect();
-        this.dom.style.display = 'flex';
-        this.dom.style.left = `${(from.left + to.right) / 2 - box.left}px`;
-        this.dom.style.top = `${Math.min(from.top, to.top) - box.top}px`;
+      /**
+       * Layout reads (coordsAtPos, getBoundingClientRect) throw inside
+       * CodeMirror's update cycle ("Reading the editor layout isn't allowed
+       * during an update"), and update() runs there. requestMeasure defers
+       * the read to a safe point and coalesces repeated requests, so rapid
+       * selection changes cost one measurement.
+       */
+      measure() {
+        this.view.requestMeasure({
+          read: (view) => {
+            const sel = view.state.selection.main;
+            if (sel.empty || !view.hasFocus) return null;
+            const from = view.coordsAtPos(sel.from);
+            const to = view.coordsAtPos(sel.to);
+            if (!from || !to) return null;
+            return { from, to, box: view.dom.getBoundingClientRect() };
+          },
+          write: (m) => {
+            if (!m) {
+              this.dom.style.display = 'none';
+              return;
+            }
+            this.dom.style.display = 'flex';
+            this.dom.style.left = `${(m.from.left + m.to.right) / 2 - m.box.left}px`;
+            this.dom.style.top = `${Math.min(m.from.top, m.to.top) - m.box.top}px`;
+          },
+        });
       }
 
       destroy() {
