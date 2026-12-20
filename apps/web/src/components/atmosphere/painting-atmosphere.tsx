@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ATMOSPHERES, AUDIO_CREDITS, pickPaintingFor } from './atmospheres';
 import type { Atmosphere } from '@/stores/theme-store';
 import { setAtmosphereAudio, unlockAtmosphereAudio, isAtmosphereMuted } from '@/lib/atmosphere/audio';
+import { isLiteGraphicsActive, subscribeLiteGraphics } from '@/lib/atmosphere/lite-mode';
 import { WebGLParticles } from './webgl-particles';
 import { DepthPainting } from './depth-painting';
 import { SplatPainting } from './splat-painting';
@@ -78,22 +79,33 @@ export function PaintingAtmosphere({ atmosphere, paintingNonce = 0 }: PaintingAt
   // Particles + cfg both come from the *displayed* atmosphere so they
   // travel with the painting; the whole layer fades as a unit.
   const displayedCfg = ATMOSPHERES[displayed.atmosphere as Exclude<Atmosphere, 'none'>] ?? cfg;
-  // A small flock that drifts across the sky, varied per atmosphere.
+  // ── Lite / performance mode — skip ALL WebGL (the depth shader AND the
+  // particle sim) and show the painting as a static image. Same smoothness
+  // as turning the atmosphere off, but you keep the art. Explicit choice
+  // wins; otherwise touch-only/constrained devices and reduced-motion users
+  // default to lite (see lib/atmosphere/lite-mode.ts). Persisted across
+  // sessions when toggled from the atmosphere dots and synced via a custom
+  // event (+ the storage event for other tabs).
+  const [lite, setLite] = useState(() => isLiteGraphicsActive());
+  useEffect(() => subscribeLiteGraphics(() => setLite(isLiteGraphicsActive())), []);
+
+  // A small flock that drifts across the sky, varied per atmosphere. Built
+  // only when full graphics is active — lite mode never renders these layers.
   const birds = useMemo(
-    () => (displayedCfg ? buildBirds(displayedCfg.id) : []),
-    [displayedCfg],
+    () => (displayedCfg && !lite ? buildBirds(displayedCfg.id) : []),
+    [displayedCfg, lite],
   );
   const leaves = useMemo(
-    () => (displayedCfg ? buildLeaves(displayedCfg.id) : []),
-    [displayedCfg],
+    () => (displayedCfg && !lite ? buildLeaves(displayedCfg.id) : []),
+    [displayedCfg, lite],
   );
   const inkMotes = useMemo(
-    () => (displayedCfg ? buildInkMotes(displayedCfg.id) : []),
-    [displayedCfg],
+    () => (displayedCfg && !lite ? buildInkMotes(displayedCfg.id) : []),
+    [displayedCfg, lite],
   );
   const creatures = useMemo(
-    () => (displayedCfg ? buildCreatures(displayedCfg.id) : []),
-    [displayedCfg],
+    () => (displayedCfg && !lite ? buildCreatures(displayedCfg.id) : []),
+    [displayedCfg, lite],
   );
 
   // Sound attribution shows only while audio is actually audible — three of
@@ -147,6 +159,10 @@ export function PaintingAtmosphere({ atmosphere, paintingNonce = 0 }: PaintingAt
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
       if (isTypingTarget(e.target)) return; // don't toggle mid-keystroke
       e.preventDefault();
+      if (isLiteGraphicsActive()) {
+        flashHint('Lite graphics is on');
+        return;
+      }
       setSplatMode((prev) => {
         const next = !prev;
         try { sessionStorage.setItem('mv-splat', next ? '1' : '0'); } catch { /* ignore */ }
@@ -157,32 +173,6 @@ export function PaintingAtmosphere({ atmosphere, paintingNonce = 0 }: PaintingAt
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [flashHint]);
-
-  // ── Lite / performance mode — skip ALL WebGL (the depth shader AND the
-  // particle sim) and show the painting as a static image. Same smoothness
-  // as turning the atmosphere off, but you keep the art. Persisted across
-  // sessions; toggled from the atmosphere dots and synced via a custom
-  // event (+ the storage event for other tabs).
-  const [lite, setLite] = useState(() => {
-    // Explicit user choice wins; otherwise default to lite when the OS
-    // asks for reduced motion (static painting, no particle sim).
-    try {
-      const stored = localStorage.getItem('mv-atmosphere-lite');
-      if (stored !== null) return stored === '1';
-    } catch { /* ignore */ }
-    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
-  });
-  useEffect(() => {
-    const sync = () => {
-      try { setLite(localStorage.getItem('mv-atmosphere-lite') === '1'); } catch { /* ignore */ }
-    };
-    window.addEventListener('markview:atmosphere-lite', sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener('markview:atmosphere-lite', sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
 
   // Lite also flips a body class so we can strip the remaining decorative
   // composited layers (the grain overlay + the cursor-glow) globally — on an
@@ -271,44 +261,50 @@ export function PaintingAtmosphere({ atmosphere, paintingNonce = 0 }: PaintingAt
         />
       )}
 
-      {/* (17) A distant flock drifts across the sky — a quiet sign of life
-          over every painting. Pure CSS flight + wing-flap. */}
-      <div className="atmosphere-birds" aria-hidden="true">
-        {birds.map((b) => (
-          <div key={b.key} className="atmosphere-bird" style={b.style}>
-            <svg viewBox="0 0 24 8"><path d="M1 6 Q 6 1 12 4.6 Q 18 1 23 6" /></svg>
+      {/* Full-graphics-only ambient layers. Lite mode omits them from the
+          DOM entirely instead of building hidden SVG nodes on phones. */}
+      {!lite && (
+        <>
+          {/* (17) A distant flock drifts across the sky — a quiet sign of life
+              over every painting. Pure CSS flight + wing-flap. */}
+          <div className="atmosphere-birds" aria-hidden="true">
+            {birds.map((b) => (
+              <div key={b.key} className="atmosphere-bird" style={b.style}>
+                <svg viewBox="0 0 24 8"><path d="M1 6 Q 6 1 12 4.6 Q 18 1 23 6" /></svg>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      {/* (18) Drifting leaves — a few fall + sway + spin past the scene. */}
-      <div className="atmosphere-leaves" aria-hidden="true">
-        {leaves.map((l) => (
-          <div key={l.key} className="atmosphere-leaf" style={l.style}>
-            <svg viewBox="0 0 12 16"><path d="M6 0 C 11 5 11 11 6 16 C 1 11 1 5 6 0 Z M6 2 L6 14" /></svg>
+          {/* (18) Drifting leaves — a few fall + sway + spin past the scene. */}
+          <div className="atmosphere-leaves" aria-hidden="true">
+            {leaves.map((l) => (
+              <div key={l.key} className="atmosphere-leaf" style={l.style}>
+                <svg viewBox="0 0 12 16"><path d="M6 0 C 11 5 11 11 6 16 C 1 11 1 5 6 0 Z M6 2 L6 14" /></svg>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      {/* (19) Soft mist rising along the foot of the painting — depth. */}
-      <div className="atmosphere-mist" aria-hidden="true" />
+          {/* (19) Soft mist rising along the foot of the painting — depth. */}
+          <div className="atmosphere-mist" aria-hidden="true" />
 
-      {/* (38) Floating ink motes — slow dark dust catches the light. */}
-      <div className="atmosphere-inkmotes" aria-hidden="true">
-        {inkMotes.map((m) => (
-          <div key={m.key} className="atmosphere-inkmote" style={m.style} />
-        ))}
-      </div>
-
-      {/* Per-appearance creatures — cranes (Fuji), butterflies (Fields),
-          koi (Wave), a lone crow (Snow). Native to each painting. */}
-      <div className="atmosphere-creatures" aria-hidden="true">
-        {creatures.map((c) => (
-          <div key={c.key} className={`atmosphere-creature atmosphere-creature-${c.kind}`} style={c.style}>
-            {CREATURE_SVG[c.kind]}
+          {/* (38) Floating ink motes — slow dark dust catches the light. */}
+          <div className="atmosphere-inkmotes" aria-hidden="true">
+            {inkMotes.map((m) => (
+              <div key={m.key} className="atmosphere-inkmote" style={m.style} />
+            ))}
           </div>
-        ))}
-      </div>
+
+          {/* Per-appearance creatures — cranes (Fuji), butterflies (Fields),
+              koi (Wave), a lone crow (Snow). Native to each painting. */}
+          <div className="atmosphere-creatures" aria-hidden="true">
+            {creatures.map((c) => (
+              <div key={c.key} className={`atmosphere-creature atmosphere-creature-${c.kind}`} style={c.style}>
+                {CREATURE_SVG[c.kind]}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
 
       {!lite && displayedCfg.particles !== 'none' && (
         /* GPU-rendered, CPU-simulated particle field — curl-noise wind,

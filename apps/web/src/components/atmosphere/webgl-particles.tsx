@@ -10,6 +10,7 @@ import { WeatherClock } from '@/lib/atmosphere/weather';
 import { getSceneLight, onSceneLight } from '@/lib/atmosphere/scene-light';
 import type { SceneLight } from '@/lib/atmosphere/scene-light';
 import { ensureDepth } from '@/lib/atmosphere/depth';
+import { getAtmosphereQualityProfile } from '@/lib/atmosphere/lite-mode';
 import { setWind } from '@/lib/atmosphere/wind';
 
 interface WebGLParticlesProps {
@@ -486,6 +487,7 @@ export function WebGLParticles({ kind, paintingSrc }: WebGLParticlesProps) {
     const pops = cfg.populations;
     const cells = pops.length;
     const atmosphere = ATMOSPHERE_OF[kind];
+    const quality = getAtmosphereQualityProfile();
 
     let cancelled = false;
     let cleanup: (() => void) | null = null;
@@ -494,8 +496,15 @@ export function WebGLParticles({ kind, paintingSrc }: WebGLParticlesProps) {
       const THREE = await import('three');
       if (cancelled) return;
 
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      let renderer: InstanceType<typeof THREE.WebGLRenderer>;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+      } catch (err) {
+        // GPU unavailable/refused — the painting and DOM layers still render.
+        console.warn('[atmosphere] particle renderer unavailable', err);
+        return;
+      }
+      const dpr = Math.min(window.devicePixelRatio || 1, quality.dpr);
       renderer.setPixelRatio(dpr);
       renderer.setSize(window.innerWidth, window.innerHeight, false);
 
@@ -536,7 +545,9 @@ export function WebGLParticles({ kind, paintingSrc }: WebGLParticlesProps) {
       spriteTex.magFilter = THREE.LinearFilter;
       spriteTex.colorSpace = THREE.SRGBColorSpace;
 
-      const count = cfg.count;
+      // Fewer particles on constrained devices — the simulation loop is
+      // linear in count, and 40% still fills the frame convincingly.
+      const count = Math.max(120, Math.round(cfg.count * quality.particleScale));
       const positions = new Float32Array(count * 3);  // x, y, z
       const sizes = new Float32Array(count);
       const rotations = new Float32Array(count);
@@ -813,7 +824,7 @@ export function WebGLParticles({ kind, paintingSrc }: WebGLParticlesProps) {
         pointerEvents: 'none',
         zIndex: '1',
       });
-      const accumDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const accumDpr = dpr;
       // Litter — things lying where they fell — persists between frames on
       // its own canvas, because the surface under it is redrawn every frame.
       const litterCanvas = document.createElement('canvas');
@@ -839,7 +850,7 @@ export function WebGLParticles({ kind, paintingSrc }: WebGLParticlesProps) {
       const weather = new WeatherClock(atmosphere);
       const litter = new Litter(cfg.carpetFadePerSec);
       // Marks on the scroll itself — behind nothing, in front of the text.
-      const front = new FrontLayer();
+      const front = new FrontLayer(quality.dpr);
       let scrollRect: { left: number; right: number; top: number; bottom: number } | null = null;
 
       // The scene light. Shafts take their colour and lean from it; the
@@ -933,7 +944,7 @@ export function WebGLParticles({ kind, paintingSrc }: WebGLParticlesProps) {
       };
       let bankFrame = 0;
       let shedClock = 0;
-      let lowQuality = false;
+      let lowQuality = quality.constrained;
       // The litter is stamped with the live sprite, so what lies on the floor
       // is the same thing that fell.
       const stampLitter = (ctx: CanvasRenderingContext2D, i: number, sx: number, sy: number, size: number) => {
@@ -1112,7 +1123,12 @@ export function WebGLParticles({ kind, paintingSrc }: WebGLParticlesProps) {
       const tick = () => {
         raf = requestAnimationFrame(tick);
         const now = performance.now();
-        if (now - last < (lowQuality ? MIN_FRAME_MS : FULL_FRAME_MS)) return;
+        // Constrained devices run at a 30fps budget even in full mode; the
+        // painting governor's low tier costs 15ms, full tier stays 7ms.
+        const frameBudget = lowQuality
+          ? Math.max(MIN_FRAME_MS, quality.frameIntervalMs)
+          : Math.max(FULL_FRAME_MS, quality.frameIntervalMs);
+        if (now - last < frameBudget) return;
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         const tSec = now / 1000;
@@ -1403,7 +1419,10 @@ export function WebGLParticles({ kind, paintingSrc }: WebGLParticlesProps) {
         // sea, which gets every other frame.
         // When the painting's governor has dropped resolution the machine is
         // short of GPU; the surfaces redraw less often to give some back.
-        if ((bankFrame & 63) === 0) lowQuality = document.documentElement.getAttribute('data-atm-quality') === '1';
+        if ((bankFrame & 63) === 0) {
+          lowQuality = quality.constrained
+            || document.documentElement.getAttribute('data-atm-quality') === '1';
+        }
         // High-refresh displays render twice the frames; scale the repaint
         // cadence so the paint RATE stays constant instead of doubling.
         const baseCadence = pile === 'surf' || pile === 'rain' ? 2 : 3;
@@ -1496,7 +1515,9 @@ export function WebGLParticles({ kind, paintingSrc }: WebGLParticlesProps) {
         spriteTex.dispose();
         renderer.dispose();
       };
-    })();
+    })().catch((err) => {
+      if (!cancelled) console.warn('[atmosphere] particle field failed to start', err);
+    });
 
     return () => {
       cancelled = true;

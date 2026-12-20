@@ -31,10 +31,12 @@ export class FrontLayer {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private dpr = 1;
+  private maxDpr: number;
   private marks: Mark[] = [];
   private dirty = true;
 
-  constructor() {
+  constructor(maxDpr = 1.5) {
+    this.maxDpr = maxDpr;
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'mv-front-layer';
     this.canvas.setAttribute('aria-hidden', 'true');
@@ -47,7 +49,7 @@ export class FrontLayer {
   }
 
   resize(): void {
-    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.maxDpr);
     this.canvas.width = window.innerWidth * this.dpr;
     this.canvas.height = window.innerHeight * this.dpr;
     this.canvas.style.width = `${window.innerWidth}px`;

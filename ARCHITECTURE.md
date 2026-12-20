@@ -78,7 +78,12 @@ scroll. Four packs (Fuji / Wave / Snow / Fields — 30 CC0 works from The Met),
 each with its own particle system (petals / spray / snow / motes), ambient
 creatures, and ink palette. Pressing a key "enters" the painting: an ML/
 procedural depth map drives a Gaussian-splat point cloud (three.js) you can
-move through, with the documents rendered as aged-parchment cards. See
+move through, with the documents rendered as aged-parchment cards. Touch-only
+and constrained devices default to a static "lite" painting (`lite-mode.ts`)
+with no WebGL; an explicit full-graphics toggle still applies a capped DPR,
+30 fps budget, and fewer particles. The ML depth model (~50 MB from Hugging
+Face) is consent-gated by the local-AI opt-in and skipped on constrained
+devices, so procedural depth is always the fallback. See
 `components/atmosphere/atmospheres.ts` for the registry and rotation logic.
 
 ### apps/desktop

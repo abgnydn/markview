@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 const MARKETING_BEACON_ORIGINS = new Set([
   'https://static.cloudflareinsights.com',
@@ -12,6 +12,23 @@ function normalizedOrigin(url: string): string | null {
   } catch {
     return null;
   }
+}
+
+function observeProductionPage(page: Page, appOrigin: string) {
+  const errors: string[] = [];
+  const externalRequests: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => {
+    const origin = normalizedOrigin(request.url());
+    if (origin && origin !== appOrigin) externalRequests.push(request.url());
+  });
+  return {
+    errors,
+    unexpectedExternal: () => externalRequests.filter(url => {
+      const origin = normalizedOrigin(url);
+      return !origin || !MARKETING_BEACON_ORIGINS.has(origin);
+    }),
+  };
 }
 
 test('production release revision and security headers are served', async ({ request }) => {
@@ -140,4 +157,98 @@ test('production reader loads painting assets from the app origin', async ({ pag
   expect(unexpectedExternal, 'only same-origin resources and the optional marketing beacon are allowed').toEqual([]);
   expect(failedRequests).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test.describe('production mobile atmosphere', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: 'dark',
+    reducedMotion: 'no-preference',
+  });
+
+  test('production touch-only reader defaults to a static lite painting with no WebGL or model download', async ({ page, baseURL }) => {
+    if (!baseURL) throw new Error('Production baseURL is required');
+    const appOrigin = new URL(baseURL).origin;
+    const observed = observeProductionPage(page, appOrigin);
+    await page.addInitScript(() => {
+      localStorage.setItem('markview-theme', 'dark');
+      localStorage.setItem('markview-atmosphere', 'fuji');
+      localStorage.setItem('markview-painting-tempo', 'manual');
+      sessionStorage.setItem('markview-painting-fuji', '0');
+      const state = window as unknown as { __mvWebglCalls?: number };
+      state.__mvWebglCalls = 0;
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (
+        this: HTMLCanvasElement,
+        contextId: string,
+        ...args: unknown[]
+      ) {
+        if (contextId === 'webgl' || contextId === 'webgl2' || contextId === 'experimental-webgl') {
+          state.__mvWebglCalls = (state.__mvWebglCalls ?? 0) + 1;
+        }
+        return (original as unknown as (...all: unknown[]) => RenderingContext | null).call(
+          this,
+          contextId,
+          ...args,
+        );
+      } as typeof HTMLCanvasElement.prototype.getContext;
+    });
+
+    const response = await page.goto('/');
+    expect(response?.ok()).toBe(true);
+    await page.getByRole('button', { name: /open editor/i }).first().click();
+    await expect(page.locator('.viewer-main')).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('html')).toHaveAttribute('data-atmosphere', 'fuji');
+    const atmosphere = page.locator('.atmosphere-painting');
+    await expect(atmosphere).toHaveClass(/atmosphere-lite/);
+    await expect(page.locator('body')).toHaveClass(/mv-lite/);
+    await expect(atmosphere.locator('.atmosphere-birds')).toHaveCount(0);
+    await expect(atmosphere.locator('.atmosphere-cursor-canvas')).toHaveCount(0);
+    const painting = page.locator('img.atmosphere-image').first();
+    await expect.poll(async () => painting.evaluate(image => {
+      const img = image as HTMLImageElement;
+      return img.complete && img.naturalWidth > 0;
+    })).toBe(true);
+
+    await page.waitForTimeout(3000);
+    const webglCalls = await page.evaluate(() => (
+      window as unknown as { __mvWebglCalls?: number }
+    ).__mvWebglCalls ?? -1);
+    expect(webglCalls).toBe(0);
+    expect(observed.unexpectedExternal(), 'the reader must not download model assets').toEqual([]);
+    expect(observed.errors).toEqual([]);
+  });
+});
+
+test.describe('production full desktop atmosphere', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('production full-graphics reader never downloads a depth model before local-AI opt-in', async ({ page, baseURL }) => {
+    if (!baseURL) throw new Error('Production baseURL is required');
+    const appOrigin = new URL(baseURL).origin;
+    const observed = observeProductionPage(page, appOrigin);
+    await page.addInitScript(() => {
+      localStorage.setItem('markview-theme', 'dark');
+      localStorage.setItem('markview-atmosphere', 'fuji');
+      localStorage.setItem('markview-painting-tempo', 'manual');
+      sessionStorage.setItem('markview-painting-fuji', '0');
+    });
+
+    const response = await page.goto('/');
+    expect(response?.ok()).toBe(true);
+    await page.getByRole('button', { name: /open editor/i }).first().click();
+    await expect(page.locator('.viewer-main')).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('html')).toHaveAttribute('data-atmosphere', 'fuji');
+    const atmosphere = page.locator('.atmosphere-painting');
+    await expect(atmosphere).not.toHaveClass(/atmosphere-lite/);
+    await expect(atmosphere.locator('.atmosphere-birds')).toHaveCount(1);
+
+    // An ungated ML depth worker would request Hugging Face right away.
+    await page.waitForTimeout(3500);
+    expect(observed.unexpectedExternal(), 'full graphics must keep model downloads opt-in').toEqual([]);
+    expect(observed.errors).toEqual([]);
+  });
 });

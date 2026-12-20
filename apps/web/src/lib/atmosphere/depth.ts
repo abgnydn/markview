@@ -10,10 +10,15 @@
  * cache hit + an ImageBitmap decode — fast enough that the WebGL
  * parallax layer can spin up as soon as the atmosphere mounts.
  *
- * The pipeline itself is also lazy: the ~50 MB ONNX weights only
- * download when ensureDepth() is called for the first time, and only
- * if the requested painting isn't already cached.
+ * The pipeline itself is also lazy and consent-gated: the ~50 MB ONNX
+ * weights download from Hugging Face only after the explicit local-AI opt-in
+ * (see ai-consent.ts), and are skipped on touch-only/constrained devices.
+ * Every other case uses the instant procedural approximation, so selecting
+ * an atmosphere never starts a surprise download or burns phone CPU.
  */
+import { isLocalAiOptedIn } from '@/lib/ai-consent';
+import { isConstrainedGraphicsDevice } from './lite-mode';
+
 // v2: paintings moved from .jpg to .webp URLs, so every v1 key is an
 // orphan — new name lets the browser GC the old cache wholesale.
 const CACHE_NAME = 'mv-depth-v2';
@@ -142,25 +147,60 @@ async function computeMlDepth(imageUrl: string, cacheKey: string): Promise<Depth
   return { bitmap, width: bitmap.width, height: bitmap.height };
 }
 
+export interface MlDepthPolicy {
+  optedIn: boolean;
+  constrained: boolean;
+}
+
 /**
- * Ensure a depth map exists for the painting at `imageUrl`. This ALWAYS
- * resolves to a usable depth map (never null when a 2D canvas is available):
- *  1. a cached ML map (instant), else
- *  2. the ML model if it finishes within ML_TIMEOUT_MS, else
- *  3. an instant procedural approximation — while the ML model keeps running
- *     in the background and caches itself for the next entry.
- * So entering a painting / toggling the splat never hangs and never reports
- * "depth unavailable".
+ * True when the ML depth model may be used. The model is a ~50 MB download
+ * from Hugging Face plus heavy inference, so it needs the local-AI opt-in and
+ * is skipped on touch-only/constrained devices (procedural depth instead).
  */
-export async function ensureDepth(imageUrl: string): Promise<DepthResult | null> {
-  if (typeof window === 'undefined') return null;
+export function canUseMlDepth(
+  policy: MlDepthPolicy = {
+    optedIn: isLocalAiOptedIn(),
+    constrained: isConstrainedGraphicsDevice(),
+  },
+): boolean {
+  return policy.optedIn && !policy.constrained;
+}
+
+const pendingDepths = new Map<string, Promise<DepthResult | null>>();
+
+/**
+ * Ensure a depth map exists for the painting at `imageUrl`. Always resolves
+ * to a usable depth map (never null when a 2D canvas is available):
+ *  1. a cached ML map (instant, local), else
+ *  2. the ML model if allowed and it finishes within ML_TIMEOUT_MS, else
+ *  3. an instant procedural approximation — while the ML model (when allowed)
+ *     keeps running in the background and caches itself for the next entry.
+ * Concurrent callers (depth shader + particle field for the same painting)
+ * share one in-flight computation. So entering a painting / toggling the
+ * splat never hangs and never duplicates the heavy work.
+ */
+export function ensureDepth(imageUrl: string): Promise<DepthResult | null> {
+  if (typeof window === 'undefined') return Promise.resolve(null);
   // ABSOLUTE key: the worker writes this entry and the main thread reads
   // it. A relative key resolves against each context's own base URL (the
   // worker script's directory vs the page), so the two sides would use
   // different keys and every load would miss the cache and re-run the model.
   const cacheKey = new URL(`/__mv-depth__/${encodeURIComponent(imageUrl)}`, location.origin).toString();
 
-  // 1. Cached ML map — instant, best quality.
+  const existing = pendingDepths.get(cacheKey);
+  if (existing) return existing;
+
+  const tracked = computeDepth(imageUrl, cacheKey);
+  pendingDepths.set(cacheKey, tracked);
+  const clear = () => {
+    if (pendingDepths.get(cacheKey) === tracked) pendingDepths.delete(cacheKey);
+  };
+  void tracked.then(clear, clear);
+  return tracked;
+}
+
+async function computeDepth(imageUrl: string, cacheKey: string): Promise<DepthResult | null> {
+  // 1. Cached ML map — instant, local, best quality.
   try {
     const cache = await caches.open(CACHE_NAME);
     const hit = await cache.match(cacheKey);
@@ -170,6 +210,10 @@ export async function ensureDepth(imageUrl: string): Promise<DepthResult | null>
       return { bitmap, width: bitmap.width, height: bitmap.height };
     }
   } catch { /* cache may be disabled; fall through */ }
+
+  // No consent / constrained device → procedural, and never even create the
+  // worker (which would pull in transformers.js + the model download).
+  if (!canUseMlDepth()) return await proceduralDepth(imageUrl);
 
   // Kick off ML inference; it caches itself on success even if we don't wait.
   const mlPromise = computeMlDepth(imageUrl, cacheKey);

@@ -2,8 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ensureDepth, isWebGLSupported } from '@/lib/atmosphere/depth';
+import { getAtmosphereQualityProfile } from '@/lib/atmosphere/lite-mode';
 import { getSceneLight, onSceneLight } from '@/lib/atmosphere/scene-light';
 import type { SceneLight } from '@/lib/atmosphere/scene-light';
+
+/** Which DepthPainting instance currently owns `data-atm-quality`. */
+let qualityOwner: symbol | null = null;
 
 interface DepthPaintingProps {
   src: string;
@@ -26,7 +30,8 @@ interface DepthPaintingProps {
  *
  * Pipeline:
  *  1. ensureDepth() computes / fetches a depth map per painting via
- *     Depth Anything v2 small (cached in the Cache API).
+ *     Depth Anything v2 small (cached in the Cache API; ML only after the
+ *     local-AI opt-in on capable devices, procedural fallback otherwise).
  *  2. We build a real Three.js scene: a 192×128 subdivided PlaneGeometry,
  *     a CustomShaderMaterial that samples the painting as base color
  *     and displaces each vertex along Z by the depth value, and a
@@ -106,10 +111,14 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
       // 4-tap SSAO, 6-tap bloom, 12-step god rays at two fetches a step), so
       // resolution is far and away the most expensive dial here — every extra
       // pixel is paid for 37 times, 60 times a second, full-screen. Hence
-      // FULL_DPR is the look and LOW_DPR (half the pixels) is the escape
-      // hatch; see the quality governor below for when we drop to it.
-      const FULL_DPR = Math.min(window.devicePixelRatio || 1, 1.5);
-      const LOW_DPR = Math.min(window.devicePixelRatio || 1, 1.06);
+      // FULL_DPR is the look and LOW_DPR is the escape hatch; see the quality
+      // governor below for when we drop to it. Constrained devices (a phone
+      // whose owner explicitly enabled full graphics) cap fill-rate at 1x.
+      const quality = getAtmosphereQualityProfile();
+      const FULL_DPR = Math.min(window.devicePixelRatio || 1, quality.dpr);
+      // Stay meaningfully below FULL_DPR even on a 1x display, otherwise the
+      // governor's escape hatch is a no-op there.
+      const LOW_DPR = Math.min(FULL_DPR * 0.75, quality.lowDpr);
       let dpr = FULL_DPR;
       // No MSAA. The scene is a single full-screen quad, so there is not one
       // polygon edge for multisampling to smooth — every visible edge comes
@@ -223,9 +232,10 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
           uPulseUv:    { value: new THREE.Vector2(-1, -1) },
           uPulseTime:  { value: -1000.0 },
           // Depth-of-field — focal plane (0..1 depth) follows scroll;
-          // pixels far from it blur. uDofAmount scales the effect.
+          // pixels far from it blur. uDofAmount scales the effect and
+          // doubles as the 7-tap blur switch (0 = crisp single fetch).
           uFocal:      { value: 0.62 },
-          uDofAmount:  { value: 0.5 },
+          uDofAmount:  { value: quality.constrained ? 0.0 : 0.5 },
           // Dissolve-in — 0 = nothing, 1 = fully assembled. Animated
           // 0→1 on mount so the painting "burns in" from noise.
           uReveal:     { value: 0.0 },
@@ -233,6 +243,10 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
           // map. Toggle with the `g` key.
           uAnaglyph:   { value: 0.0 },
           uAspect:     { value: 1.0 },
+          // Constrained devices (explicit full graphics on a phone) drop
+          // the most expensive post effects: bloom (6 taps) and god rays
+          // (24 taps) account for most of the shader's per-pixel cost.
+          uLowFx:      { value: quality.constrained ? 1.0 : 0.0 },
         },
         vertexShader: `
           uniform sampler2D uDepth;
@@ -297,6 +311,7 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
           uniform float uReveal;
           uniform float uAnaglyph;
           uniform float uAspect;
+          uniform float uLowFx;
           varying vec2 vUv;
           varying float vDepth;
           varying vec3 vNormal;
@@ -405,21 +420,23 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
             // bright-pass portion (luma > 0.65), add as additive
             // glow. Way cheaper than a real Kawase chain.
             vec3 bloom = vec3(0.0);
-            for (int b = 0; b < 6; b++) {
-              float ba = float(b) * 1.047197;
-              vec2 boff = vec2(cos(ba), sin(ba)) * 0.0045;
-              vec3 bn = texture2D(uPaint, vUv + boff).rgb;
-              float bl = max(0.0, luma(bn) - 0.65);
-              bloom += bn * bl;
+            if (uLowFx < 0.5) {
+              for (int b = 0; b < 6; b++) {
+                float ba = float(b) * 1.047197;
+                vec2 boff = vec2(cos(ba), sin(ba)) * 0.0045;
+                vec3 bn = texture2D(uPaint, vUv + boff).rgb;
+                float bl = max(0.0, luma(bn) - 0.65);
+                bloom += bn * bl;
+              }
+              bloom *= uBloom;
             }
-            bloom *= uBloom;
 
             // ── God rays (radial samples toward sun) ──────────────
             // Sample 12 points along the line from this pixel to
             // the sun UV; accumulate brightness where depth is low
             // (sky / cloud holes). Sun off (night) → factor 0.
             vec3 rays = vec3(0.0);
-            if (uSunOn > 0.0) {
+            if (uLowFx < 0.5 && uSunOn > 0.0) {
               vec2 dirS = (uSunUv - vUv) / 12.0;
               vec2 sUv = vUv;
               float decay = 1.0;
@@ -610,7 +627,8 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
       // light is the thing the setting exists to suppress.
       const reducedMotion = typeof window.matchMedia === 'function'
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const IDLE_FRAME_MS = reducedMotion ? 1000 / 10 : 1000 / 60;
+      const frameIntervalMs = quality.frameIntervalMs > 0 ? quality.frameIntervalMs : 1000 / 60;
+      const IDLE_FRAME_MS = reducedMotion ? 1000 / 10 : frameIntervalMs;
       const reveal = material.uniforms.uReveal as { value: number };
 
       // ── Quality governor ────────────────────────────────────────────
@@ -630,13 +648,27 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
       let native = Infinity;
       let gaps: number[] = [];
       let bad = 0, good = 0, lowered = false, lastFrame = -1;
+      // Only one depth layer is expected at a time, but during a painting
+      // crossfade the outgoing one may clean up after the incoming one has
+      // already published its tier — ownership stops it clearing the new one.
+      const qualityToken = Symbol('atmosphere-quality');
+      const publishQuality = (tier: '1' | '2') => {
+        qualityOwner = qualityToken;
+        document.documentElement.setAttribute('data-atm-quality', tier);
+      };
+      const clearQuality = () => {
+        if (qualityOwner !== qualityToken) return;
+        qualityOwner = null;
+        document.documentElement.removeAttribute('data-atm-quality');
+      };
+      publishQuality('2');
       const applyDpr = (next: number) => {
         if (next === dpr) return;
         dpr = next;
         renderer.setPixelRatio(dpr);
         renderer.setSize(window.innerWidth, window.innerHeight, false);
         // The other layers read this to shed their own cost in order.
-        document.documentElement.setAttribute('data-atm-quality', next === FULL_DPR ? '2' : '1');
+        publishQuality(next === FULL_DPR ? '2' : '1');
       };
       const governor = (now: number) => {
         if (lastFrame >= 0) gaps.push(now - lastFrame);
@@ -685,7 +717,11 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
         // governor has learned a fast native cadence and the GPU is coping
         // (not lowered), render every vsync. Any missed frames re-arm the
         // old gate via lowered automatically.
-        const idleMs = !lowered && native < 12 ? 0 : IDLE_FRAME_MS * 0.75;
+        // Constrained devices keep their reduced cadence even on a 120Hz
+        // screen: only the unrestricted profile may chase every vsync.
+        const idleMs = quality.frameIntervalMs === 0 && !lowered && native < 12
+          ? 0
+          : IDLE_FRAME_MS * 0.75;
         if (!active && lastRender >= 0 && now - lastRender < idleMs) return;
         lastRender = now;
 
@@ -737,6 +773,7 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
         window.removeEventListener('click', onClick);
         window.removeEventListener('keydown', onAnaglyphKey);
         document.removeEventListener('visibilitychange', onVis);
+        clearQuality();
         if (rafId) cancelAnimationFrame(rafId);
         geom.dispose();
         material.dispose();

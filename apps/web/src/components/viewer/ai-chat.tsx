@@ -197,7 +197,9 @@ export function AiChat({ onClose }: AiChatProps) {
               Chat is powered by <code>SmolLM2-360M</code> running entirely
               in your browser tab. No cloud, no API keys. One-time download
               of about <strong>220 MB</strong>, plus the ~23 MB embedding
-              model used to find relevant notes, cached forever after.
+              model used to find relevant notes and — when you use an
+              atmosphere — the optional ~50 MB depth model, cached forever
+              after.
             </p>
             <p className="ai-chat-opt-in-body ai-chat-opt-in-body-quiet">
               Answers are grounded in your workspace via semantic retrieval —
