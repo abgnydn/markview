@@ -66,6 +66,10 @@ jobs:
           VITE_CF_BEACON_TOKEN: ${{ secrets.CF_BEACON_TOKEN }}
         run: bun run build
 
+      - name: Write public release revision
+        if: steps.revision.outputs.current == 'true'
+        run: git rev-parse HEAD > apps/web/out/release-revision.txt
+
       - name: Recheck current revision before deployment
         if: steps.revision.outputs.current == 'true'
         id: release
@@ -83,3 +87,35 @@ jobs:
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
           command: pages deploy apps/web/out --project-name=markview --branch=main
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify public release revision
+        if: steps.release.outputs.current == 'true'
+        run: |
+          expected="$(git rev-parse HEAD)"
+          for attempt in $(seq 1 18); do
+            actual="$(curl --fail --silent --show-error --max-time 15 -H 'Cache-Control: no-cache' "https://markview.ai/release-revision.txt?sha=$expected&attempt=$attempt" || true)"
+            if [ "$actual" = "$expected" ]; then
+              echo "Verified production revision: $expected" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Production revision did not match expected commit"
+          exit 1
+
+      - name: Install smoke-test browser
+        if: steps.release.outputs.current == 'true'
+        working-directory: apps/web
+        run: bunx playwright install --with-deps chromium
+
+      - name: Production browser smoke test
+        if: steps.release.outputs.current == 'true'
+        working-directory: apps/web
+        run: bunx playwright test -c playwright.production.config.ts
+
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.release.outputs.current == 'true'
+        with:
+          name: production-smoke-failure
+          path: apps/web/production-results
+          retention-days: 7
