@@ -1,105 +1,84 @@
 # Commits — markview
 
-## 2026-08-12
+## 2026-12-20
 
-- `08:28` **perf(atmosphere): render the moving light at 60fps, not 15** — +27 −11 — [`d85223e`](https://github.com/abgnydn/markview/commit/d85223ec757a53a5f3793ea4c3bd5f48ca38b307)
-- `07:54` **perf(atmosphere): move both ML models off the main thread** — +266 −96 — [`494931f`](https://github.com/abgnydn/markview/commit/494931f069a1fca439d57cd5c824c8791bf32456)
-- `07:54` **fix(landing): center the install note and import label** — +6 −2 — [`11c007b`](https://github.com/abgnydn/markview/commit/11c007bf2bb392d3c7a91181c090f2746a7728d3)
-- `06:40` **feat(desktop): Homebrew cask as the working macOS install path** — +43 −11 — [`216ffbc`](https://github.com/abgnydn/markview/commit/216ffbceb18565bd1714678f2d75265320a2dc60)
-- `06:06` **fix(landing): tell macOS/Windows users how to open the unsigned builds** — +117 −12 — [`02ba0fa`](https://github.com/abgnydn/markview/commit/02ba0fafb2463d198fa5eb391b2b5bb7ed0c049f)
+- `05:01` **ci: gate production deployment on successful checks (#215)** — +136 −19 — [`ad4a904`](https://github.com/abgnydn/markview/commit/ad4a90433d6c1af60f74ba27bc55efac108221bc)
+- `04:59` **ci: evaluate modern tooling in isolated audit (#224)** — +62 −0 — [`5ad9b8a`](https://github.com/abgnydn/markview/commit/5ad9b8ad15b2be9abececff6ea6a1ac677c1bfaa)
+- `04:54` **chore(deps-dev): Bump @cloudflare/workers-types (#226)** — +4 −4 — [`2ae639a`](https://github.com/abgnydn/markview/commit/2ae639aded9f78df72136ef6eff88ae7779818b7)
+- `04:40` **docs(qa): define comprehensive visual rendering protocol (#217)** — +26 −0 — [`c6dde9f`](https://github.com/abgnydn/markview/commit/c6dde9ff1025c5ef41ab67eb4ad7ac5f67d64fa0)
+- `04:40` **test(core): establish markdown sanitization regression baseline (#216)** — +33 −0 — [`bc38a06`](https://github.com/abgnydn/markview/commit/bc38a06cd414ff544810772b43a8496d6cd72cc0)
+- `04:40` **docs: establish engineering ownership and refresh CSP status (#214)** — +18 −1 — [`2395807`](https://github.com/abgnydn/markview/commit/2395807156b10eb2385c6e3c4eefb0ad83d766ed)
+- `04:40` **ci: consolidate Dependabot at Bun workspace root (#223)** — +12 −48 — [`cce264f`](https://github.com/abgnydn/markview/commit/cce264f8bba4338b733214c8e77d9e6f2514e674)
 
-## 2026-08-11
+## 2026-09-06
 
-- `20:50` **chore(portfolio): daily sync 2026-08-11** — +790 −794 — [`321054a`](https://github.com/abgnydn/markview/commit/321054a6236b5398a41ab69858e1c6b85d9ab891)
+- `01:22` **fix(atmosphere): keep snow off the reading paper** — +26 −6 — [`82944be`](https://github.com/abgnydn/markview/commit/82944bed0b3206649ee3a3db7c000feb8462c2fb)
 
-## 2026-08-10
+## 2026-09-05
 
-- `20:46` **chore(portfolio): daily sync 2026-08-10** — +408 −440 — [`f09e4f5`](https://github.com/abgnydn/markview/commit/f09e4f587b48e2181c22b38acd3d1e9aa07cfcbc)
-- `11:53` **chore: wire the analytics token to an env var, document the plugin tr…** — +40 −3 — [`c3a4365`](https://github.com/abgnydn/markview/commit/c3a43653863869544a56783dc8dcfdbabce9ccca)
-- `11:53` **feat(desktop): manual 'Check for updates'** — +117 −2 — [`54d5d5e`](https://github.com/abgnydn/markview/commit/54d5d5e78ac5461e7b10069138997a4e68cb0ae9)
-- `11:53` **fix(history): stop pruning manual bookmarks** — +8 −4 — [`1f42195`](https://github.com/abgnydn/markview/commit/1f421959b47b1b5b1a69085f3a3ec5e774028b2b)
-- `11:53` **fix(collab): give each room its own signaling Durable Object** — +31 −7 — [`917eebf`](https://github.com/abgnydn/markview/commit/917eebfb0d9f2fc7ac1f7e71133a30b1e3d05924)
-- `11:53` **ci: deploy the Cloudflare Workers from CI** — +58 −0 — [`c1ca3f6`](https://github.com/abgnydn/markview/commit/c1ca3f6a077ce0d4a35483ac4bb9bfcc6fd349cc)
-- `11:52` **test: regression coverage for the audit-wave fixes** — +318 −0 — [`36dc0e4`](https://github.com/abgnydn/markview/commit/36dc0e419e3de2fb7f9c5ea0b738c8258e84e974)
-- `11:52` **fix(render): task-list checkboxes were dead — enable in markup, deleg…** — +59 −18 — [`c18029b`](https://github.com/abgnydn/markview/commit/c18029b5166a5a68641958ee0ebc2d76439a0010)
-- `04:44` **chore(landing): desktop downloads -> 0.3.1 (published, URLs verified …** — +1 −1 — [`dcf1511`](https://github.com/abgnydn/markview/commit/dcf151178b7bb62fb4cc7716441662fcc8f8fee2)
-- `04:31` **chore(desktop): bump to 0.3.1** — +3 −3 — [`12836ad`](https://github.com/abgnydn/markview/commit/12836add2636ecad87afddc1fd5c95fd5c68a2ba)
-- `04:01` **fix(routes): portfolio workspace pollution, honest privacy policy, fo…** — +114 −17 — [`bb2bd24`](https://github.com/abgnydn/markview/commit/bb2bd24d2771c8a5866bb25c37b81683630c85f5)
-- `04:01` **fix(collab): share links that decrypt, worker DoS, guest UX** — +108 −19 — [`c74b87f`](https://github.com/abgnydn/markview/commit/c74b87f1c907524778bb0a37d4ce0ee33401da93)
-- `04:01` **fix(export): code-safe RST/AsciiDoc, real math+diagrams+images in ren…** — +207 −44 — [`e2c48c4`](https://github.com/abgnydn/markview/commit/e2c48c473e167b320e9258ca926f9728daa74828)
-- `04:00` **fix(features): presentation chord hijack + title injection, annotatio…** — +90 −27 — [`00d62a4`](https://github.com/abgnydn/markview/commit/00d62a4a3f2cac0ed9327613325df5a8b98d9bc8)
-- `04:00` **fix(render): currency-mangling double KaTeX pass, mermaid slot drift,…** — +25 −80 — [`a5c7eb1`](https://github.com/abgnydn/markview/commit/a5c7eb1c26f835e8aa48e9a2ca1b1603971e0793)
-- `04:00` **fix(viewer): cross-file save corruption, empty-file lockout, Esc laye…** — +152 −55 — [`92fa280`](https://github.com/abgnydn/markview/commit/92fa2807eb6e3c05a79856dd66549e4d3680a34c)
-- `04:00` **fix(editor): star-aware italic toggle, unmount flush, drop dead exten…** — +32 −8 — [`3f4f937`](https://github.com/abgnydn/markview/commit/3f4f9374298fa17ba53aa44f5da62a02284374c7)
-- `03:06` **fix(editor): survive mode round-trips, flush on close, unbreak mac sh…** — +103 −33 — [`527161d`](https://github.com/abgnydn/markview/commit/527161d1cab39db6fc04b922a000dfe5ddd9707f)
-- `02:32` **chore(desktop): bump serde_with 3.20.0 -> 3.21.0** — +15 −46 — [`486c402`](https://github.com/abgnydn/markview/commit/486c4027b47a52f0ab49be87dee47743f1d3b7da)
-- `02:15` **ci(portfolio): dispatch deploy after nightly sync push** — +14 −0 — [`22b482f`](https://github.com/abgnydn/markview/commit/22b482f293cdf844eb21c646343c386b2932788e)
+- `01:21` **fix(atmosphere): snow piles only on real surfaces, dustings stay faint** — +79 −1 — [`ba77494`](https://github.com/abgnydn/markview/commit/ba77494f02cbaa4c378aeca828e409907ec711e8)
 
-## 2026-08-09
+## 2026-09-04
 
-- `20:36` **chore(portfolio): daily sync 2026-08-09** — +495 −489 — [`00b17e1`](https://github.com/abgnydn/markview/commit/00b17e1aafbac668962412fbc8b623dccb3e7220)
+- `18:40` **perf(atmosphere): render particles and idle depth at display rate** — +19 −3 — [`b3203c2`](https://github.com/abgnydn/markview/commit/b3203c2c442a2937a58d64ac353b1bb3c8e89c0a)
+- `18:19` **test(e2e): point theme-toggle specs at the atmosphere dock** — +7 −3 — [`37932b6`](https://github.com/abgnydn/markview/commit/37932b62f57b6c70dae4acbd1df3f62fbbb98fed)
+- `17:34` **test(atmosphere): cover scene-light phases and wind pub/sub** — +49 −0 — [`e2cf749`](https://github.com/abgnydn/markview/commit/e2cf74910d6a88809b2c3e3124c3e5b31f294733)
+- `17:02` **test(atmosphere): cover WeatherClock ranges and Bank smoke** — +78 −0 — [`7004a3d`](https://github.com/abgnydn/markview/commit/7004a3d6d214f42711fb756bc8c79489ae4cc240)
+- `09:48` **feat(atmosphere): koi in the wash; fireflies are lights; the moon cle…** — +26 −4 — [`09e0b10`](https://github.com/abgnydn/markview/commit/09e0b10306391ef52498ee3669bbb361c7294b03)
+- `08:16` **feat(atmosphere): a lit scene — one light, weather, surfaces, a fifth…** — +1825 −161 — [`3e04a2d`](https://github.com/abgnydn/markview/commit/3e04a2d71ee340c4ad3b54bfc83b054bff63559e)
+- `07:31` **docs(atmosphere): the arc — 24 items, the spine, status table** — +72 −0 — [`c974748`](https://github.com/abgnydn/markview/commit/c9747481542a7d518029e55c8d3ffadd0ffce8d2)
+- `04:52` **feat(atmosphere): the sea breaks, the light comes in — wave and field…** — +1078 −308 — [`33e7158`](https://github.com/abgnydn/markview/commit/33e7158048179ef8c52fb00b491d159fc49ab98f)
 
-## 2026-08-08
+## 2026-09-03
 
-- `20:33` **chore(portfolio): daily sync 2026-08-08** — +114 −95 — [`1fc0990`](https://github.com/abgnydn/markview/commit/1fc09903c7d6984b6e54bcf038dcac539ac9a3a6)
+- `11:36` **feat(atmosphere): the revamp — surfaces the snow lands on, and a real…** — +546 −130 — [`a41b11d`](https://github.com/abgnydn/markview/commit/a41b11d705018e46c64ac3ebdb3e2a587c32a217)
+- `07:52` **feat(atmosphere): photographic finish — motion blur, 60fps, haze, gra…** — +135 −21 — [`c57e5ea`](https://github.com/abgnydn/markview/commit/c57e5ea6d975ea2a304ac2702a3f947ec20cade2)
+- `07:32` **feat(atmosphere): depth of field for the particles, material for the …** — +57 −18 — [`3afec36`](https://github.com/abgnydn/markview/commit/3afec363b077576a07dfa6a12f5dc7320be3a288)
 
-## 2026-08-07
+## 2026-09-02
 
-- `20:44` **chore(portfolio): daily sync 2026-08-07** — +71 −71 — [`2f71c01`](https://github.com/abgnydn/markview/commit/2f71c0111415cd27a2fe0e85985100017e483078)
-- `00:54` **chore(portfolio): daily sync 2026-08-07** — +292 −277 — [`f2ab305`](https://github.com/abgnydn/markview/commit/f2ab305cc0b238072b293da893dcf250c6f0252f)
+- `12:42` **fix(atmosphere): code blocks were light-theme tokens on a dark box** — +18 −0 — [`56e242d`](https://github.com/abgnydn/markview/commit/56e242d55701d4090c1c2d88975c97187fbe80d4)
+- `11:51` **fix(atmosphere): put every markdown surface on paper, not just the co…** — +28 −6 — [`0259bb4`](https://github.com/abgnydn/markview/commit/0259bb414c73958af0cecc6be63f82031905c17f)
+- `08:07` **fix(viewer): readable split preview on paper, and instant file switching** — +96 −3 — [`6d0e844`](https://github.com/abgnydn/markview/commit/6d0e844e3d2866d2e38bfebfa79f4f8fcb204f9a)
 
-## 2026-08-05
+## 2026-09-01
 
-- `21:14` **chore(portfolio): daily sync 2026-08-05** — +1221 −1353 — [`ac6f078`](https://github.com/abgnydn/markview/commit/ac6f0782986617e4c40b96d8f37c2951c72b1541)
+- `12:44` **fix(ai): stop the local model looping on its own output** — +19 −1 — [`c0a68f5`](https://github.com/abgnydn/markview/commit/c0a68f599fb173a5665e38d88eb8a26ae9206641)
+- `10:32` **feat(atmosphere): particles no longer react to the cursor** — +3 −36 — [`a05aba7`](https://github.com/abgnydn/markview/commit/a05aba75b7a393bc24d4fb136dc4b2dbccfafb02)
+- `08:01` **fix(sw): stop pinning stable-URL assets forever** — +55 −26 — [`bea4fd1`](https://github.com/abgnydn/markview/commit/bea4fd1a1cf3d9dc9a3772bcb2e47e8642e39b2a)
+- `07:02` **perf(atmosphere): drop pointless MSAA, and scale the painting to the …** — +69 −2 — [`b74213b`](https://github.com/abgnydn/markview/commit/b74213b15f033312d0538f7b9eff6ba76e57b8d4)
+- `06:04` **fix(presentation): one type size for the deck, and stop auto-fit hidi…** — +78 −12 — [`db9d520`](https://github.com/abgnydn/markview/commit/db9d520dd04cfe5c08df2845bebc9ad38783d6d9)
 
-## 2026-08-04
+## 2026-08-17
 
-- `21:15` **chore(portfolio): daily sync 2026-08-04** — +180 −175 — [`3a6e8f9`](https://github.com/abgnydn/markview/commit/3a6e8f9b07ffa46c77efb88c1dd5b8a38173096f)
+- `04:56` **feat(atmosphere): bundle the field recordings** — +18 −3 — [`36d54e7`](https://github.com/abgnydn/markview/commit/36d54e700c8adecbf706669e5228534c88e05c7d)
+- `04:17` **feat(atmosphere): play real field recordings, with synthesis as fallback** — +183 −12 — [`935f25e`](https://github.com/abgnydn/markview/commit/935f25eb469b859368c78483bdf1efd88c6d32a9)
+- `02:49` **feat(presentation): trim gimmick features to a lean core** — +26 −245 — [`aa60bc4`](https://github.com/abgnydn/markview/commit/aa60bc40c9ac97123f72a229f9f8f07e2477a8d7)
 
-## 2026-08-03
+## 2026-08-16
 
-- `21:07` **chore(portfolio): daily sync 2026-08-03** — +1077 −1028 — [`7ab3b95`](https://github.com/abgnydn/markview/commit/7ab3b958dd1d1e6d99e456d8d1a23d23679ba797)
+- `05:00` **fix(presentation): remove the broken Print / PDF feature** — +2 −23 — [`1be8e70`](https://github.com/abgnydn/markview/commit/1be8e70894d1105c78d9c23750121e0e23305c2d)
+- `04:41` **feat: remove the graph view** — +9 −742 — [`802e685`](https://github.com/abgnydn/markview/commit/802e685ccc145ce8149efbd127a32f912877975b)
+- `04:06` **feat(atmosphere): merge appearance toggle into the dock; move dock bo…** — +40 −58 — [`29c54b1`](https://github.com/abgnydn/markview/commit/29c54b15b32cb006dc023bca6649cb258fda72bb)
 
-## 2026-08-02
+## 2026-08-15
 
-- `20:59` **chore(portfolio): daily sync 2026-08-02** — +72 −72 — [`e647627`](https://github.com/abgnydn/markview/commit/e64762721c4ae95734aa503002fc4bd127466c6d)
+- `03:34` **fix(editor): stop the live preview from re-playing its entry animatio…** — +13 −0 — [`7718e5c`](https://github.com/abgnydn/markview/commit/7718e5cd1f0c37ac1087a45505f83b3fb63dfcf4)
+- `02:50` **fix(atmosphere): render code + diagrams in their light theme on the p…** — +20 −7 — [`f38457d`](https://github.com/abgnydn/markview/commit/f38457df0b8955b817f9bffb0cbf8e1745503e43)
+- `02:19` **feat(atmosphere): collapse the control bar into a floating button, mo…** — +65 −89 — [`3670045`](https://github.com/abgnydn/markview/commit/367004538ba938d35f083089d5e9e7a98b28ce59)
+- `02:02` **feat(atmosphere): painting credit is a floating button that unfurls o…** — +76 −19 — [`81bb1b6`](https://github.com/abgnydn/markview/commit/81bb1b6f3039058f89661894fd1845ae1a3aa9b5)
+- `01:44` **fix(showcase): use bundled atmosphere paintings for the media demo im…** — +6 −6 — [`3c87fcf`](https://github.com/abgnydn/markview/commit/3c87fcf49eaedc503556a89cdf4b47ccd9556c1c)
 
-## 2026-08-01
+## 2026-08-14
 
-- `20:57` **chore(portfolio): daily sync 2026-08-01** — +70 −70 — [`f3a1536`](https://github.com/abgnydn/markview/commit/f3a153673a94bef96d46b0f2c0df5d705dc45593)
-
-## 2026-07-31
-
-- `21:09` **chore(portfolio): daily sync 2026-07-31** — +403 −370 — [`968c9bc`](https://github.com/abgnydn/markview/commit/968c9bca3cb7d8e470863e2fadb8724c81cd8a19)
-
-## 2026-07-30
-
-- `21:14` **chore(portfolio): daily sync 2026-07-30** — +421 −276 — [`838c3a9`](https://github.com/abgnydn/markview/commit/838c3a9be531739975ab1d4faee19e343b0d0da1)
-
-## 2026-07-29
-
-- `21:00` **chore(portfolio): daily sync 2026-07-29** — +316 −230 — [`f1f6eea`](https://github.com/abgnydn/markview/commit/f1f6eea5b1ae178c6cf2e237538d6030adfdf198)
-
-## 2026-07-28
-
-- `21:12` **chore(portfolio): daily sync 2026-07-28** — +6328 −5528 — [`ea2229e`](https://github.com/abgnydn/markview/commit/ea2229ead2cb85db314e1b4632233d3b88f2c292)
-
-## 2026-07-27
-
-- `21:14` **chore(portfolio): daily sync 2026-07-27** — +107 −105 — [`f00b9f4`](https://github.com/abgnydn/markview/commit/f00b9f4e16ed0d65acf0eef150bb3cdc9a372f01)
-- `13:43` **fix(collab): encrypted share links, reachable guest mode, honest fail…** — +132 −25 — [`a152253`](https://github.com/abgnydn/markview/commit/a152253f7e41ad04fb8da8132494e6eca317f8e5)
-- `13:19` **ux(presentation): declutter the deck toolbar — 19 icons → 6 + a ⋯ menu** — +76 −18 — [`0378680`](https://github.com/abgnydn/markview/commit/0378680de9ca44bc18c9851e585ef9e555b29a70)
-
-## 2026-07-26
-
-- `21:02` **chore(portfolio): daily sync 2026-07-26** — +68 −70 — [`ecc6b6a`](https://github.com/abgnydn/markview/commit/ecc6b6a9c68243e94f785f748db7982a6f08ddef)
-
-## 2026-07-25
-
-- `20:57` **chore(portfolio): daily sync 2026-07-25** — +287 −286 — [`6a6726c`](https://github.com/abgnydn/markview/commit/6a6726c8fde147fb4a5abe266e5271d63c31aa24)
-- `05:07` **chore(landing): desktop downloads → 0.3.0 (published, all four URLs v…** — +1 −1 — [`ae1ce41`](https://github.com/abgnydn/markview/commit/ae1ce41704f6dcfaf46237ad673df7d825463514)
-- `05:07` **fix(atmosphere): GPU/rAF leak + resilience pass from graphics audit** — +71 −14 — [`cecb66f`](https://github.com/abgnydn/markview/commit/cecb66fed4e1d8ec0b5395d0a8ad8c04d75414fd)
-- `04:40` **fix(render): rendering + export fidelity pass from pipeline audit** — +173 −53 — [`633c098`](https://github.com/abgnydn/markview/commit/633c098e2c0e6d3e21b6d90bc43c8f80df3d547c)
-- `04:40` **fix(pwa): actually cache runtime assets — offline was shell-only** — +12 −2 — [`cc3a3ca`](https://github.com/abgnydn/markview/commit/cc3a3ca5b406b029cabe84096b488eb4404444db)
-- `04:40` **fix(collab): host viewer stays live during sessions; guests told when…** — +22 −2 — [`059ad10`](https://github.com/abgnydn/markview/commit/059ad10fb83cb9df5acb3bb77c550cfc9bf35a3d)
-- `04:40` **fix(app): correctness + UX hardening pass from full-codebase audit** — +241 −31 — [`ab2ac48`](https://github.com/abgnydn/markview/commit/ab2ac48d6b52e74dcc5dbdadb7503463812da59e)
+- `13:00` **fix(atmosphere): make selected text legible on the paper theme** — +11 −2 — [`839657a`](https://github.com/abgnydn/markview/commit/839657a040419bcf8abd79ddc8fdc2e557836e1f)
+- `10:00` **fix(desktop): report the running build's real version in "Check for u…** — +29 −2 — [`280c293`](https://github.com/abgnydn/markview/commit/280c293f31e04ff0b1ef0a1bd7910915ba972ff6)
+- `09:09` **chore(web): point desktop downloads at 0.3.2** — +5 −5 — [`4a00cbb`](https://github.com/abgnydn/markview/commit/4a00cbbc41c99ef2a11dcbef020b0f2c53542245)
+- `08:49` **chore(desktop): sync @markview/desktop package version to 0.3.2** — +1 −1 — [`f50172a`](https://github.com/abgnydn/markview/commit/f50172a4fdb2d958baa2a0c9d0b485972d40cfaf)
+- `08:46` **chore(desktop): bump native version to 0.3.2** — +3 −3 — [`c9b009f`](https://github.com/abgnydn/markview/commit/c9b009f42d9f0e9c23713cfea8fd500c61a72043)
+- `08:22` **fix(mobile+offline): make the app usable on phones and survive offlin…** — +294 −51 — [`d00391e`](https://github.com/abgnydn/markview/commit/d00391eb989655968274777dde57f7e06242409a)
+- `07:41` **feat(ai): remove cloud AI — chat and everything else now run fully on…** — +29 −668 — [`8ba14a4`](https://github.com/abgnydn/markview/commit/8ba14a40620c98bcd0b665fe08e1f42ade2b705a)
+- `07:08` **fix(security+resilience): patch math XSS, harden /api/chat, persist s…** — +435 −21 — [`89ae61c`](https://github.com/abgnydn/markview/commit/89ae61cb979e51a77a8b6597d598c8b0a6aeab76)
+- `06:25` **feat(ai): local by default, cloud only behind an explicit consent dialog** — +98 −14 — [`a56b911`](https://github.com/abgnydn/markview/commit/a56b911d0d7b53db14b70300d86c5af7c833a296)
+- `06:05` **chore: drop stray verification script from last commit** — +0 −34 — [`f4710c1`](https://github.com/abgnydn/markview/commit/f4710c19109538c96fa0271fa155691fb50ab9b0)
+- `06:04` **docs(showcase+landing): explain every feature, honestly** — +152 −24 — [`0e6fb53`](https://github.com/abgnydn/markview/commit/0e6fb5364e4768222e692c808cee9ef0081d4803)

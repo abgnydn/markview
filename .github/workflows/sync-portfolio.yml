@@ -12,7 +12,8 @@ on:
 
 permissions:
   contents: write
-  actions: write # to dispatch deploy.yml after the bot push
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: sync-portfolio
@@ -28,12 +29,26 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Check for an open portfolio update
+        id: pending
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          existing=$(gh pr list --base main --state open --limit 100 --json headRefName,url \
+            --jq 'map(select(.headRefName | startswith("automation/portfolio-sync-"))) | .[0].url // empty')
+          if [[ -n "$existing" ]]; then
+            echo "Portfolio update already open: $existing" >> "$GITHUB_STEP_SUMMARY"
+            echo "open=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Sync portfolio bundles
+        if: steps.pending.outputs.open != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node apps/web/scripts/sync-portfolio.mjs
 
       - name: Maintenance radar → job summary
+        if: steps.pending.outputs.open != 'true'
         run: |
           F=apps/web/public/portfolio/index.json
           {
@@ -51,6 +66,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit changes if any
+        if: steps.pending.outputs.open != 'true'
         id: commit
         run: |
           git config user.name  "github-actions[bot]"
@@ -58,19 +74,24 @@ jobs:
           git add apps/web/public/portfolio
           if git diff --staged --quiet; then
             echo "no portfolio changes — skipping commit"
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git commit -m "chore(portfolio): daily sync $(date -u +%Y-%m-%d)"
-          git push
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      # Pushes made with GITHUB_TOKEN don't fire push-triggered workflows,
-      # so the site would stay frozen on the last human deploy. Dispatch
-      # deploy.yml explicitly (workflow_dispatch is exempt from that rule).
-      - name: Trigger deploy
-        if: steps.commit.outputs.pushed == 'true'
+      - name: Open portfolio update PR and request checks
+        if: steps.commit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        run: gh workflow run deploy.yml --ref main
+        run: |
+          branch="automation/portfolio-sync-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git push origin "HEAD:refs/heads/$branch"
+          pr=$(gh pr create --base main --head "$branch" \
+            --title "chore(portfolio): daily sync $(date -u +%Y-%m-%d)" \
+            --body "Refresh the generated portfolio bundles. Merge after the required checks pass.")
+          echo "Portfolio update: $pr" >> "$GITHUB_STEP_SUMMARY"
+          # A GITHUB_TOKEN push does not start CI, and a bot PR may require
+          # approval before its pull_request checks can start.
+          gh workflow run ci.yml --ref "$branch"

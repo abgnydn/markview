@@ -1,63 +1,27 @@
 version: 2
 updates:
-  # Root workspace
+  # Single Bun workspace root owns the shared bun.lock.
   - package-ecosystem: "bun"
     directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
     groups:
-      dev-tooling:
-        patterns:
-          - "husky"
-          - "lint-staged"
-          - "turbo"
-          - "@changesets/*"
-
-  # Web app (Vite + React SPA)
-  - package-ecosystem: "bun"
-    directory: "/apps/web"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    groups:
       react:
-        patterns:
-          - "react"
-          - "react-dom"
-          - "react-router-dom"
-          - "@types/react"
-          - "@types/react-dom"
+        patterns: ["react", "react-dom", "react-router-dom", "@types/react", "@types/react-dom"]
+        update-types: ["minor", "patch"]
       codemirror:
-        patterns:
-          - "@codemirror/*"
-          - "codemirror"
-          - "@lezer/*"
+        patterns: ["@codemirror/*", "codemirror", "@lezer/*"]
+        update-types: ["minor", "patch"]
       collab:
-        patterns:
-          - "yjs"
-          - "y-*"
+        patterns: ["yjs", "y-*"]
+        update-types: ["minor", "patch"]
       testing:
-        patterns:
-          - "vitest"
-          - "@playwright/test"
-          - "@vitejs/*"
-
-  # Share worker (Cloudflare Worker)
-  - package-ecosystem: "bun"
-    directory: "/apps/share-worker"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-
-  # Core package (markdown engine)
-  - package-ecosystem: "bun"
-    directory: "/packages/core"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-
-  # GitHub Actions
+        patterns: ["vitest", "@playwright/test", "@vitejs/*"]
+        update-types: ["minor", "patch"]
+      dev-tooling:
+        patterns: ["husky", "lint-staged", "turbo", "@changesets/*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

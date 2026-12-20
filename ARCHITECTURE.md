@@ -159,7 +159,7 @@ apps/share-worker     wrangler deploy (independent)
 
 | area | state | next step |
 |---|---|---|
-| No CSP on the static build | the SPA ships without a Content-Security-Policy header | add one via Cloudflare Pages headers / a `_headers` file |
+| CSP hardening | `apps/web/public/_headers` defines CSP; inline scripts remain permitted for compatibility | remove inline handlers and verify exports before tightening script-src |
 | WebGPU particles | compute backend draws nothing on three 0.184; shelved behind a no-op `b` key | rewrite as `InstancedMesh`/`PointsNodeMaterial` and verify live |
 | `zen.css` size | the atmosphere/paper surface is a single large stylesheet | split per concern if it keeps growing |
 | Orphaned landing CSS | `.landing-mcp-*` rules in `landing.css` are no longer rendered | prune |

@@ -1,5 +1,9 @@
 # Commits — webgpu-fusion-sdk
 
+## 2026-08-15
+
+- `02:52` **Remove self-dependency, correct workgroupSize default, archive note** — +5 −6 — [`25349ca`](https://github.com/abgnydn/webgpu-fusion-sdk/commit/25349ca9f1d89e094d9b61c9ffb0f44f369ff1f2)
+
 ## 2026-05-15
 
 - `03:49` **chore: update contact email to hi@barisgunaydin.com** — +1 −1 — [`ebdb5b4`](https://github.com/abgnydn/webgpu-fusion-sdk/commit/ebdb5b42b37705c25e5ab288a4d0bdbbbb7e3a67)

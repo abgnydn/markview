@@ -1,75 +1,69 @@
 # Commits — webgpu-dna
 
-## 2026-08-08
+## 2026-09-06
 
-- `01:35` **docs+release: back the §Numbers SSB row with E41, prep v0.8.0** — +64 −10 — [`e65e8dd`](https://github.com/abgnydn/webgpu-dna/commit/e65e8ddc7019760f9ccad57b7c1702d66d0bf648)
+- `01:16` **Merge pull request #30 from abgnydn/fix/r2-dna-near-dedup** — +132 −85 — [`dbae310`](https://github.com/abgnydn/webgpu-dna/commit/dbae3105dfc5ba2d6692cc387a8b39d60b63f5c8)
+- `01:13` **r2: parity artifact for dna_near dedup (PASS, hashes recorded)** — +61 −0 — [`f46b3ac`](https://github.com/abgnydn/webgpu-dna/commit/f46b3ac1908a343c1f5963d5ffda92149403a4b6)
+- `01:12` **r2: extract dna_near_impl to helpers.wgsl, thin wrappers** — +58 −81 — [`8f5fe78`](https://github.com/abgnydn/webgpu-dna/commit/8f5fe7800b7bbd057397ad2f717c605b19c875f5)
+- `01:12` **r2: enable DNA target in parity harness (+kernel_dna_hits digest)** — +13 −4 — [`c05c0f5`](https://github.com/abgnydn/webgpu-dna/commit/c05c0f54cc61092523c1c4a186886dd2b05ac878)
 
-## 2026-08-05
+## 2026-09-05
 
-- `07:14` **feat(app): ship the explicit OH+deoxyribose channel as the default → …** — +21 −7 — [`3758a0a`](https://github.com/abgnydn/webgpu-dna/commit/3758a0aad6a9c9384021af02f4ff9438b3064551)
-- `07:06` **fix(chem): widen explicit dnaReactQuery to complete search → on-line …** — +16 −7 — [`ab7c7e0`](https://github.com/abgnydn/webgpu-dna/commit/ab7c7e089e944d6996092eea3e379fa5e46e3df1)
-- `06:14` **research(E40): explicit channel × folded chromatin — faithful model l…** — +51 −6 — [`3e958a5`](https://github.com/abgnydn/webgpu-dna/commit/3e958a5de1f8ce5cc770c83363d69663ad610f18)
+- `01:16` **Merge pull request #29 from abgnydn/fix/r2-recomb-dedup** — +170 −293 — [`ffcd290`](https://github.com/abgnydn/webgpu-dna/commit/ffcd290407a8a395a5ff81d31c2cbdf0f4d76cfe)
+- `01:13` **r2: parity artifact for recomb dedup (PASS, hashes recorded)** — +58 −0 — [`10152c2`](https://github.com/abgnydn/webgpu-dna/commit/10152c2e3b0ed0ca3c206981877e2638b07cfa9c)
+- `01:12` **r2: extract emit_recomb helper, rewire 7 sites (O-variant preserved)** — +112 −293 — [`5ead0ca`](https://github.com/abgnydn/webgpu-dna/commit/5ead0cac030c7331b4b800f5a04d3201a44a50fa)
 
-## 2026-08-04
+## 2026-09-04
 
-- `13:44` **feat(chem): collectOHrec + E40 explicit×chromatin offline replay scorer** — +204 −1 — [`b389f4a`](https://github.com/abgnydn/webgpu-dna/commit/b389f4af945cd3490eed263d812b8604f1484432)
-- `13:32` **docs(README): §Numbers SSB row — E39 explicit-channel reframe (5.74→1…** — +1 −1 — [`34775a9`](https://github.com/abgnydn/webgpu-dna/commit/34775a9aac3c0c47ed78185d267e18ee66922b79)
-- `13:30` **feat(chem): explicit OH+deoxyribose IRT reaction channel (Geant4-fait…** — +136 −4 — [`d9f2438`](https://github.com/abgnydn/webgpu-dna/commit/d9f24381fe536cf15d7c9eff07b7198b65aa0f0e)
-- `06:48` **research(E38): indirect-model saturation, not geometry, drives the ou…** — +25 −2 — [`ffd6827`](https://github.com/abgnydn/webgpu-dna/commit/ffd6827dd17c1c43c7145605998973ac5830100e)
+- `19:14` **Merge pull request #28 from abgnydn/fix/r2-deposit-dedup** — +97 −62 — [`8be26f2`](https://github.com/abgnydn/webgpu-dna/commit/8be26f2bc8c724f261387b55d99651e4e00964ee)
+- `19:10` **r2: parity artifact for deposit/meesungnoen dedup (PASS, hashes recor…** — +58 −0 — [`19a1089`](https://github.com/abgnydn/webgpu-dna/commit/19a1089237856b747383abb77d19e161962f3d69)
+- `19:09` **r2: move deposit + meesungnoen_sigma verbatim into helpers.wgsl** — +39 −62 — [`6939cad`](https://github.com/abgnydn/webgpu-dna/commit/6939cad5f559c7bce3d3eba4b9ba67bbf13ce93a)
+- `19:02` **Merge pull request #27 from abgnydn/fix/r2-parity-harness** — +510 −0 — [`e70906f`](https://github.com/abgnydn/webgpu-dna/commit/e70906f5a2d42ed887a6afc5ad248e7473412839)
+- `18:52` **r2: WGSL refactor-parity harness (protocol + snapshot + driver, no sh…** — +510 −0 — [`bf872e0`](https://github.com/abgnydn/webgpu-dna/commit/bf872e0a4e5887ace8fe8176ffc874ea895130fa)
+- `17:02` **Merge pull request #26 from abgnydn/fix/r1b-worker-shim** — +193 −88 — [`e5d68a6`](https://github.com/abgnydn/webgpu-dna/commit/e5d68a6986ba06ed7794de3b9f785c215ef9c08e)
+- `16:42` **refactor: extract tools/worker-shim.cjs shared eval harness** — +193 −88 — [`45e47c5`](https://github.com/abgnydn/webgpu-dna/commit/45e47c599791de4989444fdf2cc87e4f4d9bdbaa)
+- `16:35` **Merge pull request #25 from abgnydn/fix/r1-scoring-common** — +315 −123 — [`005d089`](https://github.com/abgnydn/webgpu-dna/commit/005d089cba45b84e612ddca35b07b5e53d7328d4)
+- `16:30` **refactor: extract tools/scoring-common.cjs, add TS/CJS parity tests** — +315 −123 — [`0f5eacf`](https://github.com/abgnydn/webgpu-dna/commit/0f5eacfd329ea00bf850083d4895308124a87990)
+- `16:15` **Merge pull request #22 from abgnydn/fix/pr5-verification-hardening** — +164 −9 — [`4889d03`](https://github.com/abgnydn/webgpu-dna/commit/4889d0381f14d2fac3f87d4980b7605beec722e8)
+- `16:06` **merge main (label fix in) into fix/pr5-verification-hardening** — +284 −47 — [`e074bf7`](https://github.com/abgnydn/webgpu-dna/commit/e074bf73122b356e021ed47fea90100358ea5297)
+- `16:05` **Merge pull request #24 from abgnydn/fix/pr-review-template** — +29 −0 — [`8285133`](https://github.com/abgnydn/webgpu-dna/commit/8285133f8c87eb4c5189e9643a1abaa053ff2131)
+- `16:02` **merge main (post-#21) into fix/pr-review-template** — +100 −9 — [`2bac00c`](https://github.com/abgnydn/webgpu-dna/commit/2bac00c80baa1509c765611bd71b21ccbc866e39)
+- `16:02` **Merge pull request #21 from abgnydn/fix/pr4-robustness-hygiene** — +100 −9 — [`efce59d`](https://github.com/abgnydn/webgpu-dna/commit/efce59ddbac1f258f683f240edcf643c72930d2d)
+- `15:59` **merge main (post-#20) into fix/pr-review-template** — +51 −33 — [`64ceb1a`](https://github.com/abgnydn/webgpu-dna/commit/64ceb1aeff05933c6b4d64f5481033ff5fe07236)
+- `15:58` **merge main (post-#20) into fix/pr4-robustness-hygiene** — +51 −33 — [`7021eb9`](https://github.com/abgnydn/webgpu-dna/commit/7021eb9809e354602571279f0eef8e38cfdad0ef)
+- `15:57` **Merge pull request #20 from abgnydn/fix/pr3-docs-reconciliation** — +51 −33 — [`5f61ed7`](https://github.com/abgnydn/webgpu-dna/commit/5f61ed76de20623808e28c654bad703f5b6eba59)
+- `15:53` **merge main into fix/pr-review-template** — +104 −5 — [`0d4982a`](https://github.com/abgnydn/webgpu-dna/commit/0d4982a89361de8af8f61bdd07ad44368fe92838)
+- `15:53` **merge main into fix/pr4-robustness-hygiene** — +104 −5 — [`5cdce83`](https://github.com/abgnydn/webgpu-dna/commit/5cdce8346b44cf55dcb4801d606be3a714beea62)
+- `15:53` **merge main into fix/pr3-docs-reconciliation** — +104 −5 — [`ef415f5`](https://github.com/abgnydn/webgpu-dna/commit/ef415f574f40f5a207d57b0cc2765dea2fcce7cb)
+- `15:52` **Merge pull request #23 from abgnydn/solo/marathon-fixes** — +27 −0 — [`644664e`](https://github.com/abgnydn/webgpu-dna/commit/644664efa755748024c17514b8defb07d443fe40)
+- `15:45` **merge main (#19 label fix) into solo/marathon-fixes** — +80 −5 — [`5dd87a7`](https://github.com/abgnydn/webgpu-dna/commit/5dd87a745c6541f872d6acdd08de38b9f5e23319)
+- `15:40` **Merge pull request #19 from abgnydn/fix/pr2-worker-rxn-labels** — +77 −5 — [`6f5cde0`](https://github.com/abgnydn/webgpu-dna/commit/6f5cde0539c578b428fb14eca4f1a2218f9327cd)
+- `09:52` **process: add PR template with verification-evidence section** — +29 −0 — [`63681ef`](https://github.com/abgnydn/webgpu-dna/commit/63681ef4b3b35dc775677eb500f7bed65631a14d)
+- `09:52` **tests: relax golden precision to 6, correct XS headroom comment** — +13 −11 — [`32538d6`](https://github.com/abgnydn/webgpu-dna/commit/32538d6ee0406e6d617b4c499b79f73f29d36de0)
+- `09:50` **fix: label dose projection with source energy after per-energy isolation** — +6 −0 — [`06bc8ca`](https://github.com/abgnydn/webgpu-dna/commit/06bc8cab4e0bc310d81c8f5b8c372d1cfb05aafc)
+- `09:49` **docs: note oxygen port is 38 of 43 network reactions (47 of 52 rows)** — +1 −1 — [`86a401f`](https://github.com/abgnydn/webgpu-dna/commit/86a401ff63b066d768c678e6d2849caabf19c91a)
+- `09:48` **test: pin rxn_info length to 47 (9 Karamitros + 38 oxygen)** — +2 −2 — [`31004f9`](https://github.com/abgnydn/webgpu-dna/commit/31004f999523f6a2a71b00f9af519fe9d9a2f4a9)
+- `02:44` **verification: fix rxn_info labels, gate artifacts, flag E5 stale input** — +29 −5 — [`723f6bd`](https://github.com/abgnydn/webgpu-dna/commit/723f6bdef9b40cdc08c53471e77a2c997e0eb195)
 
-## 2026-08-03
+## 2026-09-03
 
-- `13:46` **Merge pull request #17 from abgnydn/research/geant4-gap-findings** — +667 −9 — [`2381459`](https://github.com/abgnydn/webgpu-dna/commit/2381459a3a5dd964c4d3f2e833b54369115e3220)
-- `13:45` **docs: re-measure the cascade-ion headline with Auger (0.942x -> 0.981x)** — +19 −6 — [`b2df9ba`](https://github.com/abgnydn/webgpu-dna/commit/b2df9ba524fcfb2e2e332fe83473cd9092447a84)
-- `12:25` **research(E37): rigorous folded-in-place chromatin vs grid — folding i…** — +133 −0 — [`d3cd4e6`](https://github.com/abgnydn/webgpu-dna/commit/d3cd4e67fc524bc3e0b7a77ecbd01e50b4f917b9)
-- `11:14` **research(E36): chromatin vs grid re-scoring — realistic geometry lowe…** — +165 −0 — [`a4c15cd`](https://github.com/abgnydn/webgpu-dna/commit/a4c15cd4c2961398e6bfdb6a8aff45406d5773cb)
-- `10:58` **feat(chem): optional surviving-OH position collection (experiment hook)** — +10 −0 — [`88e252f`](https://github.com/abgnydn/webgpu-dna/commit/88e252f1ad60af6c604a051b774de775b16d623f)
-- `10:52` **feat(geometry): 30 nm chromatin fibre (solenoid of nucleosomes)** — +73 −1 — [`98b8322`](https://github.com/abgnydn/webgpu-dna/commit/98b832238914e175a3912ed1a7a192cba0994734)
-- `10:46` **feat(geometry): analytical nucleosome DNA geometry (chromatin foundat…** — +170 −0 — [`a074a78`](https://github.com/abgnydn/webgpu-dna/commit/a074a78420f4251ff4c5166e26fa720e52cb7f35)
-- `10:43` **research(E35): measure the Auger cascade-ion improvement (0.906 -> 0.…** — +3 −2 — [`ff9908d`](https://github.com/abgnydn/webgpu-dna/commit/ff9908d8ed91660bb0c701a79b569f3f992a6c25)
-- `10:26` **feat(physics): emit the K-shell Auger electron (real Geant4-DNA fidel…** — +78 −4 — [`5589180`](https://github.com/abgnydn/webgpu-dna/commit/5589180000ad52f73ebc6463edd9807057892a00)
-- `07:18` **research(E34): direct-SSB radius sweep — localizes the damage gap to …** — +20 −0 — [`09ab897`](https://github.com/abgnydn/webgpu-dna/commit/09ab897c62c969be5a81cb1a79ff8c9adbd6ac81)
-- `06:12` **Merge pull request #16 from abgnydn/fix/direct-ssb-deposit-site** — +242 −123 — [`38bc701`](https://github.com/abgnydn/webgpu-dna/commit/38bc7014ea9571b6208e6c2b506dda8e2bb6dbf4)
+- `13:19` **verification: worker golden test, artifact schema gate, chemistry CI …** — +162 −9 — [`5d42548`](https://github.com/abgnydn/webgpu-dna/commit/5d42548d0bf1e9a4be183e36180d7598bfeec46f)
+- `12:49` **robustness+hygiene: stored-basis G, per-energy isolation, powerPrefer…** — +94 −9 — [`9efaaa0`](https://github.com/abgnydn/webgpu-dna/commit/9efaaa0f1b17ae361126e1959f3fb5d9938d749f)
+- `12:43` **docs: reconcile divergences/architecture/roadmap/research with Born +…** — +51 −33 — [`4624c61`](https://github.com/abgnydn/webgpu-dna/commit/4624c6127ae9d4f227dde6513148df12d1983e61)
+- `12:38` **irt: fix undefined rxn_info labels for oxygen-network reactions + reg…** — +77 −5 — [`9264ee9`](https://github.com/abgnydn/webgpu-dna/commit/9264ee9d6df2cd164b7f4e33e5048a8e80827467)
 
-## 2026-07-31
+## 2026-08-15
 
-- `11:23` **docs: re-report the direct-SSB ratio at the true deposit site (E33)** — +50 −9 — [`38052b9`](https://github.com/abgnydn/webgpu-dna/commit/38052b93b44006f0624ecd275bf0454a46405306)
-- `11:10` **feat(scoring): score direct SSB at the true deposit site, not the dis…** — +192 −114 — [`45266fd`](https://github.com/abgnydn/webgpu-dna/commit/45266fdd4a8067d2cdf2f9c04010516f174bcc2d)
-- `10:15` **Merge pull request #15 from abgnydn/chore/remove-dead-code** — +5 −729 — [`0390ab8`](https://github.com/abgnydn/webgpu-dna/commit/0390ab80e53ed0d0d26ea4c1e3096c2282bdcd22)
-- `10:14` **Merge pull request #14 from abgnydn/fix/worker-seeded-rng** — +29 −10 — [`6529315`](https://github.com/abgnydn/webgpu-dna/commit/652931582a849160d3cc5794de2cef638c271eba)
-- `10:12` **chore: remove confirmed dead code (~725 lines)** — +5 −729 — [`dca6c16`](https://github.com/abgnydn/webgpu-dna/commit/dca6c1659e95203f482fc83a56733d47fafcdd02)
-- `10:04` **fix(chem): seed the production worker RNG for reproducibility** — +29 −10 — [`299e32e`](https://github.com/abgnydn/webgpu-dna/commit/299e32e8d89ac01518417c62fe0d762a046dc732)
-- `10:01` **Merge pull request #13 from abgnydn/review/fixes-2026-07** — +155 −45 — [`8984abc`](https://github.com/abgnydn/webgpu-dna/commit/8984abcd65954cd23fb9d142dceefc46e7b6608b)
-- `08:28` **docs: correct stale comments and label unused reference code** — +5 −9 — [`59113e0`](https://github.com/abgnydn/webgpu-dna/commit/59113e0513f4e80c6b829f01278819f8fb8d4ff4)
-- `08:28` **ci: gate WGSL + production build; fail loudly on a corrupt demo asset** — +9 −2 — [`f01198a`](https://github.com/abgnydn/webgpu-dna/commit/f01198aeadd9364b414e7f2f55fa830698116666)
-- `08:28` **test: cover the accumulation, indirect-SSB, and DSB-clustering paths** — +114 −0 — [`52b035b`](https://github.com/abgnydn/webgpu-dna/commit/52b035b55b7245d837a837b40eef073c15994ac7)
-- `08:27` **fix: correctness fixes from the deep-review audit** — +27 −34 — [`2b25e4d`](https://github.com/abgnydn/webgpu-dna/commit/2b25e4d1e292baa1328d9d65f4ad7a2e62143577)
+- `05:42` **sites.json: resync (barisgunaydin identity rewording)** — +1 −1 — [`da85d77`](https://github.com/abgnydn/webgpu-dna/commit/da85d7722604652cda70ae4d067d183c9235fefa)
+- `05:06` **sites.json: resync (fusedlora/neuropulse de-numbered upstream)** — +2 −2 — [`a6307f0`](https://github.com/abgnydn/webgpu-dna/commit/a6307f040a703e409b863b8552b8d0e8a601a184)
+- `04:36` **sites.json: resync after rule 7 de-numbering and the tally-tagline fix** — +15 −15 — [`e910eec`](https://github.com/abgnydn/webgpu-dna/commit/e910eececb30883fc16c7a2e66e80357b2e4b6cb)
+- `02:21` **index: replace the unbacked fusion speedup claim with E16** — +2 −2 — [`b5412b3`](https://github.com/abgnydn/webgpu-dna/commit/b5412b3f69493f91b33798e6cd2dc5dac5116c39)
+- `02:20` **sites.json: resync from sites-shared after the generator fix** — +29 −29 — [`3b1ef1c`](https://github.com/abgnydn/webgpu-dna/commit/3b1ef1cf2f2c584aba8418ed688c7402990f5551)
+- `02:10` **crosslink: correct the kernelfusion and zerotvm cards** — +2 −2 — [`5b85769`](https://github.com/abgnydn/webgpu-dna/commit/5b857696233decf5e848e0ca99f6e4c70b4a8bac)
+- `02:09` **sites.json: resync from sites-shared, stop hand-maintaining a copy** — +26 −17 — [`2c1601a`](https://github.com/abgnydn/webgpu-dna/commit/2c1601a6b0cbbd98371524a46129178ada62d90e)
+- `02:05` **crosslink: drop withdrawn 592 device count for backed gpubench figures** — +5 −13 — [`ac1cbce`](https://github.com/abgnydn/webgpu-dna/commit/ac1cbce39d22d9e439dc318613df16ee99753668)
 
-## 2026-07-28
+## 2026-08-14
 
-- `09:56` **docs: fix 6 numbers/consistency issues found by the merge-audit workflow** — +13 −11 — [`bed5c3f`](https://github.com/abgnydn/webgpu-dna/commit/bed5c3f8e1de626897c43dceb26bd6a969707aa3)
-- `09:44` **docs: reconcile stale SSB_P_DIRECT references to the shipped model** — +7 −5 — [`ce4adbd`](https://github.com/abgnydn/webgpu-dna/commit/ce4adbdd098d3e70fae06dda70f960a05bc2c3f2)
-- `09:41` **docs(changelog): record the integrated work under [Unreleased]** — +30 −1 — [`9d2efcd`](https://github.com/abgnydn/webgpu-dna/commit/9d2efcd6fd6da1dac3bb3965079f7cd1aee0f331)
-- `09:38` **Merge remote-tracking branch 'origin/docs/claim-verification-fixes' i…** — +9 −9 — [`e48ddcc`](https://github.com/abgnydn/webgpu-dna/commit/e48ddcca83acf18ca09f32023c500c25cc632e9c)
-- `09:36` **Merge remote-tracking branch 'origin/docs/reconcile-numbers' into int…** — +27 −13 — [`d1b8ce3`](https://github.com/abgnydn/webgpu-dna/commit/d1b8ce3aa0467f13ee3409ac5f81257e97dd6381)
-- `09:34` **Merge remote-tracking branch 'origin/ci/activate-webgpu-smoke' into i…** — +22 −20 — [`ec35ec7`](https://github.com/abgnydn/webgpu-dna/commit/ec35ec770ff5000985c2403b10c10cb8519c7a38)
-- `09:34` **Merge remote-tracking branch 'origin/chore/drop-test-count-vanity-met…** — +5 −16 — [`66abc3d`](https://github.com/abgnydn/webgpu-dna/commit/66abc3d90509637d4377dbc3d7d6629b4459bdcc)
-- `09:34` **Merge remote-tracking branch 'origin/feat/direct-ssb-accumulated' int…** — +563 −73 — [`c4e1f17`](https://github.com/abgnydn/webgpu-dna/commit/c4e1f174062e84f533537a08f78197ca3d14c5d3)
-- `09:34` **Merge remote-tracking branch 'origin/fix/gpu-chem-onsager-sign' into …** — +8 −3 — [`b509279`](https://github.com/abgnydn/webgpu-dna/commit/b509279ef73c817e8be88d375c0ee35cbe3f1229)
-- `09:34` **Merge remote-tracking branch 'origin/feat/webgpu-robustness' into int…** — +63 −11 — [`db094fa`](https://github.com/abgnydn/webgpu-dna/commit/db094fa50ddea8be44bf02ba5e5d525993e060d9)
-
-## 2026-07-13
-
-- `07:05` **docs: fix line-57 test-count straggler (46/7 -> 50/9)** — +1 −1 — [`9c3443c`](https://github.com/abgnydn/webgpu-dna/commit/9c3443cba1fe3ef46f491fd16710620637213e20)
-- `07:04` **docs: fix 7 stale §Numbers claims flagged by the claim-verification loop** — +11 −11 — [`a440d50`](https://github.com/abgnydn/webgpu-dna/commit/a440d50f659618d3668227545ea42b13bf31ecac)
-
-## 2026-07-06
-
-- `12:59` **docs(tunables): summary line — direct model is accumulated-volume** — +3 −3 — [`0353427`](https://github.com/abgnydn/webgpu-dna/commit/0353427b069dd25e618fe8232759ff2c516f47ac)
-- `12:58` **feat(scoring): accumulated-volume direct-SSB model + refute accumulat…** — +88 −26 — [`b1a6f37`](https://github.com/abgnydn/webgpu-dna/commit/b1a6f376c8e2016f7667fa5da44e068219ea1f99)
-- `08:04` **feat(scoring): energy-threshold direct-SSB model (rigorous, no calibr…** — +276 −36 — [`865cdf5`](https://github.com/abgnydn/webgpu-dna/commit/865cdf5b21a4aea2660c246b369c9c08aa8dabf2)
-- `07:12` **scoring: pin parameter-free SSB ratio on a fresh v0.7.0 GPU dump** — +26 −14 — [`d505872`](https://github.com/abgnydn/webgpu-dna/commit/d505872a31664831869df4ca67568e172e881477)
-- `06:51` **fix(scoring): make DNA-damage scoring parameter-free (remove calibrat…** — +83 −29 — [`67dd54b`](https://github.com/abgnydn/webgpu-dna/commit/67dd54b1a03cf7d38b70825ded9c7e6b194f4e69)
-- `05:43` **docs: reconcile headline numbers with committed artifacts** — +28 −14 — [`fceec6b`](https://github.com/abgnydn/webgpu-dna/commit/fceec6bb1f0e67a4c3a896d24dd8671916ee0636)
-- `05:38` **fix(chem): correct sign of Onsager radius in the non-production IRT b…** — +8 −3 — [`77b6641`](https://github.com/abgnydn/webgpu-dna/commit/77b664102b9ea06147102bdd2cb8898fd3461da1)
-- `05:34` **feat(gpu): device-lost recovery, buffer reclamation, and np clamping** — +63 −11 — [`6c2d06a`](https://github.com/abgnydn/webgpu-dna/commit/6c2d06abff2aa43d582e01af7bd763eb5eb1fa9f)
+- `05:09` **jsonld: sameAs lists profiles, not projects** — +15 −11 — [`0e8df53`](https://github.com/abgnydn/webgpu-dna/commit/0e8df53ea909c3c31b7b53ceecf24c3fd4d9b401)
+- `03:56` **citation: normalise author identity to one form** — +27 −6 — [`a6ee022`](https://github.com/abgnydn/webgpu-dna/commit/a6ee0220f8a4b6a4b74ef32380c95df0e9173ef0)

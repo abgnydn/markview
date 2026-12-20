@@ -48,6 +48,8 @@ export default defineConfig({
     outDir: "out",
     target: "es2022",
     sourcemap: true,
+    // Serve fonts as same-origin assets to satisfy Pages' font-src policy.
+    assetsInlineLimit: (filePath) => /\.(?:woff2?|ttf)$/i.test(filePath) ? false : undefined,
   },
   server: {
     port: 3001,

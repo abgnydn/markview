@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    exclude: ['e2e/**', 'visual/**', 'node_modules/**'],
+    exclude: ['e2e/**', 'production-smoke/**', 'visual/**', 'node_modules/**'],
   },
   resolve: {
     alias: {
