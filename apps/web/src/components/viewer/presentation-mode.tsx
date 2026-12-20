@@ -12,6 +12,7 @@ import { splitSlides } from '@/lib/markdown/slide-split';
 import { escapeHtml } from '@/lib/plugins/plugin-registry';
 import { getAudioContextCtor } from '@/lib/audio-context';
 import { useFocusReturn } from '@/hooks/use-focus-return';
+import { useThemeStore } from '@/stores/theme-store';
 
 interface PresentationModeProps {
   html: string;
@@ -110,6 +111,14 @@ export function PresentationMode({ html, onClose }: PresentationModeProps) {
   const audioCtx = useRef<AudioContext | null>(null);
 
   const rawSlides = useMemo(() => splitSlides(html), [html]);
+
+  // Mermaid diagrams are baked into `html` with the theme that was active at
+  // render time (light in light mode or under an atmosphere, dark otherwise).
+  // The deck's own theme can be the opposite tone, so tag the overlay with the
+  // diagram tone and let CSS give diagram cards a matching surface.
+  const atmosphere = useThemeStore((s) => s.atmosphere);
+  const resolvedTheme = useThemeStore((s) => s.resolved);
+  const mermaidTone = atmosphere !== 'none' || resolvedTheme === 'light' ? 'mermaid-light' : 'mermaid-dark';
 
   const baseParsed = useMemo(() => rawSlides.map(parseSlide), [rawSlides]);
   const baseSections = useMemo(() => rawSlides.map((s) => /^<h1/i.test(s.trim())), [rawSlides]);
@@ -433,7 +442,7 @@ export function PresentationMode({ html, onClose }: PresentationModeProps) {
   return (
     <div
       ref={overlayRef}
-      className={`presentation-overlay theme-${theme} aspect-${aspect}${overview ? ' is-overview' : ''}${chromeHidden ? ' chrome-hidden' : ''}`}
+      className={`presentation-overlay theme-${theme} aspect-${aspect}${overview ? ' is-overview' : ''}${chromeHidden ? ' chrome-hidden' : ''} ${mermaidTone}`}
       onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onWheel={onWheel}
     >
       <span className="presentation-orb o1" aria-hidden />

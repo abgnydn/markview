@@ -240,12 +240,40 @@ async function renderMermaidInHtml(html: string, theme: 'dark' | 'light'): Promi
 
   try {
     const mermaid = await ensureMermaid();
+    // Mermaid lays labels out from measured text. If a web font lands after
+    // that measurement, labels overlap (seen on phones, where fonts arrive
+    // late). Wait for the font set first, but never hang the document on it.
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      await Promise.race([
+        document.fonts.ready.catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+      ]);
+    }
     mermaid.initialize({
       startOnLoad: false,
       theme: theme === 'dark' ? 'dark' : 'default',
       securityLevel: 'loose',
       fontFamily: 'Inter, system-ui, sans-serif',
       suppressErrorRendering: true,
+      // On a phone, squeezing a wide diagram into the column shrinks labels
+      // until they collide with nodes. Keep the natural layout there and let
+      // .mermaid-wrapper scroll horizontally instead.
+      ...(typeof window !== 'undefined' && window.innerWidth < 768
+        ? {
+            flowchart: { useMaxWidth: false },
+            sequence: { useMaxWidth: false },
+            class: { useMaxWidth: false },
+            state: { useMaxWidth: false },
+            er: { useMaxWidth: false },
+            gantt: { useMaxWidth: false },
+            pie: { useMaxWidth: false },
+            journey: { useMaxWidth: false },
+            timeline: { useMaxWidth: false },
+            mindmap: { useMaxWidth: false },
+            quadrantChart: { useMaxWidth: false },
+            xyChart: { useMaxWidth: false },
+          }
+        : {}),
     });
 
     let counter = 0;
@@ -309,30 +337,6 @@ async function renderMermaidInHtml(html: string, theme: 'dark' | 'light'): Promi
   }
 
   return html;
-}
-
-/**
- * Swap freshly rendered diagrams into the document already on screen.
- *
- * Used instead of a second setHtml: replacing the whole subtree would replay
- * the scroll-reveal over prose the reader can already see. Each original
- * mermaid block yields exactly one slot in the rendered HTML — a
- * .mermaid-wrapper normally, or the untouched <pre> when that diagram failed
- * to lay out — so the two lists stay index-aligned even when some fail.
- */
-function patchMermaidIntoDom(root: HTMLElement | null, renderedHtml: string): void {
-  if (!root) return;
-  const tpl = document.createElement('template');
-  tpl.innerHTML = renderedHtml;
-  const slots = [...tpl.content.querySelectorAll('.mermaid-wrapper, pre > code.language-mermaid')]
-    .map((el) => (el.classList.contains('mermaid-wrapper') ? el : el.parentElement))
-    .filter((el): el is HTMLElement => el != null);
-  const targets = [...root.querySelectorAll('pre > code.language-mermaid')]
-    .map((c) => c.parentElement)
-    .filter((el): el is HTMLElement => el != null);
-  for (let i = 0; i < Math.min(slots.length, targets.length); i++) {
-    targets[i].replaceWith(slots[i]);
-  }
 }
 
 export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, onNavigateToFile, workspaceFiles, onToggleTask, resolveTransclusion }: MarkdownRendererProps) {
@@ -407,7 +411,18 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
           await yieldToMain();
           if (cancelled) return;
           const rendered = await renderMermaidInHtml(highlighted, renderTheme);
-          if (!cancelled) patchMermaidIntoDom(contentRef.current, rendered);
+          if (!cancelled) {
+            const final = onToggleTask ? enableTaskCheckboxes(rendered) : rendered;
+            // Let React own the final DOM. Patching the diagrams into the
+            // live DOM raced the deferred commit of the interim HTML (the
+            // commit could land after the patch and restore the raw code),
+            // which is how diagrams disappeared entirely.
+            startTransition(() => { setHtml(final); });
+            // Presentation mode and exports render `onHtmlRendered`'s HTML
+            // in their own tree. Hand them the FINAL html too, or every
+            // diagram shows up there as its raw mermaid source.
+            onHtmlRendered?.(final);
+          }
           return;
         }
 

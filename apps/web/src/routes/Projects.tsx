@@ -340,7 +340,10 @@ function TagChips({
 
 // Glanceable credibility row — turns buried rigor into a badge a stranger
 // can read in one pass: verified-against, paper (DOI), npm, live demo.
-function ProofChips({ p }: { p: Project }) {
+// `linkable` is false inside the featured card, which is itself a <Link>:
+// nested <a> elements are invalid HTML and break hydration, so there the
+// chips render as plain labels and the card handles navigation.
+function ProofChips({ p, linkable = true }: { p: Project; linkable?: boolean }) {
   const chips: ReactNode[] = [];
   if (p.proof) {
     chips.push(
@@ -349,51 +352,27 @@ function ProofChips({ p }: { p: Project }) {
       </span>
     );
   }
-  if (p.doi) {
-    chips.push(
+  const linkChip = (key: string, href: string, label: string, title: string) =>
+    linkable ? (
       <a
-        key="doi"
+        key={key}
         className="proj-proof-chip is-link"
-        href={`https://doi.org/${p.doi}`}
+        href={href}
         target="_blank"
         rel="noreferrer noopener"
         onClick={(e) => e.stopPropagation()}
-        title={`paper · ${p.doi}`}
+        title={title}
       >
-        📄 paper
+        {label}
       </a>
+    ) : (
+      <span key={key} className="proj-proof-chip is-link" title={title}>
+        {label}
+      </span>
     );
-  }
-  if (p.npm) {
-    chips.push(
-      <a
-        key="npm"
-        className="proj-proof-chip is-link"
-        href={`https://www.npmjs.com/package/${p.npm}`}
-        target="_blank"
-        rel="noreferrer noopener"
-        onClick={(e) => e.stopPropagation()}
-        title={p.npm}
-      >
-        📦 npm
-      </a>
-    );
-  }
-  if (p.live_url) {
-    chips.push(
-      <a
-        key="live"
-        className="proj-proof-chip is-link"
-        href={p.live_url}
-        target="_blank"
-        rel="noreferrer noopener"
-        onClick={(e) => e.stopPropagation()}
-        title={p.live_url}
-      >
-        ▶ live
-      </a>
-    );
-  }
+  if (p.doi) chips.push(linkChip("doi", `https://doi.org/${p.doi}`, "📄 paper", `paper · ${p.doi}`));
+  if (p.npm) chips.push(linkChip("npm", `https://www.npmjs.com/package/${p.npm}`, "📦 npm", p.npm));
+  if (p.live_url) chips.push(linkChip("live", p.live_url, "▶ live", p.live_url));
   if (chips.length === 0) return null;
   return <div className="proj-proof-row">{chips}</div>;
 }
@@ -479,7 +458,7 @@ function FeaturedCard({
       <h3 className="proj-feat-title">{p.name}</h3>
       <p className="proj-feat-tag">{p.tagline}</p>
       {p.impact && <p className="proj-feat-impact">{p.impact}</p>}
-      <ProofChips p={p} />
+      <ProofChips p={p} linkable={false} />
       <TagChips tags={p.tags} categories={categories} max={4} />
       {p.last_commit && (
         <div className="proj-feat-msg" title={p.last_commit.message}>
@@ -490,15 +469,9 @@ function FeaturedCard({
       <div className="proj-feat-chips">
         <LangChip language={p.language} color={p.language_color} />
         {p.live_url && (
-          <a
-            className="proj-chip-link"
-            href={p.live_url}
-            target="_blank"
-            rel="noreferrer noopener"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <span className="proj-chip-link" title={p.live_url}>
             live ↗
-          </a>
+          </span>
         )}
         {p.latest_tag && (
           <span className="proj-tag-pill">{p.latest_tag}</span>

@@ -1217,7 +1217,9 @@ export function WebGLParticles({ kind, paintingSrc }: WebGLParticlesProps) {
           // Terminal velocity — clamp |v| so gravity doesn't keep
           // accumulating into a streak. Real particles reach a max
           // fall speed (air resistance = gravity), then hold.
-          const speed = Math.hypot(vx[i], vy[i]);
+          // sqrt is much cheaper than Math.hypot in this per-particle,
+          // per-frame path; the values are small so it can't overflow.
+          const speed = Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i]);
           const vTerm = P.terminalV * (0.5 + d * 0.5);
           if (speed > vTerm) {
             const s = vTerm / speed;
