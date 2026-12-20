@@ -2,6 +2,10 @@
 
 ## 2026-12-20
 
+- `05:13` **test(visual): add cross-browser atmosphere screenshot matrix (#218)** — +463 −19 — [`949739e`](https://github.com/abgnydn/markview/commit/949739e06659b19e97ca2bd880d0ab1e48962dbd)
+- `05:07` **chore(portfolio): daily sync 2026-12-20 (#233)** — +3953 −3704 — [`f012ac0`](https://github.com/abgnydn/markview/commit/f012ac006f1f4d9ddbc3dee0a2b8962b3c221175)
+- `05:06` **fix(web): serve bundled fonts from the app origin (#232)** — +2 −0 — [`db89f53`](https://github.com/abgnydn/markview/commit/db89f5389d94a4a9dde1d3b6625a46bee0b702ec)
+- `05:06` **chore(deps): Bump satori from 0.26.0 to 0.66.1 (#227)** — +5 −7 — [`0eddc1e`](https://github.com/abgnydn/markview/commit/0eddc1eed7343cd88c75583e5529d096cbb1711c)
 - `05:01` **ci: gate production deployment on successful checks (#215)** — +136 −19 — [`ad4a904`](https://github.com/abgnydn/markview/commit/ad4a90433d6c1af60f74ba27bc55efac108221bc)
 - `04:59` **ci: evaluate modern tooling in isolated audit (#224)** — +62 −0 — [`5ad9b8a`](https://github.com/abgnydn/markview/commit/5ad9b8ad15b2be9abececff6ea6a1ac677c1bfaa)
 - `04:54` **chore(deps-dev): Bump @cloudflare/workers-types (#226)** — +4 −4 — [`2ae639a`](https://github.com/abgnydn/markview/commit/2ae639aded9f78df72136ef6eff88ae7779818b7)
@@ -78,7 +82,3 @@
 - `08:46` **chore(desktop): bump native version to 0.3.2** — +3 −3 — [`c9b009f`](https://github.com/abgnydn/markview/commit/c9b009f42d9f0e9c23713cfea8fd500c61a72043)
 - `08:22` **fix(mobile+offline): make the app usable on phones and survive offlin…** — +294 −51 — [`d00391e`](https://github.com/abgnydn/markview/commit/d00391eb989655968274777dde57f7e06242409a)
 - `07:41` **feat(ai): remove cloud AI — chat and everything else now run fully on…** — +29 −668 — [`8ba14a4`](https://github.com/abgnydn/markview/commit/8ba14a40620c98bcd0b665fe08e1f42ade2b705a)
-- `07:08` **fix(security+resilience): patch math XSS, harden /api/chat, persist s…** — +435 −21 — [`89ae61c`](https://github.com/abgnydn/markview/commit/89ae61cb979e51a77a8b6597d598c8b0a6aeab76)
-- `06:25` **feat(ai): local by default, cloud only behind an explicit consent dialog** — +98 −14 — [`a56b911`](https://github.com/abgnydn/markview/commit/a56b911d0d7b53db14b70300d86c5af7c833a296)
-- `06:05` **chore: drop stray verification script from last commit** — +0 −34 — [`f4710c1`](https://github.com/abgnydn/markview/commit/f4710c19109538c96fa0271fa155691fb50ab9b0)
-- `06:04` **docs(showcase+landing): explain every feature, honestly** — +152 −24 — [`0e6fb53`](https://github.com/abgnydn/markview/commit/0e6fb5364e4768222e692c808cee9ef0081d4803)

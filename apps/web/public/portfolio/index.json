@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-20T05:03:09.410Z",
+  "generated_at": "2026-12-20T05:44:28.115Z",
   "project_count": 41,
   "river_count": 500,
-  "activity_90d_total": 46,
+  "activity_90d_total": 50,
   "activity_90d": {
     "2026-09-28": 12,
     "2026-09-30": 6,
     "2026-10-02": 10,
     "2026-10-06": 9,
     "2026-12-18": 2,
-    "2026-12-20": 7
+    "2026-12-20": 11
   },
   "categories": {
     "llm-inference": {
@@ -339,19 +339,19 @@
         "tauri",
         "vite"
       ],
-      "pushed_at": "2026-12-20T05:01:43Z",
+      "pushed_at": "2026-12-20T05:13:59Z",
       "default_branch": "main",
       "latest_tag": "desktop-v0.3.2",
-      "commits_30d": 7,
+      "commits_30d": 11,
       "commits_synced": 50,
       "last_commit": {
-        "sha": "ad4a90433d6c1af60f74ba27bc55efac108221bc",
-        "short_sha": "ad4a904",
-        "message": "ci: gate production deployment on successful checks (#215)",
-        "type": "ci",
-        "date": "2026-12-20T05:01:41Z",
-        "url": "https://github.com/abgnydn/markview/commit/ad4a90433d6c1af60f74ba27bc55efac108221bc",
-        "additions": 136,
+        "sha": "949739e06659b19e97ca2bd880d0ab1e48962dbd",
+        "short_sha": "949739e",
+        "message": "test(visual): add cross-browser atmosphere screenshot matrix (#218)",
+        "type": "test",
+        "date": "2026-12-20T05:13:57Z",
+        "url": "https://github.com/abgnydn/markview/commit/949739e06659b19e97ca2bd880d0ab1e48962dbd",
+        "additions": 463,
         "deletions": 19
       },
       "status": "flagship",
@@ -975,7 +975,7 @@
       },
       "status": "library",
       "open_issues": 0,
-      "stale_days": 192,
+      "stale_days": 193,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -2298,6 +2298,58 @@
     }
   ],
   "commits": [
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "949739e06659b19e97ca2bd880d0ab1e48962dbd",
+      "short_sha": "949739e",
+      "message": "test(visual): add cross-browser atmosphere screenshot matrix (#218)",
+      "type": "test",
+      "date": "2026-12-20T05:13:57Z",
+      "url": "https://github.com/abgnydn/markview/commit/949739e06659b19e97ca2bd880d0ab1e48962dbd",
+      "additions": 463,
+      "deletions": 19
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "f012ac006f1f4d9ddbc3dee0a2b8962b3c221175",
+      "short_sha": "f012ac0",
+      "message": "chore(portfolio): daily sync 2026-12-20 (#233)",
+      "type": "chore",
+      "date": "2026-12-20T05:07:28Z",
+      "url": "https://github.com/abgnydn/markview/commit/f012ac006f1f4d9ddbc3dee0a2b8962b3c221175",
+      "additions": 3953,
+      "deletions": 3704
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "db89f5389d94a4a9dde1d3b6625a46bee0b702ec",
+      "short_sha": "db89f53",
+      "message": "fix(web): serve bundled fonts from the app origin (#232)",
+      "type": "fix",
+      "date": "2026-12-20T05:06:48Z",
+      "url": "https://github.com/abgnydn/markview/commit/db89f5389d94a4a9dde1d3b6625a46bee0b702ec",
+      "additions": 2,
+      "deletions": 0
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "0eddc1eed7343cd88c75583e5529d096cbb1711c",
+      "short_sha": "0eddc1e",
+      "message": "chore(deps): Bump satori from 0.26.0 to 0.66.1 (#227)",
+      "type": "chore",
+      "date": "2026-12-20T05:06:41Z",
+      "url": "https://github.com/abgnydn/markview/commit/0eddc1eed7343cd88c75583e5529d096cbb1711c",
+      "additions": 5,
+      "deletions": 7
+    },
     {
       "slug": "markview",
       "name": "markview",
@@ -5014,58 +5066,6 @@
       "url": "https://github.com/abgnydn/markview/commit/8ba14a40620c98bcd0b665fe08e1f42ade2b705a",
       "additions": 29,
       "deletions": 668
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "89ae61cb979e51a77a8b6597d598c8b0a6aeab76",
-      "short_sha": "89ae61c",
-      "message": "fix(security+resilience): patch math XSS, harden /api/chat, persist s…",
-      "type": "fix",
-      "date": "2026-08-14T07:08:51Z",
-      "url": "https://github.com/abgnydn/markview/commit/89ae61cb979e51a77a8b6597d598c8b0a6aeab76",
-      "additions": 435,
-      "deletions": 21
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "a56b911d0d7b53db14b70300d86c5af7c833a296",
-      "short_sha": "a56b911",
-      "message": "feat(ai): local by default, cloud only behind an explicit consent dialog",
-      "type": "feat",
-      "date": "2026-08-14T06:25:02Z",
-      "url": "https://github.com/abgnydn/markview/commit/a56b911d0d7b53db14b70300d86c5af7c833a296",
-      "additions": 98,
-      "deletions": 14
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "f4710c19109538c96fa0271fa155691fb50ab9b0",
-      "short_sha": "f4710c1",
-      "message": "chore: drop stray verification script from last commit",
-      "type": "chore",
-      "date": "2026-08-14T06:05:16Z",
-      "url": "https://github.com/abgnydn/markview/commit/f4710c19109538c96fa0271fa155691fb50ab9b0",
-      "additions": 0,
-      "deletions": 34
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "0e6fb5364e4768222e692c808cee9ef0081d4803",
-      "short_sha": "0e6fb53",
-      "message": "docs(showcase+landing): explain every feature, honestly",
-      "type": "docs",
-      "date": "2026-08-14T06:04:58Z",
-      "url": "https://github.com/abgnydn/markview/commit/0e6fb5364e4768222e692c808cee9ef0081d4803",
-      "additions": 152,
-      "deletions": 24
     },
     {
       "slug": "webgpu-fly",

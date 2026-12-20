@@ -12,6 +12,7 @@ _Synthesized from tags + conventional commits. No CHANGELOG.md in the repo yet._
 
 ## Recent highlights
 
+- **fix**: fix(web): serve bundled fonts from the app origin (#232) — [`db89f53`](https://github.com/abgnydn/markview/commit/db89f5389d94a4a9dde1d3b6625a46bee0b702ec)
 - **fix**: fix(atmosphere): keep snow off the reading paper — [`82944be`](https://github.com/abgnydn/markview/commit/82944bed0b3206649ee3a3db7c000feb8462c2fb)
 - **fix**: fix(atmosphere): snow piles only on real surfaces, dustings stay faint — [`ba77494`](https://github.com/abgnydn/markview/commit/ba77494f02cbaa4c378aeca828e409907ec711e8)
 - **feat**: feat(atmosphere): koi in the wash; fireflies are lights; the moon cle… — [`09e0b10`](https://github.com/abgnydn/markview/commit/09e0b10306391ef52498ee3669bbb361c7294b03)
@@ -23,4 +24,3 @@ _Synthesized from tags + conventional commits. No CHANGELOG.md in the repo yet._
 - **fix**: fix(atmosphere): code blocks were light-theme tokens on a dark box — [`56e242d`](https://github.com/abgnydn/markview/commit/56e242d55701d4090c1c2d88975c97187fbe80d4)
 - **fix**: fix(atmosphere): put every markdown surface on paper, not just the co… — [`0259bb4`](https://github.com/abgnydn/markview/commit/0259bb414c73958af0cecc6be63f82031905c17f)
 - **fix**: fix(viewer): readable split preview on paper, and instant file switching — [`6d0e844`](https://github.com/abgnydn/markview/commit/6d0e844e3d2866d2e38bfebfa79f4f8fcb204f9a)
-- **fix**: fix(ai): stop the local model looping on its own output — [`c0a68f5`](https://github.com/abgnydn/markview/commit/c0a68f599fb173a5665e38d88eb8a26ae9206641)
