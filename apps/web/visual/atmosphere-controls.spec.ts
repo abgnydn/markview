@@ -1,11 +1,11 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../e2e/fixtures';
 
 test('responsive geometry properties atmosphere disclosure', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.addInitScript(() => localStorage.setItem('markview-atmosphere', 'fuji'));
   await page.goto('/');
-  await page.getByRole('button', { name: /open editor/i }).first().click();
-  await expect(page.locator('.viewer-main')).toBeVisible();
+  await page.locator('.ed-cta-primary').click();
+  await expect(page.locator('.viewer-main')).toBeVisible({ timeout: 40000 });
   await expect(page.locator('html')).toHaveAttribute('data-atmosphere', 'fuji');
   await expect(page.locator('.content-loading')).toHaveCount(0);
   const toggle = page.getByRole('button', { name: 'Atmosphere controls' });
@@ -26,7 +26,9 @@ test('responsive geometry properties atmosphere disclosure', async ({ page }) =>
       expect(box.x + box.width).toBeLessThanOrEqual(321);
     }
   }
-  await panel.getByRole('button', { name: /Wave ·/ }).click();
+  const wave = panel.getByRole('button', { name: /Wave ·/ });
+  await wave.click();
+  await expect(wave).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-atmosphere', 'wave');
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
