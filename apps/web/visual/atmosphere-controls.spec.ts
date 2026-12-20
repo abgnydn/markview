@@ -5,9 +5,12 @@ test('responsive geometry properties atmosphere disclosure', async ({ page }) =>
   await page.addInitScript(() => localStorage.setItem('markview-atmosphere', 'fuji'));
   await page.goto('/');
   await page.getByRole('button', { name: /open editor/i }).first().click();
+  await expect(page.locator('.viewer-main')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-atmosphere', 'fuji');
+  await expect(page.locator('.content-loading')).toHaveCount(0);
   const toggle = page.getByRole('button', { name: 'Atmosphere controls' });
   const panel = page.locator('.mv-atm-panel');
-  await expect(toggle).toBeVisible();
+  await expect(toggle).toBeVisible({ timeout: 15000 });
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(panel).toBeHidden();
   await toggle.click();
