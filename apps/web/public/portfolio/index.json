@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-20T05:44:28.115Z",
+  "generated_at": "2026-12-20T23:11:42.039Z",
   "project_count": 41,
   "river_count": 500,
-  "activity_90d_total": 50,
+  "activity_90d_total": 65,
   "activity_90d": {
     "2026-09-28": 12,
     "2026-09-30": 6,
     "2026-10-02": 10,
     "2026-10-06": 9,
     "2026-12-18": 2,
-    "2026-12-20": 11
+    "2026-12-20": 26
   },
   "categories": {
     "llm-inference": {
@@ -165,7 +165,7 @@
       },
       {
         "slug": "markview",
-        "n": 6
+        "n": 4
       }
     ],
     "live_down": [
@@ -232,7 +232,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 144,
+      "stale_days": 145,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.20505470"
@@ -339,23 +339,23 @@
         "tauri",
         "vite"
       ],
-      "pushed_at": "2026-12-20T05:13:59Z",
+      "pushed_at": "2026-12-20T11:19:26Z",
       "default_branch": "main",
       "latest_tag": "desktop-v0.3.2",
-      "commits_30d": 11,
+      "commits_30d": 26,
       "commits_synced": 50,
       "last_commit": {
-        "sha": "949739e06659b19e97ca2bd880d0ab1e48962dbd",
-        "short_sha": "949739e",
-        "message": "test(visual): add cross-browser atmosphere screenshot matrix (#218)",
-        "type": "test",
-        "date": "2026-12-20T05:13:57Z",
-        "url": "https://github.com/abgnydn/markview/commit/949739e06659b19e97ca2bd880d0ab1e48962dbd",
-        "additions": 463,
-        "deletions": 19
+        "sha": "8d850cec0f96ba0df7caed7c478ba85951c8613f",
+        "short_sha": "8d850ce",
+        "message": "ci: lint workflows and pass the expected revision to production smoke…",
+        "type": "ci",
+        "date": "2026-12-20T11:19:24Z",
+        "url": "https://github.com/abgnydn/markview/commit/8d850cec0f96ba0df7caed7c478ba85951c8613f",
+        "additions": 25,
+        "deletions": 7
       },
       "status": "flagship",
-      "open_issues": 6,
+      "open_issues": 4,
       "stale_days": 0,
       "live_ok": true,
       "has_citation": false,
@@ -405,7 +405,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 159,
+      "stale_days": 160,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.20506887"
@@ -455,7 +455,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 166,
+      "stale_days": 167,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.20496086"
@@ -505,7 +505,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 74,
+      "stale_days": 75,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.20838918"
@@ -658,7 +658,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 204,
+      "stale_days": 205,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -715,7 +715,7 @@
       },
       "status": "library",
       "open_issues": 0,
-      "stale_days": 207,
+      "stale_days": 208,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -765,7 +765,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 74,
+      "stale_days": 75,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -864,7 +864,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 207,
+      "stale_days": 208,
       "live_ok": false,
       "has_citation": false,
       "citation_doi": null
@@ -924,7 +924,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 215,
+      "stale_days": 216,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -1022,7 +1022,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 106,
+      "stale_days": 107,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": null
@@ -1070,7 +1070,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 159,
+      "stale_days": 160,
       "live_ok": null,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.20505472"
@@ -1119,7 +1119,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 125,
+      "stale_days": 126,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -1336,7 +1336,7 @@
       },
       "status": "paper-artifact",
       "open_issues": 0,
-      "stale_days": 144,
+      "stale_days": 145,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.19344276"
@@ -1387,7 +1387,7 @@
       },
       "status": "paper-artifact",
       "open_issues": 0,
-      "stale_days": 144,
+      "stale_days": 145,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.19331833"
@@ -1487,7 +1487,7 @@
       },
       "status": "derivative",
       "open_issues": 0,
-      "stale_days": 204,
+      "stale_days": 205,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -1536,7 +1536,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 204,
+      "stale_days": 205,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -1586,7 +1586,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 213,
+      "stale_days": 214,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1636,7 +1636,7 @@
       },
       "status": "library",
       "open_issues": 0,
-      "stale_days": 214,
+      "stale_days": 215,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1685,7 +1685,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 214,
+      "stale_days": 215,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1733,7 +1733,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 214,
+      "stale_days": 215,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1783,7 +1783,7 @@
       },
       "status": "library",
       "open_issues": 0,
-      "stale_days": 214,
+      "stale_days": 215,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1832,7 +1832,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 229,
+      "stale_days": 230,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1891,7 +1891,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 229,
+      "stale_days": 230,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1941,7 +1941,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 229,
+      "stale_days": 230,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1991,7 +1991,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 229,
+      "stale_days": 230,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -2041,7 +2041,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 236,
+      "stale_days": 237,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -2088,7 +2088,7 @@
       },
       "status": "library",
       "open_issues": 0,
-      "stale_days": 262,
+      "stale_days": 263,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -2139,7 +2139,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 266,
+      "stale_days": 267,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -2188,7 +2188,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 266,
+      "stale_days": 267,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -2240,7 +2240,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 266,
+      "stale_days": 267,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -2291,13 +2291,208 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 275,
+      "stale_days": 276,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
     }
   ],
   "commits": [
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "8d850cec0f96ba0df7caed7c478ba85951c8613f",
+      "short_sha": "8d850ce",
+      "message": "ci: lint workflows and pass the expected revision to production smoke…",
+      "type": "ci",
+      "date": "2026-12-20T11:19:24Z",
+      "url": "https://github.com/abgnydn/markview/commit/8d850cec0f96ba0df7caed7c478ba85951c8613f",
+      "additions": 25,
+      "deletions": 7
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "732b889f9bcc2750ae97aec9e80ab0cefe5156f4",
+      "short_sha": "732b889",
+      "message": "perf(web): batch reader rendering wins and fix diagram rendering (#244)",
+      "type": "perf",
+      "date": "2026-12-20T10:27:32Z",
+      "url": "https://github.com/abgnydn/markview/commit/732b889f9bcc2750ae97aec9e80ab0cefe5156f4",
+      "additions": 285,
+      "deletions": 147
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "6b0ae281b4a7692ad60ef63855de114c18ed91cc",
+      "short_sha": "6b0ae28",
+      "message": "perf(web): default phones to a static lite atmosphere (#243)",
+      "type": "perf",
+      "date": "2026-12-20T08:41:20Z",
+      "url": "https://github.com/abgnydn/markview/commit/6b0ae281b4a7692ad60ef63855de114c18ed91cc",
+      "additions": 959,
+      "deletions": 130
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "38b49df8a57cd733c9f0489318a5feee1a332268",
+      "short_sha": "38b49df",
+      "message": "test(web): harden production visual smoke and parallelize workers (#242)",
+      "type": "test",
+      "date": "2026-12-20T07:52:25Z",
+      "url": "https://github.com/abgnydn/markview/commit/38b49df8a57cd733c9f0489318a5feee1a332268",
+      "additions": 50,
+      "deletions": 17
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "8165866eb5c1d6eaa16e535297fdb08829483bc3",
+      "short_sha": "8165866",
+      "message": "chore(deps-dev): bump wrangler in share-worker (#240)",
+      "type": "chore",
+      "date": "2026-12-20T06:47:38Z",
+      "url": "https://github.com/abgnydn/markview/commit/8165866eb5c1d6eaa16e535297fdb08829483bc3",
+      "additions": 156,
+      "deletions": 72
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "6932fca8ae959b52f2355f06df76603b654212c0",
+      "short_sha": "6932fca",
+      "message": "fix(web): degrade atmosphere audio when Web Audio is unavailable (#241)",
+      "type": "fix",
+      "date": "2026-12-20T06:45:32Z",
+      "url": "https://github.com/abgnydn/markview/commit/6932fca8ae959b52f2355f06df76603b654212c0",
+      "additions": 83,
+      "deletions": 15
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "3dee2593b5931ff30ecf72cb9f81eba11698e8f6",
+      "short_sha": "3dee259",
+      "message": "chore(deps): bump codemirror group and dedupe resolved packages (#239)",
+      "type": "chore",
+      "date": "2026-12-20T06:34:19Z",
+      "url": "https://github.com/abgnydn/markview/commit/3dee2593b5931ff30ecf72cb9f81eba11698e8f6",
+      "additions": 54,
+      "deletions": 34
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "186832dbffa68d4f185141e9e08ec0e8c6f52386",
+      "short_sha": "186832d",
+      "message": "fix(web): make local AI model download opt-in and add production netw…",
+      "type": "fix",
+      "date": "2026-12-20T06:17:32Z",
+      "url": "https://github.com/abgnydn/markview/commit/186832dbffa68d4f185141e9e08ec0e8c6f52386",
+      "additions": 509,
+      "deletions": 12
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "a70dc59587b2dba2b583bfabedc9b02a12af9420",
+      "short_sha": "a70dc59",
+      "message": "chore(deps): bump collab group (yjs, y-codemirror.next) (#238)",
+      "type": "chore",
+      "date": "2026-12-20T06:13:12Z",
+      "url": "https://github.com/abgnydn/markview/commit/a70dc59587b2dba2b583bfabedc9b02a12af9420",
+      "additions": 6,
+      "deletions": 6
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "f91067e0294212347385e2e00739ab20c75a2ab7",
+      "short_sha": "f91067e",
+      "message": "chore(deps-dev): bump @types/node to 26.6.6 in core (#237)",
+      "type": "chore",
+      "date": "2026-12-20T06:13:05Z",
+      "url": "https://github.com/abgnydn/markview/commit/f91067e0294212347385e2e00739ab20c75a2ab7",
+      "additions": 8,
+      "deletions": 4
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "6a8c295d40f0233b541ecc52f977cfed26e22055",
+      "short_sha": "6a8c295",
+      "message": "chore(deps): bump unist-util-visit to 5.2.0 (#236)",
+      "type": "chore",
+      "date": "2026-12-20T06:12:57Z",
+      "url": "https://github.com/abgnydn/markview/commit/6a8c295d40f0233b541ecc52f977cfed26e22055",
+      "additions": 18,
+      "deletions": 4
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "04215ed2f58677befa0a41685722026baea99808",
+      "short_sha": "04215ed",
+      "message": "chore(portfolio): daily sync 2026-12-20 (#234)",
+      "type": "chore",
+      "date": "2026-12-20T06:02:01Z",
+      "url": "https://github.com/abgnydn/markview/commit/04215ed2f58677befa0a41685722026baea99808",
+      "additions": 70,
+      "deletions": 70
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "61b72196c5e122c3b4991f6081109916245e215f",
+      "short_sha": "61b7219",
+      "message": "chore(deps): Bump katex from 0.17.0 to 0.19.1 (#228)",
+      "type": "chore",
+      "date": "2026-12-20T05:45:43Z",
+      "url": "https://github.com/abgnydn/markview/commit/61b72196c5e122c3b4991f6081109916245e215f",
+      "additions": 6,
+      "deletions": 4
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "72cdb5d160fcf32197eed2c13ae2396a37afce22",
+      "short_sha": "72cdb5d",
+      "message": "chore(deps): Bump three and @types/three (#229)",
+      "type": "chore",
+      "date": "2026-12-20T05:45:38Z",
+      "url": "https://github.com/abgnydn/markview/commit/72cdb5d160fcf32197eed2c13ae2396a37afce22",
+      "additions": 6,
+      "deletions": 6
+    },
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "adb5392b6c340efc3f9e4214058d258e4c7dd21e",
+      "short_sha": "adb5392",
+      "message": "chore(deps): Bump cookie (#230)",
+      "type": "chore",
+      "date": "2026-12-20T05:45:32Z",
+      "url": "https://github.com/abgnydn/markview/commit/adb5392b6c340efc3f9e4214058d258e4c7dd21e",
+      "additions": 2,
+      "deletions": 2
+    },
     {
       "slug": "markview",
       "name": "markview",
@@ -4470,45 +4665,6 @@
       "deletions": 245
     },
     {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "1be8e70894d1105c78d9c23750121e0e23305c2d",
-      "short_sha": "1be8e70",
-      "message": "fix(presentation): remove the broken Print / PDF feature",
-      "type": "fix",
-      "date": "2026-08-16T05:00:24Z",
-      "url": "https://github.com/abgnydn/markview/commit/1be8e70894d1105c78d9c23750121e0e23305c2d",
-      "additions": 2,
-      "deletions": 23
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "802e685ccc145ce8149efbd127a32f912877975b",
-      "short_sha": "802e685",
-      "message": "feat: remove the graph view",
-      "type": "feat",
-      "date": "2026-08-16T04:41:38Z",
-      "url": "https://github.com/abgnydn/markview/commit/802e685ccc145ce8149efbd127a32f912877975b",
-      "additions": 9,
-      "deletions": 742
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "29c54b15b32cb006dc023bca6649cb258fda72bb",
-      "short_sha": "29c54b1",
-      "message": "feat(atmosphere): merge appearance toggle into the dock; move dock bo…",
-      "type": "feat",
-      "date": "2026-08-16T04:06:35Z",
-      "url": "https://github.com/abgnydn/markview/commit/29c54b15b32cb006dc023bca6649cb258fda72bb",
-      "additions": 40,
-      "deletions": 58
-    },
-    {
       "slug": "kernelfusion",
       "name": "kernelfusion",
       "language": "TypeScript",
@@ -4652,19 +4808,6 @@
       "deletions": 10
     },
     {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "7718e5cd1f0c37ac1087a45505f83b3fb63dfcf4",
-      "short_sha": "7718e5c",
-      "message": "fix(editor): stop the live preview from re-playing its entry animatio…",
-      "type": "fix",
-      "date": "2026-08-15T03:34:23Z",
-      "url": "https://github.com/abgnydn/markview/commit/7718e5cd1f0c37ac1087a45505f83b3fb63dfcf4",
-      "additions": 13,
-      "deletions": 0
-    },
-    {
       "slug": "gpubench",
       "name": "gpubench",
       "language": "TypeScript",
@@ -4756,19 +4899,6 @@
       "deletions": 23
     },
     {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "f38457df0b8955b817f9bffb0cbf8e1745503e43",
-      "short_sha": "f38457d",
-      "message": "fix(atmosphere): render code + diagrams in their light theme on the p…",
-      "type": "fix",
-      "date": "2026-08-15T02:50:16Z",
-      "url": "https://github.com/abgnydn/markview/commit/f38457df0b8955b817f9bffb0cbf8e1745503e43",
-      "additions": 20,
-      "deletions": 7
-    },
-    {
       "slug": "kernelfusion",
       "name": "kernelfusion",
       "language": "TypeScript",
@@ -4832,19 +4962,6 @@
       "url": "https://github.com/abgnydn/webgpu-dna/commit/3b1ef1cf2f2c584aba8418ed688c7402990f5551",
       "additions": 29,
       "deletions": 29
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "367004538ba938d35f083089d5e9e7a98b28ce59",
-      "short_sha": "3670045",
-      "message": "feat(atmosphere): collapse the control bar into a floating button, mo…",
-      "type": "feat",
-      "date": "2026-08-15T02:19:45Z",
-      "url": "https://github.com/abgnydn/markview/commit/367004538ba938d35f083089d5e9e7a98b28ce59",
-      "additions": 65,
-      "deletions": 89
     },
     {
       "slug": "kernelfusion",
@@ -4949,123 +5066,6 @@
       "url": "https://github.com/abgnydn/webgpu-dna/commit/ac1cbce39d22d9e439dc318613df16ee99753668",
       "additions": 5,
       "deletions": 13
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "81bb1b6f3039058f89661894fd1845ae1a3aa9b5",
-      "short_sha": "81bb1b6",
-      "message": "feat(atmosphere): painting credit is a floating button that unfurls o…",
-      "type": "feat",
-      "date": "2026-08-15T02:02:02Z",
-      "url": "https://github.com/abgnydn/markview/commit/81bb1b6f3039058f89661894fd1845ae1a3aa9b5",
-      "additions": 76,
-      "deletions": 19
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "3c87fcf49eaedc503556a89cdf4b47ccd9556c1c",
-      "short_sha": "3c87fcf",
-      "message": "fix(showcase): use bundled atmosphere paintings for the media demo im…",
-      "type": "fix",
-      "date": "2026-08-15T01:44:52Z",
-      "url": "https://github.com/abgnydn/markview/commit/3c87fcf49eaedc503556a89cdf4b47ccd9556c1c",
-      "additions": 6,
-      "deletions": 6
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "839657a040419bcf8abd79ddc8fdc2e557836e1f",
-      "short_sha": "839657a",
-      "message": "fix(atmosphere): make selected text legible on the paper theme",
-      "type": "fix",
-      "date": "2026-08-14T13:00:34Z",
-      "url": "https://github.com/abgnydn/markview/commit/839657a040419bcf8abd79ddc8fdc2e557836e1f",
-      "additions": 11,
-      "deletions": 2
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "280c293f31e04ff0b1ef0a1bd7910915ba972ff6",
-      "short_sha": "280c293",
-      "message": "fix(desktop): report the running build's real version in \"Check for u…",
-      "type": "fix",
-      "date": "2026-08-14T10:00:02Z",
-      "url": "https://github.com/abgnydn/markview/commit/280c293f31e04ff0b1ef0a1bd7910915ba972ff6",
-      "additions": 29,
-      "deletions": 2
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "4a00cbbc41c99ef2a11dcbef020b0f2c53542245",
-      "short_sha": "4a00cbb",
-      "message": "chore(web): point desktop downloads at 0.3.2",
-      "type": "chore",
-      "date": "2026-08-14T09:09:32Z",
-      "url": "https://github.com/abgnydn/markview/commit/4a00cbbc41c99ef2a11dcbef020b0f2c53542245",
-      "additions": 5,
-      "deletions": 5
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "f50172a4fdb2d958baa2a0c9d0b485972d40cfaf",
-      "short_sha": "f50172a",
-      "message": "chore(desktop): sync @markview/desktop package version to 0.3.2",
-      "type": "chore",
-      "date": "2026-08-14T08:49:48Z",
-      "url": "https://github.com/abgnydn/markview/commit/f50172a4fdb2d958baa2a0c9d0b485972d40cfaf",
-      "additions": 1,
-      "deletions": 1
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "c9b009f42d9f0e9c23713cfea8fd500c61a72043",
-      "short_sha": "c9b009f",
-      "message": "chore(desktop): bump native version to 0.3.2",
-      "type": "chore",
-      "date": "2026-08-14T08:46:35Z",
-      "url": "https://github.com/abgnydn/markview/commit/c9b009f42d9f0e9c23713cfea8fd500c61a72043",
-      "additions": 3,
-      "deletions": 3
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "d00391eb989655968274777dde57f7e06242409a",
-      "short_sha": "d00391e",
-      "message": "fix(mobile+offline): make the app usable on phones and survive offlin…",
-      "type": "fix",
-      "date": "2026-08-14T08:22:49Z",
-      "url": "https://github.com/abgnydn/markview/commit/d00391eb989655968274777dde57f7e06242409a",
-      "additions": 294,
-      "deletions": 51
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "8ba14a40620c98bcd0b665fe08e1f42ade2b705a",
-      "short_sha": "8ba14a4",
-      "message": "feat(ai): remove cloud AI — chat and everything else now run fully on…",
-      "type": "feat",
-      "date": "2026-08-14T07:41:37Z",
-      "url": "https://github.com/abgnydn/markview/commit/8ba14a40620c98bcd0b665fe08e1f42ade2b705a",
-      "additions": 29,
-      "deletions": 668
     },
     {
       "slug": "webgpu-fly",

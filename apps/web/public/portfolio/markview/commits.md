@@ -2,6 +2,21 @@
 
 ## 2026-12-20
 
+- `11:19` **ci: lint workflows and pass the expected revision to production smoke…** — +25 −7 — [`8d850ce`](https://github.com/abgnydn/markview/commit/8d850cec0f96ba0df7caed7c478ba85951c8613f)
+- `10:27` **perf(web): batch reader rendering wins and fix diagram rendering (#244)** — +285 −147 — [`732b889`](https://github.com/abgnydn/markview/commit/732b889f9bcc2750ae97aec9e80ab0cefe5156f4)
+- `08:41` **perf(web): default phones to a static lite atmosphere (#243)** — +959 −130 — [`6b0ae28`](https://github.com/abgnydn/markview/commit/6b0ae281b4a7692ad60ef63855de114c18ed91cc)
+- `07:52` **test(web): harden production visual smoke and parallelize workers (#242)** — +50 −17 — [`38b49df`](https://github.com/abgnydn/markview/commit/38b49df8a57cd733c9f0489318a5feee1a332268)
+- `06:47` **chore(deps-dev): bump wrangler in share-worker (#240)** — +156 −72 — [`8165866`](https://github.com/abgnydn/markview/commit/8165866eb5c1d6eaa16e535297fdb08829483bc3)
+- `06:45` **fix(web): degrade atmosphere audio when Web Audio is unavailable (#241)** — +83 −15 — [`6932fca`](https://github.com/abgnydn/markview/commit/6932fca8ae959b52f2355f06df76603b654212c0)
+- `06:34` **chore(deps): bump codemirror group and dedupe resolved packages (#239)** — +54 −34 — [`3dee259`](https://github.com/abgnydn/markview/commit/3dee2593b5931ff30ecf72cb9f81eba11698e8f6)
+- `06:17` **fix(web): make local AI model download opt-in and add production netw…** — +509 −12 — [`186832d`](https://github.com/abgnydn/markview/commit/186832dbffa68d4f185141e9e08ec0e8c6f52386)
+- `06:13` **chore(deps): bump collab group (yjs, y-codemirror.next) (#238)** — +6 −6 — [`a70dc59`](https://github.com/abgnydn/markview/commit/a70dc59587b2dba2b583bfabedc9b02a12af9420)
+- `06:13` **chore(deps-dev): bump @types/node to 26.6.6 in core (#237)** — +8 −4 — [`f91067e`](https://github.com/abgnydn/markview/commit/f91067e0294212347385e2e00739ab20c75a2ab7)
+- `06:12` **chore(deps): bump unist-util-visit to 5.2.0 (#236)** — +18 −4 — [`6a8c295`](https://github.com/abgnydn/markview/commit/6a8c295d40f0233b541ecc52f977cfed26e22055)
+- `06:02` **chore(portfolio): daily sync 2026-12-20 (#234)** — +70 −70 — [`04215ed`](https://github.com/abgnydn/markview/commit/04215ed2f58677befa0a41685722026baea99808)
+- `05:45` **chore(deps): Bump katex from 0.17.0 to 0.19.1 (#228)** — +6 −4 — [`61b7219`](https://github.com/abgnydn/markview/commit/61b72196c5e122c3b4991f6081109916245e215f)
+- `05:45` **chore(deps): Bump three and @types/three (#229)** — +6 −6 — [`72cdb5d`](https://github.com/abgnydn/markview/commit/72cdb5d160fcf32197eed2c13ae2396a37afce22)
+- `05:45` **chore(deps): Bump cookie (#230)** — +2 −2 — [`adb5392`](https://github.com/abgnydn/markview/commit/adb5392b6c340efc3f9e4214058d258e4c7dd21e)
 - `05:13` **test(visual): add cross-browser atmosphere screenshot matrix (#218)** — +463 −19 — [`949739e`](https://github.com/abgnydn/markview/commit/949739e06659b19e97ca2bd880d0ab1e48962dbd)
 - `05:07` **chore(portfolio): daily sync 2026-12-20 (#233)** — +3953 −3704 — [`f012ac0`](https://github.com/abgnydn/markview/commit/f012ac006f1f4d9ddbc3dee0a2b8962b3c221175)
 - `05:06` **fix(web): serve bundled fonts from the app origin (#232)** — +2 −0 — [`db89f53`](https://github.com/abgnydn/markview/commit/db89f5389d94a4a9dde1d3b6625a46bee0b702ec)
@@ -58,27 +73,3 @@
 - `04:56` **feat(atmosphere): bundle the field recordings** — +18 −3 — [`36d54e7`](https://github.com/abgnydn/markview/commit/36d54e700c8adecbf706669e5228534c88e05c7d)
 - `04:17` **feat(atmosphere): play real field recordings, with synthesis as fallback** — +183 −12 — [`935f25e`](https://github.com/abgnydn/markview/commit/935f25eb469b859368c78483bdf1efd88c6d32a9)
 - `02:49` **feat(presentation): trim gimmick features to a lean core** — +26 −245 — [`aa60bc4`](https://github.com/abgnydn/markview/commit/aa60bc40c9ac97123f72a229f9f8f07e2477a8d7)
-
-## 2026-08-16
-
-- `05:00` **fix(presentation): remove the broken Print / PDF feature** — +2 −23 — [`1be8e70`](https://github.com/abgnydn/markview/commit/1be8e70894d1105c78d9c23750121e0e23305c2d)
-- `04:41` **feat: remove the graph view** — +9 −742 — [`802e685`](https://github.com/abgnydn/markview/commit/802e685ccc145ce8149efbd127a32f912877975b)
-- `04:06` **feat(atmosphere): merge appearance toggle into the dock; move dock bo…** — +40 −58 — [`29c54b1`](https://github.com/abgnydn/markview/commit/29c54b15b32cb006dc023bca6649cb258fda72bb)
-
-## 2026-08-15
-
-- `03:34` **fix(editor): stop the live preview from re-playing its entry animatio…** — +13 −0 — [`7718e5c`](https://github.com/abgnydn/markview/commit/7718e5cd1f0c37ac1087a45505f83b3fb63dfcf4)
-- `02:50` **fix(atmosphere): render code + diagrams in their light theme on the p…** — +20 −7 — [`f38457d`](https://github.com/abgnydn/markview/commit/f38457df0b8955b817f9bffb0cbf8e1745503e43)
-- `02:19` **feat(atmosphere): collapse the control bar into a floating button, mo…** — +65 −89 — [`3670045`](https://github.com/abgnydn/markview/commit/367004538ba938d35f083089d5e9e7a98b28ce59)
-- `02:02` **feat(atmosphere): painting credit is a floating button that unfurls o…** — +76 −19 — [`81bb1b6`](https://github.com/abgnydn/markview/commit/81bb1b6f3039058f89661894fd1845ae1a3aa9b5)
-- `01:44` **fix(showcase): use bundled atmosphere paintings for the media demo im…** — +6 −6 — [`3c87fcf`](https://github.com/abgnydn/markview/commit/3c87fcf49eaedc503556a89cdf4b47ccd9556c1c)
-
-## 2026-08-14
-
-- `13:00` **fix(atmosphere): make selected text legible on the paper theme** — +11 −2 — [`839657a`](https://github.com/abgnydn/markview/commit/839657a040419bcf8abd79ddc8fdc2e557836e1f)
-- `10:00` **fix(desktop): report the running build's real version in "Check for u…** — +29 −2 — [`280c293`](https://github.com/abgnydn/markview/commit/280c293f31e04ff0b1ef0a1bd7910915ba972ff6)
-- `09:09` **chore(web): point desktop downloads at 0.3.2** — +5 −5 — [`4a00cbb`](https://github.com/abgnydn/markview/commit/4a00cbbc41c99ef2a11dcbef020b0f2c53542245)
-- `08:49` **chore(desktop): sync @markview/desktop package version to 0.3.2** — +1 −1 — [`f50172a`](https://github.com/abgnydn/markview/commit/f50172a4fdb2d958baa2a0c9d0b485972d40cfaf)
-- `08:46` **chore(desktop): bump native version to 0.3.2** — +3 −3 — [`c9b009f`](https://github.com/abgnydn/markview/commit/c9b009f42d9f0e9c23713cfea8fd500c61a72043)
-- `08:22` **fix(mobile+offline): make the app usable on phones and survive offlin…** — +294 −51 — [`d00391e`](https://github.com/abgnydn/markview/commit/d00391eb989655968274777dde57f7e06242409a)
-- `07:41` **feat(ai): remove cloud AI — chat and everything else now run fully on…** — +29 −668 — [`8ba14a4`](https://github.com/abgnydn/markview/commit/8ba14a40620c98bcd0b665fe08e1f42ade2b705a)

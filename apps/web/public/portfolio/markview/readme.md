@@ -66,10 +66,14 @@ rotate on a tempo you choose (every visit, hourly, daily, or pinned).
 
 - **Ambient life** — cranes, koi, butterflies, and crows drift through the
   scene, matched to the active pack.
-- **Enter the painting** — press a key and a depth map (ML when available, a
-  fast procedural fallback otherwise) turns the artwork into a Gaussian-splat
-  point cloud you can move through in 3D, with your documents floating as
-  aged-parchment cards.
+- **Enter the painting** — press a key and a depth map (ML after local-AI
+  opt-in on capable devices, an instant procedural fallback otherwise) turns
+  the artwork into a Gaussian-splat point cloud you can move through in 3D,
+  with your documents floating as aged-parchment cards.
+- **Smooth on phones** — touch-only and constrained devices default to a
+  static lite painting with no WebGL; full motion is one tap away, with a
+  reduced-resolution 30 fps budget. The optional ML depth model never
+  downloads until you opt into local AI.
 - **Per-pack theming** — each atmosphere carries its own ink palette and paper
   tone, so the whole UI shifts mood with the art.
 
