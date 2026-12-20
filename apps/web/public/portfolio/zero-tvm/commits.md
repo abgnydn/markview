@@ -1,60 +1,25 @@
 # Commits — zero-tvm
 
-## 2026-08-12
+## 2026-10-06
 
-- `10:05` **native: retract the idle-backoff theory — clean A/B shows no idle/hot…** — +71 −69 — [`d1eb307`](https://github.com/abgnydn/zero-tvm/commit/d1eb3072e1e44bcb51f75d4d7ce50d6f90a271db)
-- `09:15` **lib: timestamp-query is OPT-IN (ZTVM_PROFILE=1) — enabling it cost ~3…** — +7 −2 — [`51b3c1e`](https://github.com/abgnydn/zero-tvm/commit/51b3c1ef2b7a8af0739c24ab918652abcabf0760)
-- `06:57` **sweep: E4 split-K arm — f32 partials + reduce dispatch, gated correct** — +93 −20 — [`a0c5934`](https://github.com/abgnydn/zero-tvm/commit/a0c59342adc92c51028f67ae2e098a0a699f2179)
-- `06:53` **bench: decode-bench-native — idle/hot A/B in one process** — +61 −0 — [`87bfa3e`](https://github.com/abgnydn/zero-tvm/commit/87bfa3e668aeb0d201087843358f51a0e4d5b202)
-- `06:51` **sweep: swizzle (E5) fixed — two real bugs — and the gate made determi…** — +23 −11 — [`688de1c`](https://github.com/abgnydn/zero-tvm/commit/688de1cd56aee58121f90ef2088f10611463e200)
-- `06:47` **native: dawn.node backs off completion delivery when the loop idles —…** — +65 −3 — [`32297e6`](https://github.com/abgnydn/zero-tvm/commit/32297e6bc511efa03abd82001d7a63315c276d5b)
-- `06:47` **sweep: gate graded against a zero reference — raw.* are float VALUES,…** — +19 −10 — [`79aaf24`](https://github.com/abgnydn/zero-tvm/commit/79aaf24771659b42d8ffe9ce9ec5e320254e1c37)
-- `02:11` **sweep: headless E3/E5 harness — WIP, results VOID by its own gate** — +332 −0 — [`38f42dd`](https://github.com/abgnydn/zero-tvm/commit/38f42ddbee70a69f4c9fdf12474bc43a134a7f9a)
-- `00:17` **native: ztvm native — the engine on dawn.node, no browser process at all** — +486 −3 — [`e27d4a3`](https://github.com/abgnydn/zero-tvm/commit/e27d4a3d2526915757d8b9fa8d69d2dc7de3ff4d)
+- `06:13` **feat: 8-bit dense kernels serve kev-0.6b at 21/21 (kevq8) (#9)** — +550 −78 — [`0372074`](https://github.com/abgnydn/zero-tvm/commit/0372074905118bb74152c04cf379e4bd006f1a3b)
+- `04:14` **feat: boot-time GEMM autotune with persisted per-device pick (#8)** — +498 −38 — [`3b735fd`](https://github.com/abgnydn/zero-tvm/commit/3b735fd99dd0627374ac03870c674edc377f1d1d)
+- `03:57` **feat: serialize agent-server jobs through a FIFO queue (one at a time…** — +248 −9 — [`cc01339`](https://github.com/abgnydn/zero-tvm/commit/cc01339f76a0c5f2b09b1d28571eb5fce5615f8c)
 
-## 2026-08-11
+## 2026-10-02
 
-- `23:41` **dawn: the native-host probe is GO — kernel at unsafe-Chrome parity, n…** — +90 −0 — [`4e7a26a`](https://github.com/abgnydn/zero-tvm/commit/4e7a26ae07dca624b332d0690e65bbb6b87d3f1a)
-- `14:15` **prefill: cut Chrome's tax — ztvm launches its own flagged Chrome, 482…** — +46 −4 — [`49b45fe`](https://github.com/abgnydn/zero-tvm/commit/49b45fef91f996d0cecc44888b425ede9b61f683)
-- `13:44` **prefill: E1 ships — 394 tok/s, the wall was a compiler diagnostic** — +526 −9 — [`67caf64`](https://github.com/abgnydn/zero-tvm/commit/67caf643909da1cab648495a0bfb729951a9dfd7)
-- `13:24` **agent: ztvm — one word** — +25 −2 — [`d73fde1`](https://github.com/abgnydn/zero-tvm/commit/d73fde1ce6f9dfab87f6df08080929ce754b6c21)
-- `13:22` **agent: one-command launcher — npm run agent -- <model>** — +146 −3 — [`d700a1c`](https://github.com/abgnydn/zero-tvm/commit/d700a1c6d4d20c8b19201f43bdc6f2b2c6d1b933)
-- `11:37` **prefill: cap 256 under sgmat — best numbers ever, tokens identical** — +29 −6 — [`eb1c245`](https://github.com/abgnydn/zero-tvm/commit/eb1c245576ba68b34fa53f3e83107d6b1f66aef2)
-- `09:30` **prefill: the matrix unit is DEFAULT — sgmat passes token-identity eve…** — +66 −11 — [`0c6b912`](https://github.com/abgnydn/zero-tvm/commit/0c6b912ef00db0d6bad3f023f823190d98587adc)
-- `09:19` **paging phase 1: the persistent KV pool ships — restore is token-ident…** — +462 −0 — [`5b5b001`](https://github.com/abgnydn/zero-tvm/commit/5b5b001148ff0aca465ad220890cf67138932882)
-- `07:42` **prefill: subgroup-matrix GEMM graduated — the matrix unit works from …** — +220 −30 — [`0ef9491`](https://github.com/abgnydn/zero-tvm/commit/0ef94917f3a61282aa67b60fc06a586a324f3bae)
-- `07:27` **prefill: measured kernel iteration — v2 wins, v1 demoted, sgmat door …** — +428 −6 — [`be46e1c`](https://github.com/abgnydn/zero-tvm/commit/be46e1c4b6ba53aa2820f33b69a59b5a6250d79f)
-- `07:17` **prefill: tiled batched GEMM — correct at every edge, opt-in until mea…** — +271 −9 — [`2e7b67b`](https://github.com/abgnydn/zero-tvm/commit/2e7b67b32b427994925b1df773139c50fb703458)
-- `06:57` **context: 262,144 tokens — 1.32x LM Studio's ceiling on the same model** — +399 −6 — [`bb20f3b`](https://github.com/abgnydn/zero-tvm/commit/bb20f3bfc726375337435ee71c1ad5b620bb5e60)
-- `06:30` **docs+build: agent-host ships, CLAUDE.md current, no top-level await** — +56 −16 — [`e8c4872`](https://github.com/abgnydn/zero-tvm/commit/e8c48728e4cbcdd8663cfc339dd340c5ff53a177)
-- `06:23` **prefill: plain-attention + affine chunking lands — 3.3-3.6x, token-id…** — +72 −21 — [`c90870f`](https://github.com/abgnydn/zero-tvm/commit/c90870f277b2672b9fb21ceed7664137f55bfb7e)
-- `06:16` **prefill: affine GEMM wired, plain-attention chunking found broken and…** — +160 −18 — [`0b01cc7`](https://github.com/abgnydn/zero-tvm/commit/0b01cc75d93f3ceb76a569e159e1012bee6d3a4e)
-- `06:01` **add-model: match nested vision towers, found by a real checkpoint** — +6 −1 — [`05100b5`](https://github.com/abgnydn/zero-tvm/commit/05100b5c9f259dbd732d1d2e0edd08b66e683fa4)
-- `06:00` **prefill: a batched affine GEMM, so MLX checkpoints can chunk** — +100 −14 — [`e4abe95`](https://github.com/abgnydn/zero-tvm/commit/e4abe950dda6a3377ee12d489849a4d819721a61)
-- `04:21` **deno: measure the non-browser runtimes before porting anything** — +198 −0 — [`459b6dc`](https://github.com/abgnydn/zero-tvm/commit/459b6dc6ca96cf87d30a273cfd1c288596c2af2a)
-- `04:09` **agent: fixes from reading pi's actual source and running it** — +73 −11 — [`97ad703`](https://github.com/abgnydn/zero-tvm/commit/97ad70349724bab73d57f9d364d9341842a5106d)
-- `04:07` **agent: an OpenAI front door, so pi and Cline can drive the browser en…** — +807 −0 — [`0422632`](https://github.com/abgnydn/zero-tvm/commit/0422632b23506fdbaacb07adcfe4334116eaadee)
+- `13:16` **fix: fold cSiluMul grid across z (qwen38 chunk corruption at cap 1024…** — +192 −43 — [`1095a21`](https://github.com/abgnydn/zero-tvm/commit/1095a2113b07be561c9f577d398398980ae4532d)
+- `05:27` **fix: hide local-weights cards off dev hosts (kev 401s on prod) (#5)** — +62 −3 — [`fce88d7`](https://github.com/abgnydn/zero-tvm/commit/fce88d75dcf4f6781d838b566db06494691e53b3)
 
-## 2026-08-10
+## 2026-09-28
 
-- `13:27` **gpu-free batch: chat templates, tool calls, prefix pool, and the smal…** — +3062 −93 — [`2453fa3`](https://github.com/abgnydn/zero-tvm/commit/2453fa364da1b7f8f0d130f0c37ac60d79b02595)
-- `11:48` **quality: a real MoE in the suite, and the paired test that makes it work** — +86 −31 — [`053c987`](https://github.com/abgnydn/zero-tvm/commit/053c987d9935a27c80bd26366cef1f5bebfc214a)
-- `11:22` **quality: a sensitivity ladder, and a guard for a converter that could…** — +199 −10 — [`62fa4df`](https://github.com/abgnydn/zero-tvm/commit/62fa4df23cb93a92b83cb7af988a867d5a78880d)
-- `10:07` **colab: the 35B 3-bit vs 4-bit A/B, without uploading anything** — +307 −3 — [`b4ac7af`](https://github.com/abgnydn/zero-tvm/commit/b4ac7af25a0dcdbeef9240a294fcd137bd6b8ebf)
-- `09:55` **docs: retire the 0.936 block cosine as a quality claim** — +105 −10 — [`1e9de6b`](https://github.com/abgnydn/zero-tvm/commit/1e9de6bfad6e49efe13b46f3c16c04aab2462af5)
-- `09:25` **quality: a checkpoint A/B with error bars, and corrections from an audit** — +828 −0 — [`494eb76`](https://github.com/abgnydn/zero-tvm/commit/494eb761b9acb128c025a7a29d384eaa7cfa9eb9)
-- `06:39` **docs: correct Qwen3.5's maxContext — 32768, not 7168** — +10 −2 — [`5577be7`](https://github.com/abgnydn/zero-tvm/commit/5577be75d4ad6df1177afebdadd2535d956ce523)
-- `05:04` **paging §0.4 + §0.1: the falsifier fails on HEAD, and the reuse rules …** — +432 −23 — [`7254afc`](https://github.com/abgnydn/zero-tvm/commit/7254afc347410a5b55ead8869016616f8f19d58b)
-- `04:51` **paging §0.3: the three measurements, and writeBuffer is the bottleneck** — +328 −3 — [`de398d4`](https://github.com/abgnydn/zero-tvm/commit/de398d421231da06b897ddc5abc645cbe59a938b)
-- `04:46` **paging §0.2: the gate is GREEN — agent prompts are append-only in tok…** — +334 −1 — [`6fbfbf8`](https://github.com/abgnydn/zero-tvm/commit/6fbfbf881e31f8b2b39cf4e1e374b6e6fcc1ca8c)
-- `04:35` **docs: the paging plan, and add-model reads attn_output_gate** — +269 −1 — [`0f62440`](https://github.com/abgnydn/zero-tvm/commit/0f624401b84e018a64f15ced1bd0be45ba7c940e)
-- `04:32` **add-model: count only the text tower's biases — the survey's top kern…** — +76 −3 — [`13fe2c5`](https://github.com/abgnydn/zero-tvm/commit/13fe2c577e364d2f1024348e5316a7fce1cba21d)
-- `04:25` **add-model: read rope_parameters, and read ranges from a local dir** — +45 −4 — [`61b6a77`](https://github.com/abgnydn/zero-tvm/commit/61b6a7749c04155c02a1630941170d7a233d755e)
-- `04:16` **mla: the engine's own layer, against real weights** — +189 −0 — [`c6acb45`](https://github.com/abgnydn/zero-tvm/commit/c6acb4560e43a3795afeb219d378bb63e4b5bc39)
-- `03:36` **docs: the porting survey, and it refutes the headline I was ready to …** — +480 −8 — [`09faeee`](https://github.com/abgnydn/zero-tvm/commit/09faeeeba7068b61420e5fcd2150e53c3b1e637a)
-- `03:34` **mla: the engine, wired** — +173 −10 — [`7eaabd8`](https://github.com/abgnydn/zero-tvm/commit/7eaabd8c2740a3c1bf300c216e64276d106a49ae)
-- `03:24` **embed: Qwen3-Embedding runs, verified against mlx on the GPU** — +67 −1 — [`7e4fcba`](https://github.com/abgnydn/zero-tvm/commit/7e4fcba23b407b35782cfb0cde1e0e15ea7ee83c)
-- `03:17` **embed: a pooled-hidden-state path, and the pooling trap made concrete** — +210 −0 — [`3ba0a43`](https://github.com/abgnydn/zero-tvm/commit/3ba0a4374b7ed6e20fb27f7c222144b313fc618f)
-- `03:15` **bench: report achieved GB/s, and why it cannot answer the question it…** — +73 −2 — [`51ecdac`](https://github.com/abgnydn/zero-tvm/commit/51ecdac3768a360f213915601257c124fe2b7319)
-- `03:04` **spec-sim: the break-even threshold did not follow from the formula ab…** — +16 −3 — [`6c4013f`](https://github.com/abgnydn/zero-tvm/commit/6c4013f59610bb4c94d010191d0975b950e9699a)
-- `03:01` **mla: the prep kernels, on the GPU** — +90 −3 — [`6e38ffa`](https://github.com/abgnydn/zero-tvm/commit/6e38ffabd174afcfb666852e6a8ebbcee5dcce24)
+- `07:01` **feat: kev deciding characters on the roster with an in-place decision…** — +407 −41 — [`d1056af`](https://github.com/abgnydn/zero-tvm/commit/d1056afbed3e161d88fa4810efb766c535386f0a)
+- `04:58` **feat: qwen36 flagship default on every URL surface; Phi-3 stays the c…** — +129 −69 — [`b207a96`](https://github.com/abgnydn/zero-tvm/commit/b207a96deba9edc6a5120beea8f1dd24b63f842c)
+- `04:24` **chore: track opencode.jsonc project MCP overlay (context7 + chrome-de…** — +10 −0 — [`af45727`](https://github.com/abgnydn/zero-tvm/commit/af45727adfee52bb44717cacbb9d6a103ff45cd9)
+- `04:20` **feat: kev decision models over the engine + packed GDN question branc…** — +2948 −10 — [`c596dcc`](https://github.com/abgnydn/zero-tvm/commit/c596dcc080f9e9bd8ff651845f7b9c749e6c346b)
+- `03:58` **engine: GdnRewindRing + AbsorbedRecord, int8KV single-sourced to vari…** — +253 −180 — [`c224280`](https://github.com/abgnydn/zero-tvm/commit/c2242807dade31666d586662980752a97e95291c)
+- `03:55` **chore: move wonder-poc PoC to tools/wonder-poc (dev-only, off the bui…** — +272 −0 — [`f77aed5`](https://github.com/abgnydn/zero-tvm/commit/f77aed51947ea8b2bad0a278ff15f9b02ef3814f)
+
+## 2026-09-09
+
+- `12:13` **zero-tvm** — +208007 −0 — [`04a1544`](https://github.com/abgnydn/zero-tvm/commit/04a1544a342d92beddf75a2b3cfdfc67ff23c119)

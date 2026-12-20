@@ -4,23 +4,23 @@ _Synthesized from tags + conventional commits. No CHANGELOG.md in the repo yet._
 
 ## Tags
 
+- `desktop-v0.3.2`
 - `desktop-v0.3.1`
 - `desktop-v0.3.0`
 - `desktop-v0.2.0`
 - `desktop-v0.1.4`
-- `desktop-v0.1.1`
 
 ## Recent highlights
 
-- **fix**: fix(landing): center the install note and import label — [`11c007b`](https://github.com/abgnydn/markview/commit/11c007bf2bb392d3c7a91181c090f2746a7728d3)
-- **feat**: feat(desktop): Homebrew cask as the working macOS install path — [`216ffbc`](https://github.com/abgnydn/markview/commit/216ffbceb18565bd1714678f2d75265320a2dc60)
-- **fix**: fix(landing): tell macOS/Windows users how to open the unsigned builds — [`02ba0fa`](https://github.com/abgnydn/markview/commit/02ba0fafb2463d198fa5eb391b2b5bb7ed0c049f)
-- **feat**: feat(desktop): manual 'Check for updates' — [`54d5d5e`](https://github.com/abgnydn/markview/commit/54d5d5e78ac5461e7b10069138997a4e68cb0ae9)
-- **fix**: fix(history): stop pruning manual bookmarks — [`1f42195`](https://github.com/abgnydn/markview/commit/1f421959b47b1b5b1a69085f3a3ec5e774028b2b)
-- **fix**: fix(collab): give each room its own signaling Durable Object — [`917eebf`](https://github.com/abgnydn/markview/commit/917eebfb0d9f2fc7ac1f7e71133a30b1e3d05924)
-- **fix**: fix(render): task-list checkboxes were dead — enable in markup, deleg… — [`c18029b`](https://github.com/abgnydn/markview/commit/c18029b5166a5a68641958ee0ebc2d76439a0010)
-- **fix**: fix(routes): portfolio workspace pollution, honest privacy policy, fo… — [`bb2bd24`](https://github.com/abgnydn/markview/commit/bb2bd24d2771c8a5866bb25c37b81683630c85f5)
-- **fix**: fix(collab): share links that decrypt, worker DoS, guest UX — [`c74b87f`](https://github.com/abgnydn/markview/commit/c74b87f1c907524778bb0a37d4ce0ee33401da93)
-- **fix**: fix(export): code-safe RST/AsciiDoc, real math+diagrams+images in ren… — [`e2c48c4`](https://github.com/abgnydn/markview/commit/e2c48c473e167b320e9258ca926f9728daa74828)
-- **fix**: fix(features): presentation chord hijack + title injection, annotatio… — [`00d62a4`](https://github.com/abgnydn/markview/commit/00d62a4a3f2cac0ed9327613325df5a8b98d9bc8)
-- **fix**: fix(render): currency-mangling double KaTeX pass, mermaid slot drift,… — [`a5c7eb1`](https://github.com/abgnydn/markview/commit/a5c7eb1c26f835e8aa48e9a2ca1b1603971e0793)
+- **fix**: fix(atmosphere): keep snow off the reading paper — [`82944be`](https://github.com/abgnydn/markview/commit/82944bed0b3206649ee3a3db7c000feb8462c2fb)
+- **fix**: fix(atmosphere): snow piles only on real surfaces, dustings stay faint — [`ba77494`](https://github.com/abgnydn/markview/commit/ba77494f02cbaa4c378aeca828e409907ec711e8)
+- **feat**: feat(atmosphere): koi in the wash; fireflies are lights; the moon cle… — [`09e0b10`](https://github.com/abgnydn/markview/commit/09e0b10306391ef52498ee3669bbb361c7294b03)
+- **feat**: feat(atmosphere): a lit scene — one light, weather, surfaces, a fifth… — [`3e04a2d`](https://github.com/abgnydn/markview/commit/3e04a2d71ee340c4ad3b54bfc83b054bff63559e)
+- **feat**: feat(atmosphere): the sea breaks, the light comes in — wave and field… — [`33e7158`](https://github.com/abgnydn/markview/commit/33e7158048179ef8c52fb00b491d159fc49ab98f)
+- **feat**: feat(atmosphere): the revamp — surfaces the snow lands on, and a real… — [`a41b11d`](https://github.com/abgnydn/markview/commit/a41b11d705018e46c64ac3ebdb3e2a587c32a217)
+- **feat**: feat(atmosphere): photographic finish — motion blur, 60fps, haze, gra… — [`c57e5ea`](https://github.com/abgnydn/markview/commit/c57e5ea6d975ea2a304ac2702a3f947ec20cade2)
+- **feat**: feat(atmosphere): depth of field for the particles, material for the … — [`3afec36`](https://github.com/abgnydn/markview/commit/3afec363b077576a07dfa6a12f5dc7320be3a288)
+- **fix**: fix(atmosphere): code blocks were light-theme tokens on a dark box — [`56e242d`](https://github.com/abgnydn/markview/commit/56e242d55701d4090c1c2d88975c97187fbe80d4)
+- **fix**: fix(atmosphere): put every markdown surface on paper, not just the co… — [`0259bb4`](https://github.com/abgnydn/markview/commit/0259bb414c73958af0cecc6be63f82031905c17f)
+- **fix**: fix(viewer): readable split preview on paper, and instant file switching — [`6d0e844`](https://github.com/abgnydn/markview/commit/6d0e844e3d2866d2e38bfebfa79f4f8fcb204f9a)
+- **fix**: fix(ai): stop the local model looping on its own output — [`c0a68f5`](https://github.com/abgnydn/markview/commit/c0a68f599fb173a5665e38d88eb8a26ae9206641)

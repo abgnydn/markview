@@ -128,7 +128,8 @@ The honest takeaway: we win on no-startup + small systems; we lose badly at prod
 git clone https://github.com/abgnydn/webgpu-q && cd webgpu-q
 npm install
 npm run dev          # http://localhost:5175  ·  /screening.html  ·  /molecule.html  ·  /experiments/
-npm run test         # vitest · CI green        npm run typecheck   # tsc strict
+npm run test:fast    # vitest PR gate (~32s)   npm run test:slow   # nightly heavy subset
+npm run typecheck    # tsc strict
 ```
 
 ```ts
@@ -184,7 +185,7 @@ const eom = runEOMCCSD(runCCSD(hf, integrals), integrals, hf);
 
 | basis / many-body | notes |
 |---|---|
-| STO-3G · 6-31G* · cc-pVDZ · aug-cc-pVDZ | first + second period; spherical-d; f/g/h |
+| STO-3G · cc-pVDZ · aug-cc-pVDZ | H–Ar, periods 1–3 complete; spherical-d; f/g/h |
 | statevector · MPS · DMRG | GPU f32 (F ≥ 0.999999); Jacobi SVD + canonical TEBD; Lanczos + MPO |
 | kernel fusion | 4.22× (Tier C, 8×8 cascade); Tier D 3.78× plateau = documented honest negative |
 
@@ -265,7 +266,7 @@ const eom = runEOMCCSD(runCCSD(hf, integrals), integrals, hf);
 <h3 align="center">Companion projects</h3>
 
 [kernelfusion.dev](https://kernelfusion.dev) (umbrella · kernel fusion) ·
-[gpubench.dev](https://gpubench.dev) (WebGPU bench, 592+ devices) ·
+[gpubench.dev](https://gpubench.dev) (WebGPU bench, 794 runs) ·
 [webgpudna.com](https://webgpudna.com) (Geant4-DNA in the browser) ·
 [zerotvm.com](https://zerotvm.com) (Phi-3 in the browser) ·
 [neuropulse.live](https://neuropulse.live) (live transformer activations) ·

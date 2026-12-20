@@ -1,5 +1,9 @@
 # Commits — wgpu-adas-bench
 
+## 2026-08-15
+
+- `02:52` **Correct the stage count to ten and fix the changelog's phantom pipeline** — +27 −23 — [`e0d0efd`](https://github.com/abgnydn/wgpu-adas-bench/commit/e0d0efd1b64de27b4ed466bc79a69e2fddec8139)
+
 ## 2026-05-04
 
 - `11:01` **Add CI, CHANGELOG, README badges** — +82 −0 — [`7088ed6`](https://github.com/abgnydn/wgpu-adas-bench/commit/7088ed6bc388731b0d75f92e0150dec61716939d)

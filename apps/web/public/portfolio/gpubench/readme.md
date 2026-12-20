@@ -44,9 +44,11 @@ Apple-silicon laptops can out-score much bigger discrete cards on it.)
 
 ## Results
 
-890 runs across 92 unique devices and 7 GPU vendors, from macOS, Windows,
-Linux, Android and iOS across Chrome, Safari, Firefox, and Edge. Every run is
-public — browse or download at [gpubench.dev/results](https://gpubench.dev/results).
+Runs come from macOS, Windows, Linux, Android and iOS across Chrome, Safari,
+Firefox and Edge. The counts climb as people run it, so this README does not
+restate them — the current totals are served live at
+[/api/results](https://gpubench.dev/api/results). Every run is public — browse
+or download at [gpubench.dev/results](https://gpubench.dev/results).
 
 ### Transformer fusion (fused vs unfused, same device)
 
@@ -73,10 +75,14 @@ ad-hoc outlier rule):
 
 This benchmark site demonstrates kernel fusion — fusing sequential GPU dispatches into one:
 
-- **159×** over PyTorch MPS (same M2 Pro GPU)
-- **720×** over PyTorch CUDA (same Tesla T4 GPU)
-- Confirmed across **4 GPU APIs**: CUDA, WebGPU, JAX/XLA, Triton
-- Preprint: [doi.org/10.5281/zenodo.19342888](https://doi.org/10.5281/zenodo.19342888)
+- A sequential fitness loop collapsed into one WebGPU dispatch, removing the
+  per-step kernel launch overhead
+- Confirmed across **4 GPU APIs**: CUDA, WebGPU, JAX/XLA, Triton, on an M2 Pro
+  and a Tesla T4
+- Speedup ratios are versioned in the record rather than restated here — the
+  v7 erratum re-measured them
+- Preprint: [doi.org/10.5281/zenodo.19331833](https://doi.org/10.5281/zenodo.19331833)
+  (concept DOI — always resolves to the current version)
 - Code + paper: [github.com/abgnydn/webgpu-kernel-fusion](https://github.com/abgnydn/webgpu-kernel-fusion)
 
 ## Tech Stack
