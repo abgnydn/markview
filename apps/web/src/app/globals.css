@@ -1165,6 +1165,17 @@
   height: auto;
 }
 
+/* Mermaid sizes its SVG from its own text metrics, but HTML labels live in
+   foreignObject and inherit the page's typography (paragraph margins,
+   1.7 line-height), becoming taller than the rows Mermaid reserved. The next
+   row's background then clips the descenders. Keep label text neutral so the
+   rendered box matches what was measured. */
+.mermaid-wrapper foreignObject :is(p, div, span) {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+}
+
 /* Presentation: the diagram keeps the theme it was rendered with, while the
    deck theme is independently chosen (midnight is dark, sand is light). Give
    the diagram card a surface that matches the DIAGRAM, not the deck, so its
