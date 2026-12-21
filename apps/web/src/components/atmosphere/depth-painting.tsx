@@ -501,31 +501,14 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
       };
       fitMesh();
 
-      // Focal plane follows scroll — but the per-frame draw loop must stay
-      // free of layout reads. Reading document.scrollHeight forces a reflow,
-      // and doing it 60×/sec inside the loop stalled the main thread (and
-      // starved every other atmosphere rAF loop — particles visibly hitched)
-      // whenever the page scrolled. So: cache the scroll range, recompute the
-      // focal *target* from a passive scroll listener (scrollY is cheap, no
-      // reflow), and let the loop merely ease toward it.
-      // Rack focus on mount: the focus starts on the far plane and pulls
-      // to the reading distance over the first second and a half.
+      // Rack focus on mount: the focus starts on the far plane and pulls to
+      // the reading distance once. It deliberately does NOT follow scroll:
+      // every scroll tick used to retarget the focal plane, which kept the
+      // full-screen shader rendering every frame for the whole length of a
+      // scroll and made the painting visibly re-focus ("rebuild") on every
+      // flick, then again on the way back.
       let focalCur = 0.12;
-      let focalTarget = 0.62;
-      let docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const updateFocalTarget = () => {
-        const sp = Math.min(1, Math.max(0, window.scrollY / docMax));
-        focalTarget = 0.30 + sp * 0.55; // 0.30 (far/sky) → 0.85 (near/foreground)
-      };
-      updateFocalTarget();
-      window.addEventListener('scroll', updateFocalTarget, { passive: true });
-      // Content height changes (doc switch, image/font load) move the scroll
-      // range; refresh the cached max off the hot path, not in the loop.
-      const focalRO = new ResizeObserver(() => {
-        docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        updateFocalTarget();
-      });
-      focalRO.observe(document.body);
+      const FOCAL_READING = 0.62;
 
       const resize = () => {
         renderer.setPixelRatio(dpr);
@@ -534,8 +517,6 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
         camera.updateProjectionMatrix();
         (material.uniforms.uAspect as { value: number }).value = window.innerWidth / window.innerHeight;
         fitMesh();
-        docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        updateFocalTarget();
         relearn();
       };
       (material.uniforms.uAspect as { value: number }).value = window.innerWidth / window.innerHeight;
@@ -616,9 +597,9 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
       // main-thread ML inference (depth + embeddings), now in workers.
       //
       // 15fps is, however, very visible on the ~39s key-light orbit — the
-      // moving light visibly steps. So idle at 60fps: indistinguishable
-      // from 120 for a light that takes half a minute to cross, and still
-      // half the work of rendering uncapped on a ProMotion display.
+      // moving light visibly steps. So idle at 30fps: the orbit advances
+      // 0.3° per frame, indistinguishable from 60 for a light that takes
+      // half a minute to cross, at half the GPU work.
       //
       // Anyone who genuinely needs the GPU back has lite mode, which drops
       // the shader entirely.
@@ -627,8 +608,7 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
       // light is the thing the setting exists to suppress.
       const reducedMotion = typeof window.matchMedia === 'function'
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const frameIntervalMs = quality.frameIntervalMs > 0 ? quality.frameIntervalMs : 1000 / 60;
-      const IDLE_FRAME_MS = reducedMotion ? 1000 / 10 : frameIntervalMs;
+      const IDLE_FRAME_MS = reducedMotion ? 1000 / 10 : Math.max(quality.frameIntervalMs, 1000 / 30);
       const reveal = material.uniforms.uReveal as { value: number };
 
       // ── Quality governor ────────────────────────────────────────────
@@ -699,31 +679,24 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
 
       const draw = (now: number) => {
         rafId = requestAnimationFrame(draw);
-        governor(now);
         const tNow = (performance.now() - start) / 1000;
 
         const active =
           reveal.value < 1 ||                            // dissolve-in on mount
-          Math.abs(focalTarget - focalCur) > 0.0008 ||   // scroll-focal still easing
+          Math.abs(FOCAL_READING - focalCur) > 0.0008 ||  // mount rack focus still easing
           tNow - (material.uniforms.uPulseTime as { value: number }).value < 2.0; // click ripple
-        // 0.75× the target interval, not the interval itself: on a 120Hz
-        // display frames arrive every 8.3ms, so a strict `< 16.67` test
-        // rejects the 8.3ms gap AND (with any jitter) sometimes the 16.6ms
-        // one too, landing at ~48fps instead of 60. The slack makes the
-        // every-other-frame cadence stable.
-        //
-        // But every-other-frame IS the judder on a 120Hz display (the
-        // living relief + shader wobble move continuously), so once the
-        // governor has learned a fast native cadence and the GPU is coping
-        // (not lowered), render every vsync. Any missed frames re-arm the
-        // old gate via lowered automatically.
-        // Constrained devices keep their reduced cadence even on a 120Hz
-        // screen: only the unrestricted profile may chase every vsync.
-        const idleMs = quality.frameIntervalMs === 0 && !lowered && native < 12
-          ? 0
-          : IDLE_FRAME_MS * 0.75;
+        // 0.75× the target interval, not the interval itself, so a 120Hz
+        // display's 8.3ms vsync and a 60Hz display's jitter both land on the
+        // same every-other-frame cadence instead of flickering around a
+        // strict boundary.
+        const idleMs = IDLE_FRAME_MS * 0.75;
         if (!active && lastRender >= 0 && now - lastRender < idleMs) return;
         lastRender = now;
+        // Feed the governor only real renders. Skipped frames are the idle
+        // cadence working as intended; counting them as missed frames would
+        // make it drop resolution forever (and each tier change reallocates
+        // the drawing buffer, a visible rebuild).
+        if (active) governor(now);
 
         (material.uniforms.uTime as { value: number }).value = tNow;
 
@@ -738,10 +711,9 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
         // Dissolve-in over 1.3s on mount.
         if (reveal.value < 1) reveal.value = Math.min(1, tNow / 1.3);
 
-        // Focal plane eased toward the scroll-derived target (computed off
-        // the hot path by updateFocalTarget). No layout reads happen here, so
-        // the loop never forces a reflow mid-scroll.
-        focalCur += (focalTarget - focalCur) * 0.05;
+        // Focal plane eased once toward the reading distance. No layout
+        // reads happen here, so the loop never forces a reflow.
+        focalCur += (FOCAL_READING - focalCur) * 0.05;
         (material.uniforms.uFocal as { value: number }).value = focalCur;
 
         if (!sceneLight) {
@@ -768,8 +740,6 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
       cleanup = () => {
         offLight();
         window.removeEventListener('resize', resize);
-        window.removeEventListener('scroll', updateFocalTarget);
-        focalRO.disconnect();
         window.removeEventListener('click', onClick);
         window.removeEventListener('keydown', onAnaglyphKey);
         document.removeEventListener('visibilitychange', onVis);
