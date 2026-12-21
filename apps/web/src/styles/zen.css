@@ -793,6 +793,14 @@ nav.toc a.active {
   backdrop-filter: blur(16px) brightness(1.32) saturate(1.04);
   -webkit-backdrop-filter: blur(16px) brightness(1.32) saturate(1.04);
 }
+/* Lite: the band spans the WHOLE document, so a backdrop-filter has to be
+   recomputed for every tile that scrolls in (and again on the way back) —
+   the paper visibly "regenerates" during a fast scroll. The paper sheet
+   already carries the text contrast, so lite drops the frosted glass. */
+body.mv-lite .viewer-content::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
 
 /* These header pieces are redundant — the workspace name lives in the
    toolbar's brand corner, the filename in the rendered H1. Removing them
