@@ -8,6 +8,7 @@ import { useThemeStore } from '@/stores/theme-store';
 import { usePluginStore } from '@/lib/plugins/plugin-registry';
 import '@/lib/plugins/embed-plugin';
 import { DOM_ENHANCERS } from '@/lib/markdown/dom-enhancers';
+import { cacheKeyFor, readRenderCache, writeRenderCache } from '@/lib/markdown/render-cache';
 // Type-only imports — erased at compile time, so shiki/mermaid stay lazy.
 import type { createHighlighterCore } from 'shiki/core';
 import type MermaidDefault from 'mermaid';
@@ -255,6 +256,12 @@ async function renderMermaidInHtml(html: string, theme: 'dark' | 'light'): Promi
       securityLevel: 'loose',
       fontFamily: 'Inter, system-ui, sans-serif',
       suppressErrorRendering: true,
+      // Full ISO dates collide on the gantt axis even at natural width;
+      // month + day stays legible and unambiguous within a chart.
+      gantt: {
+        axisFormat: '%b %d',
+        ...(typeof window !== 'undefined' && window.innerWidth < 768 ? { useMaxWidth: false } : {}),
+      },
       // On a phone, squeezing a wide diagram into the column shrinks labels
       // until they collide with nodes. Keep the natural layout there and let
       // .mermaid-wrapper scroll horizontally instead.
@@ -265,7 +272,6 @@ async function renderMermaidInHtml(html: string, theme: 'dark' | 'light'): Promi
             class: { useMaxWidth: false },
             state: { useMaxWidth: false },
             er: { useMaxWidth: false },
-            gantt: { useMaxWidth: false },
             pie: { useMaxWidth: false },
             journey: { useMaxWidth: false },
             timeline: { useMaxWidth: false },
@@ -354,6 +360,21 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
   // Render markdown + highlight with Shiki
   useEffect(() => {
     let cancelled = false;
+    // Transclusions resolve against live workspace contents, so documents
+    // that use them are never cached. Everything else is a pure function of
+    // (content, theme, interactive task lists).
+    const cacheKey = resolveTransclusion && hasTransclusion(content)
+      ? null
+      : cacheKeyFor(content, renderTheme, onToggleTask != null);
+    if (cacheKey) {
+      const cached = readRenderCache(cacheKey);
+      if (cached) {
+        startTransition(() => setHtml(cached));
+        onHtmlRendered?.(cached);
+        warmRenderAssets();
+        return () => { cancelled = true; };
+      }
+    }
 
     const process = async () => {
       try {
@@ -413,6 +434,7 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
           const rendered = await renderMermaidInHtml(highlighted, renderTheme);
           if (!cancelled) {
             const final = onToggleTask ? enableTaskCheckboxes(rendered) : rendered;
+            if (cacheKey) writeRenderCache(cacheKey, final);
             // Let React own the final DOM. Patching the diagrams into the
             // live DOM raced the deferred commit of the interim HTML (the
             // commit could land after the patch and restore the raw code),
@@ -428,6 +450,7 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
 
         if (!cancelled) {
           const final = onToggleTask ? enableTaskCheckboxes(highlighted) : highlighted;
+          if (cacheKey) writeRenderCache(cacheKey, final);
           // Use startTransition so this low-priority update doesn't block interactions
           startTransition(() => {
             setHtml(final);
