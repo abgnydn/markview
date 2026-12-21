@@ -118,7 +118,7 @@ jobs:
           EXPECTED_REVISION: ${{ github.event.workflow_run.head_sha }}
         run: bunx playwright test -c playwright.production.config.ts
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure() && steps.release.outputs.current == 'true'
         with:
           name: production-smoke-failure
