@@ -720,6 +720,15 @@ html[data-atmosphere]:not([data-atmosphere='none']) .editor-overlay {
   display: none !important;
 }
 
+/* The animated paper grain is a full-viewport layer blended with the backdrop
+   (mix-blend-mode: soft-light), so a mobile compositor re-blends it on every
+   scroll frame and the paper visibly "rebuilds" while scrolling. Lite promises
+   a fully static scene: drop the grain entirely (body.mv-lite already drops the
+   page-level grain). */
+.atmosphere-lite::after {
+  display: none !important;
+}
+
 /* ── Reduced motion: stop the ambient life (birds, leaves, mist, motes,
    creatures) for users who asked the OS for less movement. The WebGL
    particle sim and depth parallax are handled in JS (lite default). ── */

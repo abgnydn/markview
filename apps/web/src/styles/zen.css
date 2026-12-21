@@ -1430,6 +1430,11 @@ html[data-atmosphere]:not([data-atmosphere='none']) .markdown-content blockquote
 html.tod-night[data-atmosphere]:not([data-atmosphere='none']) .viewer-content { filter: sepia(0.10) brightness(0.96); }
 html.tod-dawn[data-atmosphere]:not([data-atmosphere='none']) .viewer-content,
 html.tod-dusk[data-atmosphere]:not([data-atmosphere='none']) .viewer-content { filter: sepia(0.14) saturate(1.05); }
+/* Lite: the cast above filters the ENTIRE scrolling column, a document-height
+   layer that the compositor has to re-rasterize while it scrolls (and again on
+   the way back). The atmosphere image already carries the same tint through
+   --atm-time-tint, so the lite tier drops the extra filtered layer. */
+body.mv-lite .viewer-content { filter: none !important; }
 /* (50) Table of contents — a classical index column (目錄). */
 html[data-atmosphere]:not([data-atmosphere='none']) .table-of-contents,
 html[data-atmosphere]:not([data-atmosphere='none']) .toc {
