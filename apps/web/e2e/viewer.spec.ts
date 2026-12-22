@@ -220,6 +220,37 @@ test.describe('Productivity Tools', () => {
     await expect.poll(countPixels, { timeout: 5000 }).toBeGreaterThan(0);
   });
 
+  test('cursor glow is a separate layer moved directly, not via .viewer-main custom props', async ({ page }) => {
+    const glow = page.locator('.mv-cursor-glow');
+    await expect(glow).toHaveCount(1);
+    // Midpoint of the part of .viewer-main that is inside the viewport (the
+    // element itself can be several screens tall).
+    const point = await page.evaluate(() => {
+      const main = document.querySelector('.viewer-main');
+      if (!main) return null;
+      const r = main.getBoundingClientRect();
+      const left = Math.max(r.left, 0);
+      const right = Math.min(r.right, window.innerWidth);
+      const top = Math.max(r.top, 0);
+      const bottom = Math.min(r.bottom, window.innerHeight);
+      return { x: Math.round((left + right) / 2), y: Math.round((top + bottom) / 2) };
+    });
+    expect(point).not.toBeNull();
+    await page.mouse.move(point!.x, point!.y);
+    // Visible while the pointer is over the viewer (same reveal as the old
+    // .viewer-main:hover::after).
+    await expect.poll(async () => glow.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+    await expect.poll(async () => glow.evaluate((el, target) => {
+      const m = /translate3d\(([-\d.]+)px,\s*([-\d.]+)px/.exec((el as HTMLElement).style.transform);
+      if (!m) return false;
+      return Math.abs(Number(m[1]) - target.x) <= 2 && Math.abs(Number(m[2]) - target.y) <= 2;
+    }, point!), { timeout: 3000 }).toBe(true);
+    // Writing inherited custom properties on the document-wide container
+    // invalidated style for every block on every mouse frame.
+    const mainStyle = await page.evaluate(() => document.querySelector('.viewer-main')?.getAttribute('style') || '');
+    expect(mainStyle).not.toContain('--cursor-x');
+  });
+
   test('search dialog opens with keyboard shortcut', async ({ page }) => {
     await page.keyboard.press('ControlOrMeta+k');
     await expect(page.locator('.search-dialog')).toBeVisible({ timeout: 3000 });

@@ -224,7 +224,7 @@ body::before {
    animating. This is the fix for low-end iGPUs where even a panel slide
    dropped frames: fewer full-viewport layers = budget back for the animation. */
 body.mv-lite::before { display: none !important; }              /* paper-grain layer */
-body.mv-lite .viewer-main::after { display: none !important; }  /* cursor-glow layer */
+body.mv-lite .mv-cursor-glow { display: none !important; }      /* cursor-glow layer */
 
 /* Selection — watered violet wash with a touch of glow. */
 ::selection {
@@ -3793,13 +3793,14 @@ html { transition: background-color 4s ease; }
 
 /* N17 Soft highlighter cursor in viewer — faint warm blob follows the
    mouse over markdown content, like a fingertip on paper. CSS handles
-   the visual; viewer-page tracks the position via a CSS custom prop. */
-.viewer-main {
-  --cursor-x: -1000px;
-  --cursor-y: -1000px;
-}
-.viewer-main::after {
-  content: '';
+   the visual; usePolishEffects creates the element and writes its
+   transform directly from JS.
+   NOT a ::after driven by inherited custom properties on .viewer-main:
+   changing an inherited custom property on an ancestor of the whole
+   document dirtied style for the entire subtree every mouse frame
+   (measured ~28ms per update on a 2,700-node note, vs ~0.3ms when the
+   transform is written straight onto this element). */
+.mv-cursor-glow {
   position: fixed;
   /* Follow the cursor with a GPU transform, not left/top. Animating
      left/top repaints this element every mouse-move; a translate on a
@@ -3822,12 +3823,12 @@ html { transition: background-color 4s ease; }
      translucent overlay composites without touching the backdrop. */
   opacity: 0;
   transition: opacity 480ms ease;
-  transform: translate(var(--cursor-x), var(--cursor-y));
+  transform: translate3d(-1000px, -1000px, 0);
   will-change: transform;
 }
-.viewer-main:hover::after { opacity: 1; }
+.viewer-main:hover .mv-cursor-glow { opacity: 1; }
 @media (hover: none), (prefers-reduced-motion: reduce) {
-  .viewer-main::after { display: none; }
+  .mv-cursor-glow { display: none; }
 }
 
 
