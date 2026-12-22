@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface MiniMapProps {
   /** Bumps to trigger a re-sample when the active file's html changes. */
@@ -24,6 +24,12 @@ interface MiniMapProps {
  * (refreshKey, resize, or debounced DOM mutations from Mermaid/Shiki
  * rehydration). Scrolling just re-composites the cached silhouette and
  * moves the viewport box.
+ *
+ * Visibility: the rail is hidden (opacity 0, pointer-events none) until
+ * hovered and display:none below 1024px. Sampling and per-frame drawing
+ * only run while the rail is actually being shown — otherwise every
+ * document open and scroll on every screen size would query the whole
+ * document and repaint an invisible canvas.
  */
 const KIND_ALPHA: Record<string, number> = {
   H1: 0.85, H2: 0.7, H3: 0.55,
@@ -31,11 +37,29 @@ const KIND_ALPHA: Record<string, number> = {
   PRE: 0.5, TABLE: 0.45,
 };
 
+const HIDDEN_QUERY = '(max-width: 1024px)';
+
+function hiddenByBreakpoint(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia(HIDDEN_QUERY).matches;
+}
+
 export function MiniMap({ refreshKey }: MiniMapProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dragRef = useRef({ active: false });
+  const [hiddenOnNarrow, setHiddenOnNarrow] = useState(hiddenByBreakpoint);
 
   useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(HIDDEN_QUERY);
+    const onChange = () => setHiddenOnNarrow(mq.matches);
+    setHiddenOnNarrow(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (hiddenOnNarrow) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -51,6 +75,9 @@ export function MiniMap({ refreshKey }: MiniMapProps) {
     let sampled = false;
     let sampleTimer = 0;
     let viewportScheduled = false;
+    // True while the rail is being shown (hover on the edge zone or rail).
+    let visible = false;
+    let hideTimer = 0;
 
     /** Match the backing store to the CSS box; false while hidden. */
     const fitCanvas = (): boolean => {
@@ -73,7 +100,7 @@ export function MiniMap({ refreshKey }: MiniMapProps) {
 
     const drawViewport = () => {
       viewportScheduled = false;
-      if (!sampled || !fitCanvas()) return;
+      if (!visible || !sampled || !fitCanvas()) return;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(silhouette, 0, 0);
@@ -89,14 +116,14 @@ export function MiniMap({ refreshKey }: MiniMapProps) {
     };
 
     const scheduleViewport = () => {
-      if (viewportScheduled) return;
+      if (!visible || viewportScheduled) return;
       viewportScheduled = true;
       requestAnimationFrame(drawViewport);
     };
 
     const sample = () => {
       sampleTimer = 0;
-      if (!sctx || !fitCanvas()) return;
+      if (!visible || !sctx || !fitCanvas()) return;
       const els = document.querySelectorAll<HTMLElement>(
         '.markdown-content h1, .markdown-content h2, .markdown-content h3, ' +
         '.markdown-content p, .markdown-content li, .markdown-content blockquote, ' +
@@ -128,19 +155,42 @@ export function MiniMap({ refreshKey }: MiniMapProps) {
     // Debounced: React commits the document in many mutation records, and
     // each sample costs a layout read per block.
     const scheduleSample = (delay = 250) => {
+      if (!visible) return;
       if (sampleTimer) window.clearTimeout(sampleTimer);
       sampleTimer = window.setTimeout(sample, delay);
     };
     const onResize = () => scheduleSample(0);
 
-    scheduleSample(0);
     window.addEventListener('scroll', scheduleViewport, { passive: true });
     window.addEventListener('resize', onResize);
 
     // Catch deferred DOM mutations from Mermaid + Shiki rehydration.
     const content = document.querySelector('.markdown-content');
-    const observer = content ? new MutationObserver(() => scheduleSample()) : null;
-    observer?.observe(content!, { childList: true, subtree: true });
+    const observer = content
+      ? new MutationObserver(() => { if (visible) scheduleSample(); })
+      : null;
+    if (content && observer) observer.observe(content, { childList: true, subtree: true });
+
+    // The rail (and its edge hover zone) reveal the mini-map on hover.
+    const rail = canvas.closest('.viewer-right-rail') as HTMLElement | null;
+    const zone = document.querySelector<HTMLElement>('.zen-zone-right');
+    const onEnter = () => {
+      if (hideTimer) { window.clearTimeout(hideTimer); hideTimer = 0; }
+      if (visible) return;
+      visible = true;
+      if (sampleTimer) { window.clearTimeout(sampleTimer); sampleTimer = 0; }
+      if (!sampled) sample();
+      else scheduleViewport();
+    };
+    const onLeave = () => {
+      if (hideTimer) window.clearTimeout(hideTimer);
+      // The rail fades out over ~280ms; stop right after.
+      hideTimer = window.setTimeout(() => { hideTimer = 0; visible = false; }, 400);
+    };
+    rail?.addEventListener('mouseenter', onEnter);
+    rail?.addEventListener('mouseleave', onLeave);
+    zone?.addEventListener('mouseenter', onEnter);
+    zone?.addEventListener('mouseleave', onLeave);
 
     // Click + drag = scrub.
     const scrubTo = (clientY: number) => {
@@ -165,14 +215,19 @@ export function MiniMap({ refreshKey }: MiniMapProps) {
 
     return () => {
       if (sampleTimer) window.clearTimeout(sampleTimer);
+      if (hideTimer) window.clearTimeout(hideTimer);
       window.removeEventListener('scroll', scheduleViewport);
       window.removeEventListener('resize', onResize);
       observer?.disconnect();
+      rail?.removeEventListener('mouseenter', onEnter);
+      rail?.removeEventListener('mouseleave', onLeave);
+      zone?.removeEventListener('mouseenter', onEnter);
+      zone?.removeEventListener('mouseleave', onLeave);
       canvas.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
     };
-  }, [refreshKey]);
+  }, [refreshKey, hiddenOnNarrow]);
 
   return (
     <div className="mv-mini-map" aria-hidden="true" title="Document mini-map · click to scrub">

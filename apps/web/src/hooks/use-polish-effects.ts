@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useEffect } from 'react';
+import { useThemeStore } from '@/stores/theme-store';
 
 /**
  * usePolishEffects — mount-once ambient hooks for the polish layer.
@@ -14,6 +15,8 @@ import { useEffect } from 'react';
  *   N20 30s idle             → body.mv-idle (cleared on any input)
  */
 export function usePolishEffects(): void {
+  const atmosphere = useThemeStore((s) => s.atmosphere);
+
   // N2 — hold ⌘ (or Ctrl) for 600ms to reveal keyhints. Release to hide.
   useEffect(() => {
     let timer: number | null = null;
@@ -49,20 +52,33 @@ export function usePolishEffects(): void {
 
   // N5 — velocity-aware atmosphere dim. Tracks scroll dy/dt; if it
   // exceeds ~1.5 px/ms (fast flick) we dim, clearing on settle.
+  //
+  // Only runs while an atmosphere is active: with the default `none`
+  // there is no `.atmosphere` element to dim, and mutating a class on
+  // <body> on every scroll event was invalidating style for the whole
+  // document (measured ~2ms per scroll event in the handler).
   useEffect(() => {
+    if (atmosphere === 'none') return;
     let lastY = window.scrollY;
     let lastT = performance.now();
     let clearTimer: number | null = null;
+    let dimmed = false;
     const onScroll = () => {
+      const y = window.scrollY;
       const now = performance.now();
-      const dy = Math.abs(window.scrollY - lastY);
+      const dy = Math.abs(y - lastY);
       const dt = Math.max(1, now - lastT);
-      lastY = window.scrollY;
+      lastY = y;
       lastT = now;
       if (dy / dt > 1.5) {
-        document.body.classList.add('mv-fast-scroll');
+        if (!dimmed) {
+          dimmed = true;
+          document.body.classList.add('mv-fast-scroll');
+        }
         if (clearTimer !== null) window.clearTimeout(clearTimer);
         clearTimer = window.setTimeout(() => {
+          clearTimer = null;
+          dimmed = false;
           document.body.classList.remove('mv-fast-scroll');
         }, 280);
       }
@@ -74,8 +90,9 @@ export function usePolishEffects(): void {
     return () => {
       targets.forEach((t) => t.removeEventListener('scroll', onScroll));
       if (clearTimer !== null) window.clearTimeout(clearTimer);
+      document.body.classList.remove('mv-fast-scroll');
     };
-  }, []);
+  }, [atmosphere]);
 
   // N17 — soft highlighter cursor in viewer. Track mouse over
   // .viewer-main and update its --cursor-x / --cursor-y custom props.

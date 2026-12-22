@@ -17,6 +17,7 @@
  */
 
 import { createCodeBlockWrapper, decodeHtmlEntities, renderMarkdown } from '@markview/core';
+import { collectHighlightLangs } from './highlight-langs';
 
 type Highlighter = {
   getLoadedLanguages: () => string[];
@@ -60,14 +61,9 @@ async function ensureHighlighter(): Promise<void> {
   await highlighterPromise;
 }
 
-/** Load exactly the grammars `html`'s code fences use. */
-async function loadLangs(html: string): Promise<void> {
-  if (!highlighter) return;
-  const wanted = new Set<string>();
-  for (const m of html.matchAll(/<code class="language-([\w+#-]+)">/g)) {
-    if (m[1] !== 'mermaid') wanted.add(m[1]);
-  }
-  if (wanted.size === 0) return;
+/** Load exactly the highlightable grammars in `wanted`. */
+async function loadLangs(wanted: Set<string>): Promise<void> {
+  if (!highlighter || wanted.size === 0) return;
   const loaded = new Set(highlighter.getLoadedLanguages());
   const { bundledLanguages } = await import('shiki/langs');
   await Promise.all(
@@ -124,9 +120,15 @@ self.onmessage = async (e: MessageEvent<RenderRequest>) => {
       alerts: true,
     });
     if (theme) {
-      await ensureHighlighter();
-      await loadLangs(html);
-      html = highlight(html, theme, pluginLangs ?? []);
+      // Only pay for Shiki when a fence will actually be highlighted.
+      // Plain notes, Mermaid-only notes and plugin-only fences leave
+      // `wanted` empty, and the HTML goes back untouched.
+      const wanted = collectHighlightLangs(html, pluginLangs);
+      if (wanted.size > 0) {
+        await ensureHighlighter();
+        await loadLangs(wanted);
+        html = highlight(html, theme, pluginLangs ?? []);
+      }
     }
     (self as unknown as Worker).postMessage({ id, ok: true, html });
   } catch (err) {
