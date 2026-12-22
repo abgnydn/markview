@@ -2,7 +2,6 @@ import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import remarkRehype from 'remark-rehype';
-import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
 import rehypeStringify from 'rehype-stringify';
 import type { Root, Blockquote, Paragraph, Text } from 'mdast';
@@ -527,26 +526,40 @@ function injectHeadingIds(html: string): string {
 // elements, and remark-rehype only emits those when the SOURCE contained
 // raw HTML. Skipping it for plain markdown is therefore output-identical
 // and saves a full-document parse (measured ~160ms on a 400 KB note).
+//
+// It is ALSO dynamically imported: rehype-raw bundles parse5 (~120 KB of
+// the render worker's JS). Keeping it in its own chunk means documents
+// without raw HTML never download or parse it — neither in the render
+// worker nor in the main-thread fallback.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const processorCache = new Map<string, any>();
-function getProcessor(alerts: boolean, sanitize: boolean, rawHtml: boolean) {
+const processorCache = new Map<string, Promise<any>>();
+async function getProcessor(alerts: boolean, sanitize: boolean, rawHtml: boolean) {
   const key = `${alerts}:${sanitize}:${rawHtml}`;
   const cached = processorCache.get(key);
   if (cached) return cached;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  // singleTilde:false so `~x~` is left for the subscript rule below; only
-  // `~~x~~` stays GFM strikethrough.
-  let processor: any = unified()
-    .use(remarkParse)
-    .use(remarkGfm, { singleTilde: false })
-    .use(remarkInlineExtras);
-  if (alerts) processor = processor.use(remarkAlerts);
-  processor = processor.use(remarkRehype, { allowDangerousHtml: rawHtml });
-  if (rawHtml) processor = processor.use(rehypeRaw);
-  if (sanitize) processor = processor.use(rehypeSanitize, sanitizeSchema);
-  processor = processor.use(rehypeStringify);
-  processorCache.set(key, processor);
-  return processor;
+  const built = (async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // singleTilde:false so `~x~` is left for the subscript rule below; only
+    // `~~x~~` stays GFM strikethrough.
+    let processor: any = unified()
+      .use(remarkParse)
+      .use(remarkGfm, { singleTilde: false })
+      .use(remarkInlineExtras);
+    if (alerts) processor = processor.use(remarkAlerts);
+    processor = processor.use(remarkRehype, { allowDangerousHtml: rawHtml });
+    if (rawHtml) {
+      const { default: rehypeRaw } = await import('rehype-raw');
+      processor = processor.use(rehypeRaw);
+    }
+    if (sanitize) processor = processor.use(rehypeSanitize, sanitizeSchema);
+    processor = processor.use(rehypeStringify);
+    return processor;
+  })();
+  processorCache.set(key, built);
+  built.catch(() => {
+    if (processorCache.get(key) === built) processorCache.delete(key);
+  });
+  return built;
 }
 
 /**
@@ -604,7 +617,7 @@ export async function renderMarkdown(
   }
 
   // Reuse a cached processor for this (alerts, sanitize, raw HTML) combo.
-  const processor = getProcessor(alerts, sanitize, HAS_RAW_HTML.test(content));
+  const processor = await getProcessor(alerts, sanitize, HAS_RAW_HTML.test(content));
 
   const result = await processor.process(content);
   let html = String(result);
