@@ -1,16 +1,10 @@
 
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef } from 'react';
 
-interface ReadingProgressProps {
-  scrollContainerRef: RefObject<HTMLElement | null>;
-}
-
-export function ReadingProgress({ scrollContainerRef }: ReadingProgressProps) {
+export function ReadingProgress() {
   const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
     let raf = 0;
 
     // Write the width straight to the DOM — no React state, so a scroll
@@ -21,22 +15,30 @@ export function ReadingProgress({ scrollContainerRef }: ReadingProgressProps) {
       raf = 0;
       const bar = barRef.current;
       if (!bar) return;
-      const { scrollTop, scrollHeight, clientHeight } = container;
-      const max = scrollHeight - clientHeight;
-      const pct = max <= 0 ? 0 : Math.min(100, (scrollTop / max) * 100);
+      // zen.css sets .viewer-main { overflow: visible }, so the window
+      // is the scroller: the document root owns scrollTop/scrollHeight
+      // and the viewport height is window.innerHeight. A document
+      // shorter than the viewport gives max <= 0 → 0% → opacity 0.
+      const root = document.documentElement;
+      const max = root.scrollHeight - window.innerHeight;
+      const pct = max <= 0 ? 0 : Math.min(100, (root.scrollTop / max) * 100);
       bar.style.width = `${pct}%`;
       bar.style.opacity = pct <= 0 ? '0' : '';
     };
     // Coalesce bursts of scroll events into a single write per frame.
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(apply); };
 
-    container.addEventListener('scroll', onScroll, { passive: true });
+    // The window owns the scroll — a listener on .viewer-main never
+    // fires (its scrollTop/scrollHeight are frozen by overflow: visible).
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     apply();
     return () => {
-      container.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [scrollContainerRef]);
+  }, []);
 
   return (
     <div className="reading-progress">
