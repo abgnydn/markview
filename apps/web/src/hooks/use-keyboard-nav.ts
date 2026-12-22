@@ -12,6 +12,7 @@ export function useKeyboardNav() {
   const toggleFocusMode = useThemeStore((s) => s.toggleFocusMode);
   const increaseFontSize = useThemeStore((s) => s.increaseFontSize);
   const decreaseFontSize = useThemeStore((s) => s.decreaseFontSize);
+  const resetFontSize = useThemeStore((s) => s.resetFontSize);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -42,6 +43,12 @@ export function useKeyboardNav() {
       if ((e.metaKey || e.ctrlKey) && e.key === '-') {
         e.preventDefault();
         decreaseFontSize();
+        return;
+      }
+      // ⌘0 restores the default size, matching browser zoom conventions.
+      if ((e.metaKey || e.ctrlKey) && e.key === '0') {
+        e.preventDefault();
+        resetFontSize();
         return;
       }
 
@@ -78,5 +85,5 @@ export function useKeyboardNav() {
 
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [files, activeFileId, setActiveFile, workspaces, switchWorkspace, toggleFocusMode, increaseFontSize, decreaseFontSize]);
+  }, [files, activeFileId, setActiveFile, workspaces, switchWorkspace, toggleFocusMode, increaseFontSize, decreaseFontSize, resetFontSize]);
 }

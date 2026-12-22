@@ -423,14 +423,50 @@ body.mv-lite .viewer-main::after { display: none !important; }  /* cursor-glow l
 }
 .toolbar-theme-label { font-family: var(--zen-mono) !important; font-size: 10.5px !important; }
 
-/* Font-size readout in the toolbar — quieter, mono. */
+/* Font-size control in the toolbar — quieter, mono. */
 .toolbar-font-size {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 2px;
   font-family: var(--zen-mono) !important;
   font-size: 10.5px !important;
   letter-spacing: 0.14em !important;
   color: var(--zen-fg-faint) !important;
   background: transparent !important;
   padding: 0 8px !important;
+}
+.toolbar-font-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0;
+  line-height: 1;
+  padding: 4px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease;
+}
+.toolbar-font-btn:hover:not(:disabled) {
+  color: var(--zen-fg) !important;
+  background: var(--zen-fg-ghost) !important;
+}
+.toolbar-font-btn:disabled { opacity: 0.35; cursor: default; }
+.toolbar-font-value { min-width: 30px; text-align: center; }
+/* Text-size row inside the ⋮ menu (reachable on touch, where the inline
+   control is hidden). */
+.toolbar-overflow-font {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  color: var(--zen-fg-faint);
+  font-family: var(--zen-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 /* Theme picker dropdown — paper panel, no shadow drop. */
@@ -862,7 +898,11 @@ body.mv-lite .viewer-content::before {
  * ──────────────────────────────────────────────────────────────────────── */
 .markdown-content {
   font-family: var(--zen-serif) !important;
-  font-size: 19px !important;
+  /* The content size is a user setting (theme store, toolbar A−/A+, ⌘/Ctrl
+     +/−). This used to be a fixed 19px !important, which silently defeated
+     the inline var(--content-font-size) style and made those controls do
+     nothing. */
+  font-size: var(--content-font-size, 19px) !important;
   line-height: 1.78 !important;
   letter-spacing: -0.003em !important;
   color: var(--zen-fg) !important;

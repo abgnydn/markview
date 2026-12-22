@@ -19,10 +19,15 @@ type ResolvedTheme = 'dark' | 'light';
  */
 export type Atmosphere = 'none' | 'fuji' | 'wave' | 'snow' | 'fields' | 'rain';
 
+/** Content text size bounds. The default matches the 19px reading design. */
+export const FONT_SIZE_MIN = 12;
+export const FONT_SIZE_MAX = 28;
+export const FONT_SIZE_DEFAULT = 19;
+
 interface ThemeState {
   mode: ThemeMode;
   resolved: ResolvedTheme;
-  fontSize: number; // 12-24
+  fontSize: number; // FONT_SIZE_MIN..FONT_SIZE_MAX
   focusMode: boolean;
   colorScheme: string; // preset id
   atmosphere: Atmosphere;
@@ -30,6 +35,7 @@ interface ThemeState {
   setFontSize: (size: number) => void;
   increaseFontSize: () => void;
   decreaseFontSize: () => void;
+  resetFontSize: () => void;
   toggleFocusMode: () => void;
   setColorScheme: (schemeId: string) => void;
   setAtmosphere: (atmosphere: Atmosphere) => void;
@@ -91,7 +97,7 @@ function withAppearanceTransition(mutate: () => void): void {
 export const useThemeStore = create<ThemeState>((set, get) => ({
   mode: 'system',
   resolved: 'dark',
-  fontSize: 16,
+  fontSize: FONT_SIZE_DEFAULT,
   focusMode: false,
   colorScheme: 'github',
   atmosphere: 'none',
@@ -130,7 +136,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   },
 
   setFontSize: (size) => {
-    const clamped = Math.max(12, Math.min(24, size));
+    const clamped = Math.max(FONT_SIZE_MIN, Math.min(FONT_SIZE_MAX, size));
     applyFontSize(clamped);
     lsSet('markview-font-size', String(clamped));
     set({ fontSize: clamped });
@@ -144,6 +150,10 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   decreaseFontSize: () => {
     const { fontSize, setFontSize } = get();
     setFontSize(fontSize - 1);
+  },
+
+  resetFontSize: () => {
+    get().setFontSize(FONT_SIZE_DEFAULT);
   },
 
   toggleFocusMode: () => {
@@ -170,8 +180,9 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     applyThemePreset(savedScheme, resolved);
 
     const savedSize = lsGet('markview-font-size');
-    const fontSize = savedSize ? parseInt(savedSize, 10) : 16;
-    applyFontSize(fontSize);
+    const parsedSize = savedSize ? parseInt(savedSize, 10) : NaN;
+    const fontSize = Number.isFinite(parsedSize) ? parsedSize : FONT_SIZE_DEFAULT;
+    applyFontSize(Math.max(FONT_SIZE_MIN, Math.min(FONT_SIZE_MAX, fontSize)));
 
     const savedAtmosphere = (lsGet('markview-atmosphere') as Atmosphere | null) || 'none';
     applyAtmosphere(savedAtmosphere);
