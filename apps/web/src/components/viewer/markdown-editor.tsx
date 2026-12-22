@@ -501,7 +501,11 @@ export function MarkdownEditor({
   // The CodeMirror buffer stays live; only the heavy renderer waits ~180ms.
   const [previewText, setPreviewText] = useState(initialText);
   useEffect(() => {
-    const id = window.setTimeout(() => setPreviewText(text), 180);
+    // Big documents cost more per preview render (whole-document parse +
+    // DOM commit), so debounce longer there: a burst of typing must not
+    // queue full-document renders back to back.
+    const delay = text.length > 100_000 ? 500 : text.length > 30_000 ? 300 : 180;
+    const id = window.setTimeout(() => setPreviewText(text), delay);
     return () => window.clearTimeout(id);
   }, [text]);
   const [mode, setMode] = useState<'edit' | 'preview' | 'split'>(() =>
