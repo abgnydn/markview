@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Search, FolderOpen, Plus, Clock, BookOpen, Presentation, Columns2, Edit3, FileCode2, Menu, MoreVertical, Palette, Trash2, Sparkles, FilePlus, Upload, RefreshCw } from 'lucide-react';
 import { isTauri } from '@/lib/tauri/tauri-bridge';
 import { useThemeStore } from '@/stores/theme-store';
+import { FONT_SIZE_MAX, FONT_SIZE_MIN } from '@/stores/theme-store';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import { ExportMenu } from './export-menu';
@@ -25,6 +26,9 @@ interface ToolbarProps {
 
 export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentation, onToggleSplitView, onToggleDiffView, onToggleEditor, onOpenFileBrowser, onOpenAiChat, onGoHome, onToggleSidebar }: ToolbarProps) {
   const fontSize = useThemeStore((s) => s.fontSize);
+  const increaseFontSize = useThemeStore((s) => s.increaseFontSize);
+  const decreaseFontSize = useThemeStore((s) => s.decreaseFontSize);
+  const resetFontSize = useThemeStore((s) => s.resetFontSize);
   const colorScheme = useThemeStore((s) => s.colorScheme);
   const setColorScheme = useThemeStore((s) => s.setColorScheme);
   const workspaces = useWorkspaceStore((s) => s.workspaces);
@@ -206,6 +210,17 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
                     <button className="toolbar-overflow-item" onClick={() => { onAddFiles?.(); setShowOverflow(false); }}>
                       <Upload size={16} /> Upload .md…
                     </button>
+                    {/* Text size lives inline on desktop; on touch the inline
+                        control is hidden, so the ⋮ menu carries it. */}
+                    <div className="toolbar-overflow-font">
+                      <span>Text size</span>
+                      <span className="toolbar-font-size">
+                        <button className="toolbar-font-btn" onClick={decreaseFontSize} disabled={fontSize <= FONT_SIZE_MIN} aria-label="Decrease text size">A−</button>
+                        <span className="toolbar-font-value">{fontSize}px</span>
+                        <button className="toolbar-font-btn" onClick={increaseFontSize} disabled={fontSize >= FONT_SIZE_MAX} aria-label="Increase text size">A+</button>
+                        <button className="toolbar-font-btn" onClick={resetFontSize} aria-label="Reset text size">↺</button>
+                      </span>
+                    </div>
                     <hr className="toolbar-overflow-sep" />
                   </div>
 
@@ -279,7 +294,14 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
           )}
         </div>
 
-        <span className="toolbar-font-size toolbar-desktop-only">{fontSize}px</span>
+        {/* Text size (⌘/Ctrl +/−): the controls the toolbar readout always
+            implied. The readout used to show a size that nothing could
+            change and that zen.css ignored anyway. */}
+        <span className="toolbar-font-size toolbar-desktop-only">
+          <button className="toolbar-font-btn" onClick={decreaseFontSize} disabled={fontSize <= FONT_SIZE_MIN} title="Smaller text (⌘−)" aria-label="Decrease text size">A−</button>
+          <span className="toolbar-font-value" title="Text size (⌘+ / ⌘−, ⌘0 to reset)">{fontSize}px</span>
+          <button className="toolbar-font-btn" onClick={increaseFontSize} disabled={fontSize >= FONT_SIZE_MAX} title="Bigger text (⌘+)" aria-label="Increase text size">A+</button>
+        </span>
       </div>
       </header>
       <ConfirmDialog
