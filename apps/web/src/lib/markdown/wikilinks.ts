@@ -12,6 +12,8 @@
 const WIKILINK = /\[\[([^\]\n|]+?)(?:\|([^\]\n]+))?\]\]/g;
 
 export function expandWikilinks(source: string): string {
+  // Nothing to expand → skip the code-aware segmentation of the whole doc.
+  if (!source.includes('[[')) return source;
   const segments = source.split(/(```[\s\S]*?```|`[^`\n]+`)/g);
   return segments
     .map((seg, i) => {

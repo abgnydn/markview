@@ -592,6 +592,15 @@ html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content::before {
 html:not(.dark):not([data-theme='dark'])[data-atmosphere]:not([data-atmosphere='none']) .viewer-content::before {
   opacity: 0.94;
 }
+/* Lite: this scrim spans the entire scrolling column, so its backdrop blur
+   is re-sampled for every tile that scrolls into view (and again on the
+   way back) — the painting behind the paper visibly "regenerates" on a
+   fast flick. The scrim is already 0.92 opaque; dropping the blur in lite
+   is imperceptible and makes the paper truly static. */
+body.mv-lite html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content::before {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 
 /* Defensive text-shadow on body text when an atmosphere is on — even if
    the painting briefly highlights through the scrim edge, characters

@@ -50,9 +50,35 @@ import { usePolishEffects } from '@/hooks/use-polish-effects';
 import { useTextFragmentShare } from '@/hooks/use-text-fragment-share';
 import { Upload } from 'lucide-react';
 
+// The markdown punctuation the reading-stats count has always ignored.
+const STATS_SKIP = new Set([35, 42, 96, 91, 93, 40, 41, 62, 45]); // # * ` [ ] ( ) > -
+const STATS_UNICODE_SPACE = /\s/;
+
+/**
+ * Words + reading minutes in one pass.
+ *
+ * The previous implementation stripped punctuation with a regex and then
+ * `split(/\s+/)`: for a 400 KB note that allocates ~60k strings on every
+ * keystroke (the toolbar stats recompute per content change). Scanning the
+ * string counts the same words with zero allocations.
+ */
 function calculateReadingStats(content: string) {
-  const text = content.replace(/[#*`\[\]()>-]/g, '').trim();
-  const words = text.split(/\s+/).filter(Boolean).length;
+  let words = 0;
+  let inWord = false;
+  for (let i = 0; i < content.length; i++) {
+    const c = content.charCodeAt(i);
+    const isSpace = c < 128
+      ? c === 32 || (c >= 9 && c <= 13)
+      : STATS_UNICODE_SPACE.test(content[i]);
+    if (isSpace) {
+      inWord = false;
+    } else if (!STATS_SKIP.has(c) && !inWord) {
+      // Stripped punctuation neither starts nor ends a word — it is as if
+      // the character were removed, matching the old replace-based count.
+      inWord = true;
+      words++;
+    }
+  }
   const minutes = Math.max(1, Math.ceil(words / 230));
   return { words, minutes };
 }

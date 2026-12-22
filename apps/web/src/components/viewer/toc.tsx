@@ -33,6 +33,13 @@ export function TableOfContents({ headings, scrollContainerRef }: TocProps) {
     // listen on both; only one fires per scroll.
     const container = scrollContainerRef?.current;
 
+    // Resolve once: getElementById per heading per frame was O(headings)
+    // DOM lookups on every scroll frame of a long document. Pairs keep
+    // document order, which is what makes the binary search below valid.
+    const pairs = headings
+      .map((h) => ({ id: h.id, el: document.getElementById(h.id) }))
+      .filter((p): p is { id: string; el: HTMLElement } => p.el !== null);
+
     let raf = 0;
     const recompute = () => {
       raf = 0;
@@ -42,12 +49,20 @@ export function TableOfContents({ headings, scrollContainerRef }: TocProps) {
       const triggerY = window.innerHeight * 0.28;
 
       let active = headings[0]?.id ?? '';
-      for (const h of headings) {
-        const el = document.getElementById(h.id);
-        if (!el) continue;
-        const elTop = el.getBoundingClientRect().top;
-        if (elTop <= triggerY) active = h.id;
-        else break;
+      // Heading tops are monotonically non-decreasing in document order:
+      // binary-search the last heading above the trigger line instead of
+      // reading every rect (hundreds of forced layout reads per frame on
+      // a large doc).
+      let lo = 0;
+      let hi = pairs.length - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (pairs[mid].el.getBoundingClientRect().top <= triggerY) {
+          active = pairs[mid].id;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
       }
       setActiveId((prev) => (prev === active ? prev : active));
     };
@@ -86,18 +101,15 @@ export function TableOfContents({ headings, scrollContainerRef }: TocProps) {
     (id: string) => {
       const el = document.getElementById(id);
       if (!el) return;
-      const container = scrollContainerRef?.current;
-      if (container) {
-        const elRect = el.getBoundingClientRect();
-        const containerRect = container.getBoundingClientRect();
-        const offset = elRect.top - containerRect.top + container.scrollTop - 24;
-        container.scrollTo({ top: offset, behavior: 'smooth' });
-      } else {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      // scrollIntoView, not a rect-derived offset: long documents use
+      // content-visibility, so an offscreen heading's rect is only an
+      // estimate and offset math from it lands in the wrong place. The
+      // browser forces the target to lay out and scrolls to its real
+      // position; scroll-margin-top in zen.css keeps it below the edge.
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       setActiveId(id);
     },
-    [scrollContainerRef],
+    [],
   );
 
   if (headings.length === 0) {

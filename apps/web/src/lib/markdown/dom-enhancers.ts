@@ -43,13 +43,20 @@ function resolveAssets(root: HTMLElement): Cleanup {
 
 // ── Paragraph scroll-reveal ─────────────────────────────────────────────
 function revealOnScroll(root: HTMLElement): Cleanup {
-  if (typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    root.querySelectorAll('p,li,blockquote,pre,table')
-        .forEach((el) => el.classList.add('mv-revealed'));
+  const targets = root.querySelectorAll('p,li,blockquote,pre,table');
+  // Lite is a fully static scene: no settle animation on entry. Animating
+  // each block as it scrolls in gives the compositor a fresh layer per
+  // block during a fast flick, which is exactly the "paper rebuilding"
+  // look lite is supposed to avoid.
+  if (document.body.classList.contains('mv-lite')) {
+    targets.forEach((el) => el.classList.add('mv-revealed'));
     return;
   }
-  const targets = root.querySelectorAll('p,li,blockquote,pre,table');
+  if (typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    targets.forEach((el) => el.classList.add('mv-revealed'));
+    return;
+  }
   if (!('IntersectionObserver' in window) || targets.length === 0) {
     targets.forEach((el) => el.classList.add('mv-revealed'));
     return;

@@ -341,6 +341,8 @@ interface MathExtract {
 
 function extractMath(content: string): MathExtract {
   const blocks: MathExtract['blocks'] = [];
+  // No dollar sign → no math, and the segmentation below is pure overhead.
+  if (!content.includes('$')) return { content, blocks };
   let counter = 0;
 
   // Split on fenced and inline code so we don't pull math out of code samples
