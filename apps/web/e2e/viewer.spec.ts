@@ -58,18 +58,29 @@ test.describe('File Upload & Workspace', () => {
     await expect(page.locator('.viewer-filename')).toContainText('test');
   });
 
-  test('plain notes skip the Shiki highlighter', async ({ page }) => {
+  test('plain notes skip the Shiki highlighter and raw-HTML parser', async ({ page }) => {
     // A note with no code fences must not pull in shiki/core, the regex
-    // engine or the theme chunks in the render worker (~150 KB of JS and
-    // several hundred ms before the first paragraph).
+    // engine or the theme chunks in the render worker (~165 KB of JS), and
+    // a note with no raw HTML must not pull in rehype-raw/parse5 (~165 KB).
     const requested: string[] = [];
     page.context().on('request', (req) => requested.push(req.url()));
     await page.goto('/');
     await uploadFile(page, 'plain.md', '# Plain\n\nOnly prose, no code fences.\n\n- one\n- two\n');
     await expect(page.locator('.markdown-content p').first()).toContainText('Only prose');
     await expect(page.locator('.markdown-content h1 .mv-heading-anchor')).toHaveCount(1);
-    const highlighter = requested.filter((u) => /shiki|engine-javascript|github-dark|github-light/i.test(u));
-    expect(highlighter).toEqual([]);
+    const heavy = requested.filter((u) => /shiki|engine-javascript|github-dark|github-light|rehype-raw|parse5/i.test(u));
+    expect(heavy).toEqual([]);
+  });
+
+  test('raw HTML renders through the lazy parser and stays sanitized', async ({ page }) => {
+    const requested: string[] = [];
+    page.context().on('request', (req) => requested.push(req.url()));
+    await page.goto('/');
+    await uploadFile(page, 'raw.md', '# Raw\n\nhello <em>there</em> <script>alert(1)</script>\n');
+    await expect(page.locator('.markdown-content em').first()).toContainText('there');
+    await expect(page.locator('.markdown-content script')).toHaveCount(0);
+    await expect(page.locator('.markdown-content')).not.toContainText('alert(1)');
+    expect(requested.some((u) => /rehype-raw/i.test(u))).toBe(true);
   });
 });
 
