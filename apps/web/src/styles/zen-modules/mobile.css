@@ -170,9 +170,11 @@
       max(5vw, env(safe-area-inset-left, 0px)) !important;
   }
 
-  /* Scale typography down a notch for narrow columns. */
+  /* Content size follows the user's text-size setting (theme store sets
+     --content-font-size on <html>). This used to hard-code 17px !important,
+     which silently overrode the setting everywhere on phones. */
   .markdown-content {
-    font-size: 17px !important;
+    font-size: var(--content-font-size, 19px) !important;
     line-height: 1.72 !important;
   }
   .markdown-content h1 {

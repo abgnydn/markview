@@ -1659,8 +1659,8 @@ html[data-atmosphere]:not([data-atmosphere='none']) .markdown-content h2 { borde
 
 /* ── Mobile / responsive ──────────────────────────────────────── */
 @media (max-width: 640px) {
-  /* (77) Larger reading on small screens, tighter padding. */
-  html[data-atmosphere]:not([data-atmosphere='none']) .markdown-content { font-size: 17px !important; }
+  /* (77) Reading size on small screens follows the user's text-size setting. */
+  html[data-atmosphere]:not([data-atmosphere='none']) .markdown-content { font-size: var(--content-font-size, 19px) !important; }
   /* (78) Paper hugs the viewport with a slim margin. */
   html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content { padding-left: 6vw !important; padding-right: 6vw !important; }
   /* (79) Fewer ambient creatures on small screens (perf). */
