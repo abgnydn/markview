@@ -438,3 +438,47 @@ test.describe('Loading Skeletons', () => {
     await expect(toc).toContainText('Heading 1', { timeout: 10000 });
   });
 });
+
+test.describe('Mobile text size', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('text-size setting scales rendered markdown on phones', async ({ page }) => {
+    // mobile.css used to hard-code .markdown-content { font-size: 17px
+    // !important }, silently overriding the user's text-size setting on
+    // every phone. The prose size must follow --content-font-size and the
+    // ⋮ menu's A+/A− controls must change it.
+    await page.goto('/');
+    // Not uploadFile(): the shared helper hovers .zen-zone-top to reveal the
+    // toolbar, and the edge zones are display:none on phones.
+    await page.waitForSelector('.ed-landing', { timeout: 15000 });
+    await page.evaluate(() => {
+      const dt = new DataTransfer();
+      dt.items.add(new File(['# Phone\n\nSome body text that should scale.\n'], 'phone.md', { type: 'text/markdown' }));
+      document.querySelector('.ed-landing')?.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    });
+    await page.waitForSelector('.markdown-content p', { timeout: 30000 });
+    await expect(page.locator('.markdown-content p').first()).toContainText('Some body text');
+    const fontSize = () => page.locator('.markdown-content').first().evaluate(
+      (el) => getComputedStyle(el).fontSize,
+    );
+    await expect.poll(fontSize).toBe('19px');
+
+    // With an atmosphere active at phone width the rule in zen.css used to
+    // pin .markdown-content to 17px !important (higher specificity) — the
+    // setting silently did nothing there either.
+    await page.evaluate(() => document.documentElement.setAttribute('data-atmosphere', 'fuji'));
+    await expect.poll(fontSize).toBe('19px');
+    await page.evaluate(() => document.documentElement.setAttribute('data-atmosphere', 'none'));
+
+    await page.locator('button[title="More actions"]').click();
+    const plus = page.locator('.toolbar-overflow-font button[aria-label="Increase text size"]');
+    await expect(plus).toBeVisible();
+    await plus.click();
+    await plus.click();
+    await expect.poll(fontSize).toBe('21px');
+    await page.evaluate(() => document.documentElement.setAttribute('data-atmosphere', 'fuji'));
+    await expect.poll(fontSize).toBe('21px');
+    await page.locator('.toolbar-overflow-font button[aria-label="Decrease text size"]').click();
+    await expect.poll(fontSize).toBe('20px');
+  });
+});
