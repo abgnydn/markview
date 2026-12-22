@@ -13,6 +13,12 @@ import { cacheKeyFor, readRenderCache, writeRenderCache } from '@/lib/markdown/r
 import type { createHighlighterCore } from 'shiki/core';
 import type MermaidDefault from 'mermaid';
 
+// From this size on, the document is long enough that laying out every
+// offscreen block eagerly is the dominant open cost: the reader gets
+// `content-visibility: auto` (see zen.css) so the browser only lays out
+// blocks near the viewport. Short notes keep full eager layout.
+const LONG_DOC_CHARS = 32_768;
+
 interface MarkdownRendererProps {
   content: string;
   onHeadingsChange?: (headings: TocHeading[]) => void;
@@ -399,19 +405,29 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
         });
         if (cancelled) return;
 
-        // Ensure shiki is loaded (fails gracefully in extension context)
-        await ensureShiki();
-        if (cancelled) return;
+        // Only prose? Then there is nothing to highlight and no grammar to
+        // fetch: skip the Shiki import entirely. Loading the highlighter and
+        // its themes for a document with zero code fences used to be pure
+        // overhead on every prose file (and on phones the dynamic import +
+        // theme parse is a visible part of opening a note). Mermaid blocks
+        // are excluded on purpose — they are rendered by Mermaid below.
+        const hasCodeBlocks = /<code class="language-(?!mermaid)[\w+#-]+">/.test(rawHtml);
+        let highlighted = rawHtml;
+        if (hasCodeBlocks) {
+          // Ensure shiki is loaded (fails gracefully in extension context)
+          await ensureShiki();
+          if (cancelled) return;
 
-        // Yield to browser before heavy sync work (prevents INP violations)
-        await yieldToMain();
-        if (cancelled) return;
+          // Yield to browser before heavy sync work (prevents INP violations)
+          await yieldToMain();
+          if (cancelled) return;
 
-        // Fetch any grammars this document needs, then highlight (sync,
-        // CPU-heavy).
-        await loadShikiLangs(rawHtml);
-        if (cancelled) return;
-        const highlighted = highlightHtml(rawHtml, renderTheme);
+          // Fetch any grammars this document needs, then highlight (sync,
+          // CPU-heavy).
+          await loadShikiLangs(rawHtml);
+          if (cancelled) return;
+          highlighted = highlightHtml(rawHtml, renderTheme);
+        }
 
         // Yield again before mermaid rendering
         await yieldToMain();
@@ -737,7 +753,11 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
   }, []);
 
   return (
-    <div className="markdown-content" ref={contentRef} style={{ fontSize: 'var(--content-font-size, 16px)' }}>
+    <div
+      className={`markdown-content${content.length >= LONG_DOC_CHARS ? ' mv-long-doc' : ''}`}
+      ref={contentRef}
+      style={{ fontSize: 'var(--content-font-size, 16px)' }}
+    >
       {/* SECURITY: html is sanitized via rehype-sanitize in the rendering pipeline */}
       <div dangerouslySetInnerHTML={{ __html: html }} />
     </div>
