@@ -3390,17 +3390,30 @@ body::after {
 /* #18 Hover-paragraph dim — when hovering inside the content column,
    siblings dim subtly so the hovered paragraph reads as the "focus."
    Gentler than the first pass (0.55 → 0.78); doesn't make the page
-   feel half-on. */
+   feel half-on.
+   The bulk opacity change must SNAP, not transition: an opacity transition
+   on these selectors starts one transition per p/li/blockquote (hundreds
+   on a long note) on every enter/leave of the column and stalls frames.
+   The transform part mirrors the scroll-reveal rule (#3) so its settle
+   keeps animating; only the focused element keeps an opacity transition
+   (the focus fade). Keep the transform values in sync with #3. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .markdown-content:hover p,
   .markdown-content:hover li,
   .markdown-content:hover blockquote {
-    transition: opacity 380ms ease;
+    transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
     opacity: 0.78;
+  }
+  .markdown-content:not(:hover) p,
+  .markdown-content:not(:hover) li,
+  .markdown-content:not(:hover) blockquote {
+    transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .markdown-content:hover p:hover,
   .markdown-content:hover li:hover,
   .markdown-content:hover blockquote:hover {
+    transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+                opacity 380ms ease;
     opacity: 1;
   }
 }
