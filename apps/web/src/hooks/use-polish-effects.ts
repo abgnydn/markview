@@ -83,12 +83,11 @@ export function usePolishEffects(): void {
         }, 280);
       }
     };
-    // Also listen on the viewer-main scroller (the actual scroll container).
-    const main = document.querySelector('.viewer-main');
-    const targets: (Window | Element)[] = main ? [window, main] : [window];
-    targets.forEach((t) => t.addEventListener('scroll', onScroll, { passive: true }));
+    // The window owns the scroll (zen.css: .viewer-main is overflow:
+    // visible), so only a window listener can ever fire here.
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      targets.forEach((t) => t.removeEventListener('scroll', onScroll));
+      window.removeEventListener('scroll', onScroll);
       if (clearTimer !== null) window.clearTimeout(clearTimer);
       document.body.classList.remove('mv-fast-scroll');
     };

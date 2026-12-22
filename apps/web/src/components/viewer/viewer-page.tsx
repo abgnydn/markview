@@ -287,9 +287,19 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
 
   const contentRef = useRef<HTMLDivElement>(null);
 
-  // Scroll to top whenever the active file changes
+  // Scroll to top whenever the active file changes. zen.css makes
+  // .viewer-main overflow: visible, so the WINDOW is the scroller and
+  // the reset must go through it. Reconciled with the store's per-file
+  // scroll memory (N16): the store restores the saved position on a
+  // double-rAF after the commit, so when a saved position exists we
+  // leave the window alone and let that restore win; with no saved
+  // position this opens the file at top (the store's default, too).
   React.useEffect(() => {
-    if (contentRef.current) contentRef.current.scrollTop = 0;
+    let saved = 0;
+    try {
+      saved = parseInt(localStorage.getItem(`mv-scroll-${activeFileId}`) || '0', 10) || 0;
+    } catch { /* ignore */ }
+    if (!saved) window.scrollTo({ top: 0, behavior: 'instant' });
   }, [activeFileId]);
 
   // P opens presentation mode — the toolbar tooltip has always advertised
@@ -500,7 +510,7 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
           />
         )}
         <main className="viewer-main" ref={contentRef}>
-          <ReadingProgress scrollContainerRef={contentRef} />
+          <ReadingProgress />
           <div className="viewer-content">
             <Breadcrumbs filepath={displayFilename} />
             <div className="viewer-file-header">

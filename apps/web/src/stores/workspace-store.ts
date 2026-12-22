@@ -361,15 +361,14 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   // Falls back to a normal set() on browsers without the API.
   //
   // N16 — per-file scroll memory. Before swapping, snapshot the
-  // outgoing file's scrollTop to localStorage; after the commit, fade
-  // in at the incoming file's saved position (or 0).
+  // outgoing file's window scroll to localStorage; after the commit,
+  // fade in at the incoming file's saved position (or top).
+  // zen.css makes .viewer-main overflow: visible, so the WINDOW is the
+  // scroller — .viewer-main.scrollTop is pinned at 0 and useless here.
   setActiveFile: async (fileId) => {
     const outgoingId = get().activeFileId;
-    const main = typeof document !== 'undefined'
-      ? document.querySelector<HTMLElement>('.viewer-main')
-      : null;
-    if (outgoingId && main && typeof localStorage !== 'undefined') {
-      try { localStorage.setItem(`mv-scroll-${outgoingId}`, String(main.scrollTop)); } catch { /* ignore */ }
+    if (outgoingId && typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+      try { localStorage.setItem(`mv-scroll-${outgoingId}`, String(window.scrollY)); } catch { /* ignore */ }
     }
     const token = ++fileSwitchToken;
     const dbFile = await db.files.get(fileId);
@@ -399,12 +398,13 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       commit();
     }
     // Restore scroll on next frames once new content has rendered.
+    // behavior: 'instant' — html { scroll-behavior: smooth } would
+    // otherwise animate the jump across the whole file swap.
     if (typeof window !== 'undefined') {
       let saved: number = 0;
       try { saved = parseInt(localStorage.getItem(`mv-scroll-${fileId}`) || '0', 10) || 0; } catch { /* ignore */ }
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        const m = document.querySelector<HTMLElement>('.viewer-main');
-        if (m) m.scrollTop = saved;
+        window.scrollTo({ top: saved, behavior: 'instant' });
       }));
     }
   },

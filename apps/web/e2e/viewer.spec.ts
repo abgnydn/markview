@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures';
-import { uploadFile, clickOverflowItem } from './helpers';
+import { uploadFile, uploadMultipleFiles, clickOverflowItem } from './helpers';
 
 
 const testMarkdown = `---
@@ -81,6 +81,49 @@ test.describe('File Upload & Workspace', () => {
     await expect(page.locator('.markdown-content script')).toHaveCount(0);
     await expect(page.locator('.markdown-content')).not.toContainText('alert(1)');
     expect(requested.some((u) => /rehype-raw/i.test(u))).toBe(true);
+  });
+});
+
+test.describe('Scroll ownership (window scroller)', () => {
+  test('reading progress tracks the window and per-file scroll position is restored', async ({ page }) => {
+    const longDoc = (name: string) => Array.from(
+      { length: 80 },
+      (_, i) => `## ${name} ${i}\n\n${name} paragraph ${i} lorem ipsum dolor sit amet consectetur.\n\n`,
+    ).join('');
+    await page.goto('/');
+    await uploadMultipleFiles(page, [
+      { name: 'alpha.md', content: longDoc('Alpha') },
+      { name: 'beta.md', content: longDoc('Beta') },
+    ]);
+    await expect(page.locator('.markdown-content p').first()).toContainText('Alpha paragraph 0');
+
+    // zen.css makes .viewer-main overflow: visible — the WINDOW scrolls.
+    await page.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' }));
+    await expect.poll(async () => page.evaluate(() => Math.round(window.scrollY))).toBe(1200);
+    const barWidth = () => page.locator('.reading-progress-bar').evaluate(
+      (el) => parseFloat((el as HTMLElement).style.width) || 0,
+    );
+    // Pre-fix this stayed at 0% forever (listener was on .viewer-main).
+    await expect.poll(barWidth, { timeout: 3000 }).toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.querySelector<HTMLElement>('.viewer-main')!.scrollTop)).toBe(0);
+
+    const goTo = async (name: string) => {
+      await page.keyboard.press('ControlOrMeta+p');
+      await expect(page.locator('.mv-palette-overlay')).toBeVisible({ timeout: 5000 });
+      await page.locator('.mv-palette-input').fill('Go to');
+      await page.locator('.mv-palette-item', { hasText: new RegExp(`Go to · ${name}`) }).last().click();
+      await expect(page.locator('.mv-palette-overlay')).not.toBeVisible({ timeout: 5000 });
+    };
+
+    // beta was never visited: opens at the top (pre-fix the old offset stuck).
+    await goTo('beta');
+    await expect(page.locator('.markdown-content p').first()).toContainText('Beta paragraph 0');
+    await expect.poll(async () => page.evaluate(() => Math.round(window.scrollY)), { timeout: 3000 }).toBe(0);
+
+    // alpha's position was remembered (pre-fix it was snapshotted as 0).
+    await goTo('alpha');
+    await expect(page.locator('.markdown-content p').first()).toContainText('Alpha paragraph 0');
+    await expect.poll(async () => page.evaluate(() => Math.round(window.scrollY)), { timeout: 3000 }).toBeGreaterThanOrEqual(1150);
   });
 });
 
