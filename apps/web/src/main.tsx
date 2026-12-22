@@ -11,8 +11,10 @@ initTimeOfDayTint();
 void initTauriBridge();
 
 import "./app/globals.css";
-// KaTeX base styles — required for math glyph positioning to work.
-import "katex/dist/katex.min.css";
+// KaTeX base styles are NOT imported here: the worker returns KaTeX markup
+// only for documents that contain math, and MarkdownRenderer loads
+// katex.min.css on demand then. Most notes never touch it, so the entry CSS
+// stays ~23 KB smaller.
 // Zen layer — loaded AFTER globals so the override wins. Makes the
 // editor feel like brain space: vanishing chrome, serif body, paper bg.
 import "./styles/zen.css";

@@ -55,18 +55,17 @@ async function ensureMermaid() {
 }
 
 /**
- * Warm the lazily-loaded render engines once, on idle.
+ * Warm the render worker once, on idle.
  *
- * Mermaid and KaTeX are each fetched the first time a document actually uses
- * them. That keeps the initial bundle small, but it also meant every *first*
- * of a kind stalled mid-navigation: opening math.md downloaded KaTeX, then
- * moving to diagrams.md downloaded Mermaid, so switching files visibly
- * waited. The engines are singletons, so paying for them once in the
- * background makes every later switch instant. (Shiki now lives in the
- * render worker; warming that worker covers it.)
- *
- * Deliberately off the critical path: it runs only after a document has
- * already rendered, and only when the browser reports itself idle.
+ * Only the worker is warmed: it handles the markdown parse, Shiki
+ * highlighting and KaTeX, and its chunk has to be fetched with the first
+ * render anyway. Mermaid and KaTeX used to be warmed here too, "just in
+ * case" — but that pulled ~780 KB of JS (Mermaid's full chunk graph plus
+ * KaTeX) into every session, including plain prose notes, and executed
+ * Mermaid on the main thread exactly when the reader started reading. On a
+ * phone that was a visible hitch for a feature most notes never touch.
+ * Both now load only when a document actually contains a diagram or math
+ * (the prose paints first and Mermaid fills in when ready).
  */
 let warmed = false;
 export function warmRenderAssets(): void {
@@ -78,9 +77,21 @@ export function warmRenderAssets(): void {
       : (cb) => { window.setTimeout(cb, 1500); };
   idle(() => {
     warmRenderWorker();
-    void ensureMermaid().catch(() => {});
-    void import('katex').catch(() => {});
   });
+}
+
+/**
+ * Load KaTeX's stylesheet the first time a document actually contains math.
+ *
+ * It used to be imported from main.tsx, so every visitor downloaded and
+ * parsed it as part of the initial CSS even though most notes have no
+ * formulas. The worker hands back KaTeX markup; we await the stylesheet
+ * before committing that HTML so math never paints unstyled.
+ */
+let katexCssPromise: Promise<unknown> | null = null;
+function ensureKatexCss(): Promise<unknown> {
+  if (!katexCssPromise) katexCssPromise = import('katex/dist/katex.min.css');
+  return katexCssPromise;
 }
 
 /** Yield to the browser to prevent long-task INP violations */
@@ -303,6 +314,13 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
           pluginLangs: usePluginStore.getState().getAll().map((p) => p.id),
         });
         if (rawHtml === null || cancelled) return;
+        // KaTeX's stylesheet is not in the initial CSS bundle (most notes
+        // have no math). Fetch it the first time a document needs it,
+        // before the markup is committed, so math never paints unstyled.
+        if (rawHtml.includes('class="katex')) {
+          await ensureKatexCss().catch(() => {});
+          if (cancelled) return;
+        }
         const highlighted = renderPluginCodeBlocks(rawHtml, renderTheme);
 
         // Yield again before mermaid rendering
