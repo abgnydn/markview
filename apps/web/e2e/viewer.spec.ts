@@ -58,7 +58,19 @@ test.describe('File Upload & Workspace', () => {
     await expect(page.locator('.viewer-filename')).toContainText('test');
   });
 
-
+  test('plain notes skip the Shiki highlighter', async ({ page }) => {
+    // A note with no code fences must not pull in shiki/core, the regex
+    // engine or the theme chunks in the render worker (~150 KB of JS and
+    // several hundred ms before the first paragraph).
+    const requested: string[] = [];
+    page.context().on('request', (req) => requested.push(req.url()));
+    await page.goto('/');
+    await uploadFile(page, 'plain.md', '# Plain\n\nOnly prose, no code fences.\n\n- one\n- two\n');
+    await expect(page.locator('.markdown-content p').first()).toContainText('Only prose');
+    await expect(page.locator('.markdown-content h1 .mv-heading-anchor')).toHaveCount(1);
+    const highlighter = requested.filter((u) => /shiki|engine-javascript|github-dark|github-light/i.test(u));
+    expect(highlighter).toEqual([]);
+  });
 });
 
 test.describe('Markdown Rendering', () => {
@@ -119,6 +131,9 @@ test.describe('Markdown Rendering', () => {
 
   test('renders code block with syntax highlighting', async ({ page }) => {
     await expect(page.locator('.markdown-content pre').first()).toBeVisible();
+    // Shiki output — not just a plain <pre>. A javascript fence is in the
+    // fixture, so the worker's highlighter must have run.
+    await expect(page.locator('.markdown-content pre.shiki').first()).toBeVisible();
   });
 
   test('renders table', async ({ page }) => {
@@ -169,6 +184,29 @@ test.describe('Productivity Tools', () => {
 
   test('shows toolbar with action buttons', async ({ page }) => {
     await expect(page.locator('.toolbar')).toBeVisible();
+  });
+
+  test('mini-map samples only while the right rail is shown', async ({ page }) => {
+    // The rail is invisible (opacity 0) until the right-edge zone is
+    // hovered. Sampling the whole document while hidden wasted a layout
+    // read per block on every open; the canvas must stay untouched until
+    // the rail is actually revealed.
+    const countPixels = async () => {
+      const canvas = page.locator('.mv-mini-map-canvas');
+      return canvas.evaluate((el) => {
+        const c = el as HTMLCanvasElement;
+        const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i = 3; i < d.length; i += 4) if (d[i] !== 0) n += 1;
+        return n;
+      });
+    };
+    await expect(page.locator('.mv-mini-map-canvas')).toHaveCount(1);
+    expect(await countPixels()).toBe(0);
+    const zone = await page.locator('.zen-zone-right').boundingBox();
+    expect(zone).not.toBeNull();
+    await page.mouse.move(zone!.x + zone!.width / 2, zone!.y + zone!.height / 2);
+    await expect.poll(countPixels, { timeout: 5000 }).toBeGreaterThan(0);
   });
 
   test('search dialog opens with keyboard shortcut', async ({ page }) => {
