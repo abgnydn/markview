@@ -50,10 +50,60 @@ async function seedAtmosphere(page: Page, options: { full?: boolean } = {}) {
   }, options.full === true);
 }
 
-test.describe('atmosphere graphics on touch-only phones', () => {
+test.describe('atmosphere graphics on phones', () => {
   test.use({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: 'dark',
+    reducedMotion: 'no-preference',
+  });
+
+  test('skips the painting: no artwork or audio fetch, WebGL or model download', async ({ page, baseURL }) => {
+    if (!baseURL) throw new Error('baseURL is required');
+    const observed = observePage(page, new URL(baseURL).origin);
+    const atmosphereRequests: string[] = [];
+    page.on('request', request => {
+      try {
+        if (new URL(request.url()).pathname.startsWith('/atmospheres/')) {
+          atmosphereRequests.push(request.url());
+        }
+      } catch {
+        // Ignore non-URL request identifiers.
+      }
+    });
+    await seedAtmosphere(page);
+
+    await page.goto('/');
+    await page.getByRole('button', { name: /open editor/i }).first().click();
+    await expect(page.locator('.viewer-main')).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('html')).toHaveAttribute('data-atmosphere', 'fuji');
+
+    // At phone widths the reading paper spans the viewport, so the painting
+    // is intentionally not mounted (viewer-page.tsx): no artwork or ambient
+    // audio under /atmospheres/ and no WebGL context should be created.
+    await expect(page.locator('.atmosphere-painting')).toHaveCount(0);
+    await expect(page.locator('.atmosphere')).toHaveCount(0);
+
+    // Give timers, lazy imports, and any model warm-up a chance to escape.
+    await page.waitForTimeout(3000);
+    const webglCalls = await page.evaluate(() => (
+      window as unknown as { __mvWebglCalls?: number }
+    ).__mvWebglCalls ?? -1);
+    expect(webglCalls).toBe(0);
+    expect(atmosphereRequests).toEqual([]);
+    expect(observed.externalRequests).toEqual([]);
+    expect(observed.errors).toEqual([]);
+  });
+});
+
+// Phone widths (<=768px) no longer mount PaintingAtmosphere, so the touch-only
+// lite/full rendering paths are exercised on a tablet-width touch device.
+test.describe('atmosphere graphics on touch-only tablets', () => {
+  test.use({
+    viewport: { width: 1024, height: 768 },
+    deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
     colorScheme: 'dark',
