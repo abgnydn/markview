@@ -1,0 +1,6 @@
+// Optional Windows-only optimization. Merge this top-level key into the
+// target project's opencode.jsonc (project-scoped), not global config.
+// Read docs/model-routing/WINDOWS_SHELL.md first and make commands cmd-ready.
+{
+  "shell": "C:\\Windows\\System32\\cmd.exe"
+}
