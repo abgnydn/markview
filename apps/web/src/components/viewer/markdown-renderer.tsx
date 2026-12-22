@@ -7,7 +7,7 @@ import { expandWikilinks } from '@/lib/markdown/wikilinks';
 import { useThemeStore } from '@/stores/theme-store';
 import { usePluginStore } from '@/lib/plugins/plugin-registry';
 import '@/lib/plugins/embed-plugin';
-import { DOM_ENHANCERS } from '@/lib/markdown/dom-enhancers';
+import { DOM_ENHANCERS, DOM_ENHANCERS_PREVIEW } from '@/lib/markdown/dom-enhancers';
 import { cacheKeyFor, readRenderCache, writeRenderCache } from '@/lib/markdown/render-cache';
 import { renderMarkdownOffThread, warmRenderWorker } from '@/lib/markdown/render-client';
 // Type-only import — erased at compile time, so mermaid stays lazy.
@@ -41,6 +41,10 @@ interface MarkdownRendererProps {
   onToggleTask?: (index: number, checked: boolean) => void;
   /** Resolve `![[note]]` / `![[note#heading]]` transclusions to markdown. */
   resolveTransclusion?: TranscludeResolver;
+  /** `preview` is the live editor pane: skip the scroll-reveal observer
+      (its CSS already disables the reveal, and the preview re-renders its
+      whole HTML on every debounced keystroke). */
+  variant?: 'reader' | 'preview';
 }
 
 
@@ -259,7 +263,7 @@ async function renderMermaidInHtml(html: string, theme: 'dark' | 'light'): Promi
   return html;
 }
 
-export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, onNavigateToFile, workspaceFiles, onToggleTask, resolveTransclusion }: MarkdownRendererProps) {
+export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, onNavigateToFile, workspaceFiles, onToggleTask, resolveTransclusion, variant = 'reader' }: MarkdownRendererProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   // Identifies this renderer's requests in the shared markdown worker, so
   // one instance's re-render never supersedes another's.
@@ -616,11 +620,12 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
   useEffect(() => {
     const root = contentRef.current;
     if (!root) return;
-    const cleanups = DOM_ENHANCERS
+    const enhancers = variant === 'preview' ? DOM_ENHANCERS_PREVIEW : DOM_ENHANCERS;
+    const cleanups = enhancers
       .map((fn) => fn(root))
       .filter((c): c is () => void => typeof c === 'function');
     return () => cleanups.forEach((c) => c());
-  }, [html]);
+  }, [html, variant]);
 
   // Interactive task lists — report each toggle by its document-order index
   // so the host can flip the matching `- [ ]` / `- [x]` line in the source.

@@ -269,6 +269,20 @@ test.describe('Productivity Tools', () => {
     await expect(page.locator('.editor-overlay')).toBeVisible({ timeout: 5000 });
     await page.keyboard.press('Escape');
   });
+
+  test('editor preview skips the scroll-reveal observer', async ({ page }) => {
+    // The live preview re-renders its whole HTML on every debounced keystroke
+    // and its CSS disables the reveal, so observing every block would be
+    // O(blocks) work per commit with no visual effect: no block may get the
+    // .mv-revealed class there (the reader view still does).
+    await clickOverflowItem(page, 'Edit file');
+    await expect(page.locator('.editor-overlay')).toBeVisible({ timeout: 5000 });
+    const preview = page.locator('.editor-preview-content .markdown-content');
+    await expect(preview.locator('p').first()).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(600);
+    await expect(preview.locator('.mv-revealed')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+  });
 });
 
 const mermaidMarkdown = `# Diagrams

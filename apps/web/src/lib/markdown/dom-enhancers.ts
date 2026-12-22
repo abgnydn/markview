@@ -503,3 +503,13 @@ export const DOM_ENHANCERS = [
   audioWaveforms,
   externalLinkTooltips,
 ] as const;
+
+/**
+ * Enhancers for the live editor preview.
+ *
+ * The preview re-renders its whole HTML on every debounced keystroke, and
+ * its CSS (`.editor-preview-content`) already forces `transform: none;
+ * transition: none` on blocks — so observing every block for scroll-reveal
+ * is O(blocks) query + observe work per commit with zero visual effect.
+ */
+export const DOM_ENHANCERS_PREVIEW = DOM_ENHANCERS.filter((fn) => fn !== revealOnScroll);

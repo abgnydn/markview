@@ -827,7 +827,7 @@ export function MarkdownEditor({
           {mode !== 'edit' && (
             <div className="editor-preview-pane">
               <div className="editor-preview-content">
-                <MarkdownRenderer content={previewText} />
+                <MarkdownRenderer content={previewText} variant="preview" />
               </div>
             </div>
           )}
