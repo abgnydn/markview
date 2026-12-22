@@ -23,7 +23,15 @@ type Waiter = {
 
 interface LaneState {
   inFlight: { id: number; waiters: Waiter[] } | null;
-  queued: { content: string; waiters: Waiter[] } | null;
+  queued: { content: string; options: RenderOptions; waiters: Waiter[] } | null;
+}
+
+/** Options forwarded to the worker for one render. */
+export interface RenderOptions {
+  /** Highlight code fences for this theme. Omit to return plain code. */
+  theme?: 'dark' | 'light';
+  /** Fence languages handled by main-thread plugins (left raw). */
+  pluginLangs?: string[];
 }
 
 const RENDER_OPTIONS = { codeBlockToolbar: false, katex: true, alerts: true } as const;
@@ -45,11 +53,11 @@ function getLane(lane: object): LaneState {
 function startQueued(state: LaneState): void {
   if (!state.queued || state.inFlight) return;
   const w = getWorker();
-  const { content, waiters } = state.queued;
+  const { content, options, waiters } = state.queued;
   state.queued = null;
   if (!w) {
     // No worker support (or it crashed): do the work here rather than drop
-    // the render.
+    // the render. No highlighting on this path (Shiki lives in the worker).
     renderMarkdown(content, RENDER_OPTIONS).then(
       (html) => waiters.forEach((x) => x.resolve(html)),
       (err) => waiters.forEach((x) => x.reject(err instanceof Error ? err : new Error(String(err)))),
@@ -58,7 +66,7 @@ function startQueued(state: LaneState): void {
   }
   const id = nextId++;
   state.inFlight = { id, waiters };
-  w.postMessage({ id, content });
+  w.postMessage({ id, content, theme: options.theme, pluginLangs: options.pluginLangs });
 }
 
 function getWorker(): Worker | null {
@@ -103,7 +111,11 @@ function getWorker(): Worker | null {
  * Render `content` in the worker. Resolves `null` when a newer request in
  * the same lane made this one obsolete (the caller should just drop it).
  */
-export function renderMarkdownOffThread(lane: object, content: string): Promise<string | null> {
+export function renderMarkdownOffThread(
+  lane: object,
+  content: string,
+  options: RenderOptions = {},
+): Promise<string | null> {
   const state = getLane(lane);
   return new Promise((resolve, reject) => {
     const waiter: Waiter = { resolve, reject };
@@ -111,10 +123,10 @@ export function renderMarkdownOffThread(lane: object, content: string): Promise<
       // Latest wins: whatever was waiting behind the in-flight render is
       // stale now.
       state.queued?.waiters.forEach((w) => w.resolve(null));
-      state.queued = { content, waiters: [waiter] };
+      state.queued = { content, options, waiters: [waiter] };
       return;
     }
-    state.queued = { content, waiters: [waiter] };
+    state.queued = { content, options, waiters: [waiter] };
     startQueued(state);
   });
 }

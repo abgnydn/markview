@@ -1,7 +1,7 @@
 
 import React, { useEffect, useRef, useState, startTransition } from 'react';
 import { renderMarkdown, extractHeadings, type TocHeading } from '@/lib/markdown/pipeline';
-import { createCodeBlockWrapper, decodeHtmlEntities } from '@markview/core';
+import { decodeHtmlEntities } from '@markview/core';
 import { expandTransclusions, hasTransclusion, type TranscludeResolver } from '@/lib/markdown/transclude';
 import { expandWikilinks } from '@/lib/markdown/wikilinks';
 import { useThemeStore } from '@/stores/theme-store';
@@ -10,15 +10,21 @@ import '@/lib/plugins/embed-plugin';
 import { DOM_ENHANCERS } from '@/lib/markdown/dom-enhancers';
 import { cacheKeyFor, readRenderCache, writeRenderCache } from '@/lib/markdown/render-cache';
 import { renderMarkdownOffThread, warmRenderWorker } from '@/lib/markdown/render-client';
-// Type-only imports — erased at compile time, so shiki/mermaid stay lazy.
-import type { createHighlighterCore } from 'shiki/core';
+// Type-only import — erased at compile time, so mermaid stays lazy.
 import type MermaidDefault from 'mermaid';
 
 // From this size on, the document is long enough that laying out every
 // offscreen block eagerly is the dominant open cost: the reader gets
 // `content-visibility: auto` (see zen.css) so the browser only lays out
 // blocks near the viewport. Short notes keep full eager layout.
-const LONG_DOC_CHARS = 32_768;
+//
+// Deliberately high: lazy layout moves the cost from open time to the first
+// scroll over each block (measured at 400 KB under 4x CPU throttle: open
+// layout dropped ~85%, but the first fast flick dropped from ~30 to ~12 fps
+// because every block paid its first layout while scrolling in). For
+// mid-size notes the open is already quick, so smooth scrolling wins; for
+// genuinely huge documents the multi-second open is the worse problem.
+const LONG_DOC_CHARS = 131_072;
 
 interface MarkdownRendererProps {
   content: string;
@@ -33,82 +39,6 @@ interface MarkdownRendererProps {
   resolveTransclusion?: TranscludeResolver;
 }
 
-
-// Shiki highlighter singleton
-let shikiHighlighter: Awaited<ReturnType<typeof createHighlighterCore>> | null = null;
-let shikiPromise: Promise<void> | null = null;
-
-let shikiFailed = false;
-
-async function ensureShiki() {
-  if (shikiHighlighter || shikiFailed) return;
-  if (shikiPromise) {
-    await shikiPromise;
-    return;
-  }
-  shikiPromise = (async () => {
-    try {
-      // shiki/core, NOT the main 'shiki' entry: the main entry statically
-      // references its default oniguruma engine, so importing it emits the
-      // 230 KB gz WASM chunks into the build even when they are never
-      // fetched. Core + explicit theme/grammar loaders keeps the graph
-      // clean end to end.
-      const [{ createHighlighterCore }, { createJavaScriptRegexEngine }, { bundledThemes }] = await Promise.all([
-        import('shiki/core'),
-        import('shiki/engine/javascript'),
-        import('shiki/themes'),
-      ]);
-      const [darkTheme, lightTheme] = await Promise.all([
-        bundledThemes['github-dark'](),
-        bundledThemes['github-light'](),
-      ]);
-      shikiHighlighter = await createHighlighterCore({
-        themes: [darkTheme.default, lightTheme.default],
-        // Zero eager grammars — loadShikiLangs() fetches exactly the
-        // grammars a document actually uses via the bundledLanguages
-        // loader map. The JS regex engine replaces oniguruma entirely
-        // (forgiving mode: a rare unsupported grammar degrades to plain
-        // text instead of throwing).
-        langs: [],
-        engine: createJavaScriptRegexEngine({ forgiving: true }),
-      });
-    } catch (e) {
-      console.warn('Shiki failed to load (CSP or env issue), using plain code blocks:', e);
-      shikiFailed = true;
-    }
-  })();
-  await shikiPromise;
-}
-
-
-// Grammars that failed to load — don't retry them every render.
-const failedLangs = new Set<string>();
-
-/** Load exactly the grammars `html`'s code fences use, on demand. */
-async function loadShikiLangs(html: string): Promise<void> {
-  if (!shikiHighlighter) return;
-  const wanted = new Set<string>();
-  for (const m of html.matchAll(/<code class="language-([\w+#-]+)">/g)) {
-    if (m[1] !== 'mermaid') wanted.add(m[1]);
-  }
-  if (wanted.size === 0) return;
-  const loaded = new Set(shikiHighlighter.getLoadedLanguages());
-  const { bundledLanguages } = await import('shiki/langs');
-  await Promise.all(
-    [...wanted]
-      .filter((lang) => !loaded.has(lang) && !failedLangs.has(lang))
-      .map(async (lang) => {
-        try {
-          const loader = (bundledLanguages as Record<string, () => Promise<{ default: unknown }>>)[lang];
-          if (!loader) throw new Error('unknown language');
-          await shikiHighlighter!.loadLanguage((await loader()).default as never);
-        } catch {
-          // Unknown / plugin-handled languages render as plain blocks.
-          failedLangs.add(lang);
-        }
-      }),
-  );
-}
 
 // Mermaid singleton — avoid re-importing on every render
 let mermaidModule: typeof MermaidDefault | null = null;
@@ -127,12 +57,13 @@ async function ensureMermaid() {
 /**
  * Warm the lazily-loaded render engines once, on idle.
  *
- * Shiki grammars, Mermaid and KaTeX are each fetched the first time a document
- * actually uses them. That keeps the initial bundle small, but it also meant
- * every *first* of a kind stalled mid-navigation: opening math.md downloaded
- * KaTeX, then moving to diagrams.md downloaded Mermaid, so switching files
- * visibly waited. The engines are singletons, so paying for them once in the
- * background makes every later switch instant.
+ * Mermaid and KaTeX are each fetched the first time a document actually uses
+ * them. That keeps the initial bundle small, but it also meant every *first*
+ * of a kind stalled mid-navigation: opening math.md downloaded KaTeX, then
+ * moving to diagrams.md downloaded Mermaid, so switching files visibly
+ * waited. The engines are singletons, so paying for them once in the
+ * background makes every later switch instant. (Shiki now lives in the
+ * render worker; warming that worker covers it.)
  *
  * Deliberately off the critical path: it runs only after a document has
  * already rendered, and only when the browser reports itself idle.
@@ -149,24 +80,6 @@ export function warmRenderAssets(): void {
     warmRenderWorker();
     void ensureMermaid().catch(() => {});
     void import('katex').catch(() => {});
-    void (async () => {
-      await ensureShiki();
-      const hl = shikiHighlighter;
-      if (!hl) return;
-      const { bundledLanguages } = await import('shiki/langs');
-      const loaded = new Set(hl.getLoadedLanguages());
-      // The grammars the showcase and most real notes actually use. Anything
-      // else still loads on demand through loadShikiLangs().
-      const common = ['typescript', 'javascript', 'python', 'rust', 'bash', 'json', 'css', 'html', 'markdown'];
-      await Promise.all(common.filter((l) => !loaded.has(l) && !failedLangs.has(l)).map(async (lang) => {
-        try {
-          const loader = (bundledLanguages as Record<string, () => Promise<{ default: unknown }>>)[lang];
-          if (loader) await hl.loadLanguage((await loader()).default as never);
-        } catch {
-          failedLangs.add(lang);
-        }
-      }));
-    })().catch(() => {});
   });
 }
 
@@ -196,49 +109,27 @@ function enableTaskCheckboxes(html: string): string {
   );
 }
 
-function highlightHtml(html: string, theme: 'dark' | 'light'): string {
-  if (!shikiHighlighter) return html;
-
-  const shikiTheme = theme === 'dark' ? 'github-dark' : 'github-light';
-
-  // Find code blocks and replace with highlighted versions
+/**
+ * Render plugin-owned code fences (chart, csv, tabs…) into HTML.
+ *
+ * Shiki highlighting now happens in the render worker, which has no access
+ * to the plugin registry, so it leaves those fences raw. This pass is the
+ * main-thread half: it only touches fences whose language a plugin claims.
+ */
+function renderPluginCodeBlocks(html: string, theme: 'dark' | 'light'): string {
+  if (!html.includes('<pre><code class="language-')) return html;
   return html.replace(
     /<pre><code class="language-([^"]+)">([\s\S]*?)<\/code><\/pre>/g,
-    (match, lang, code) => {
-      if (lang === 'mermaid') return match; // Skip mermaid blocks — rendered separately
-
-      // Check for registered plugin
+    (match, lang: string, code: string) => {
+      if (lang === 'mermaid') return match;
       const plugin = usePluginStore.getState().getPlugin(lang);
-      if (plugin) {
-        const decoded = decodeHtmlEntities(code);
-        try {
-          return plugin.render(decoded, theme);
-        } catch {
-          return match; // fallback to raw code
-        }
-      }
-
-      const decoded = decodeHtmlEntities(code);
-
-      const highlighter = shikiHighlighter;
-      if (!highlighter) {
-        return createCodeBlockWrapper(lang, match, decoded);
-      }
+      if (!plugin) return match;
       try {
-        const loadedLangs = highlighter.getLoadedLanguages();
-        if (!loadedLangs.includes(lang as never)) {
-          // Return with wrapper but no highlighting
-          return createCodeBlockWrapper(lang, match, decoded);
-        }
-        const highlighted = highlighter.codeToHtml(decoded, {
-          lang,
-          theme: shikiTheme,
-        });
-        return createCodeBlockWrapper(lang, highlighted, decoded);
+        return plugin.render(decodeHtmlEntities(code), theme);
       } catch {
-        return createCodeBlockWrapper(lang, match, decoded);
+        return match; // fallback to raw code
       }
-    }
+    },
   );
 }
 
@@ -402,35 +293,17 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
         // code-aware, so `[[...]]` inside fences/inline code stays verbatim.
         const preprocessed = expandWikilinks(source);
 
-        // Render markdown off the main thread. The worker keeps only the
-        // latest request per lane, so a burst of edits can't queue stale
-        // parses; `null` means a newer render superseded this one.
-        const rawHtml = await renderMarkdownOffThread(renderLane.current, preprocessed);
+        // Render markdown (and highlight code fences) off the main thread.
+        // The worker keeps only the latest request per lane, so a burst of
+        // edits can't queue stale parses; `null` means a newer render
+        // superseded this one. Plugin fences come back raw because their
+        // renderers live in this thread's registry.
+        const rawHtml = await renderMarkdownOffThread(renderLane.current, preprocessed, {
+          theme: renderTheme,
+          pluginLangs: usePluginStore.getState().getAll().map((p) => p.id),
+        });
         if (rawHtml === null || cancelled) return;
-
-        // Only prose? Then there is nothing to highlight and no grammar to
-        // fetch: skip the Shiki import entirely. Loading the highlighter and
-        // its themes for a document with zero code fences used to be pure
-        // overhead on every prose file (and on phones the dynamic import +
-        // theme parse is a visible part of opening a note). Mermaid blocks
-        // are excluded on purpose — they are rendered by Mermaid below.
-        const hasCodeBlocks = /<code class="language-(?!mermaid)[\w+#-]+">/.test(rawHtml);
-        let highlighted = rawHtml;
-        if (hasCodeBlocks) {
-          // Ensure shiki is loaded (fails gracefully in extension context)
-          await ensureShiki();
-          if (cancelled) return;
-
-          // Yield to browser before heavy sync work (prevents INP violations)
-          await yieldToMain();
-          if (cancelled) return;
-
-          // Fetch any grammars this document needs, then highlight (sync,
-          // CPU-heavy).
-          await loadShikiLangs(rawHtml);
-          if (cancelled) return;
-          highlighted = highlightHtml(rawHtml, renderTheme);
-        }
+        const highlighted = renderPluginCodeBlocks(rawHtml, renderTheme);
 
         // Yield again before mermaid rendering
         await yieldToMain();
