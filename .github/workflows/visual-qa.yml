@@ -45,7 +45,7 @@ jobs:
         working-directory: apps/web
         env:
           VISUAL_SCOPE: ${{ inputs.scope }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: visual-${{ matrix.browser }}-${{ matrix.shard }}
@@ -81,13 +81,13 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check Pillow
           python apps/web/visual/contact-sheet.py apps/web/visual-results visual-review
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: visual-review
           path: visual-review
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: visual-pilot
@@ -118,7 +118,7 @@ jobs:
         working-directory: apps/web
       - run: bunx playwright test -c playwright.visual.config.ts --project=${{ matrix.browser }} --grep 'responsive geometry properties'
         working-directory: apps/web
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: geometry-${{ matrix.browser }}
