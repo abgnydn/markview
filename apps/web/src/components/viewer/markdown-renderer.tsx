@@ -9,6 +9,7 @@ import { usePluginStore } from '@/lib/plugins/plugin-registry';
 import '@/lib/plugins/embed-plugin';
 import { DOM_ENHANCERS } from '@/lib/markdown/dom-enhancers';
 import { cacheKeyFor, readRenderCache, writeRenderCache } from '@/lib/markdown/render-cache';
+import { renderMarkdownOffThread, warmRenderWorker } from '@/lib/markdown/render-client';
 // Type-only imports — erased at compile time, so shiki/mermaid stay lazy.
 import type { createHighlighterCore } from 'shiki/core';
 import type MermaidDefault from 'mermaid';
@@ -145,6 +146,7 @@ export function warmRenderAssets(): void {
       ? (cb) => window.requestIdleCallback(cb, { timeout: 4000 })
       : (cb) => { window.setTimeout(cb, 1500); };
   idle(() => {
+    warmRenderWorker();
     void ensureMermaid().catch(() => {});
     void import('katex').catch(() => {});
     void (async () => {
@@ -353,6 +355,9 @@ async function renderMermaidInHtml(html: string, theme: 'dark' | 'light'): Promi
 
 export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, onNavigateToFile, workspaceFiles, onToggleTask, resolveTransclusion }: MarkdownRendererProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  // Identifies this renderer's requests in the shared markdown worker, so
+  // one instance's re-render never supersedes another's.
+  const renderLane = useRef({});
   const [html, setHtml] = useState('');
   const resolved = useThemeStore((s) => s.resolved);
   const atmosphere = useThemeStore((s) => s.atmosphere);
@@ -397,13 +402,11 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
         // code-aware, so `[[...]]` inside fences/inline code stays verbatim.
         const preprocessed = expandWikilinks(source);
 
-        // Render markdown
-        const rawHtml = await renderMarkdown(preprocessed, {
-          codeBlockToolbar: false,
-          katex: true,
-          alerts: true,
-        });
-        if (cancelled) return;
+        // Render markdown off the main thread. The worker keeps only the
+        // latest request per lane, so a burst of edits can't queue stale
+        // parses; `null` means a newer render superseded this one.
+        const rawHtml = await renderMarkdownOffThread(renderLane.current, preprocessed);
+        if (rawHtml === null || cancelled) return;
 
         // Only prose? Then there is nothing to highlight and no grammar to
         // fetch: skip the Shiki import entirely. Loading the highlighter and
