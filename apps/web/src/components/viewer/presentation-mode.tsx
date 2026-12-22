@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useMemo, useCallback, useRef, useLayoutEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef, useLayoutEffect, memo, type Ref } from 'react';
 import {
   ChevronLeft, ChevronRight, X, Maximize2, Minimize2, LayoutGrid, Timer,
   Palette, Keyboard, StickyNote, Search, Image, Link2, Volume2, VolumeX,
@@ -66,6 +66,27 @@ function parseSlide(slideHtml: string) {
   const title = (root.querySelector('h1, h2, h3')?.textContent || 'Slide').trim();
   return { body: root.innerHTML, bg, notes: notes.join('\n\n'), title, words: stripTags(slideHtml).split(' ').length };
 }
+
+/**
+ * A slide's rendered HTML body, kept stable across deck re-renders.
+ *
+ * React compares `dangerouslySetInnerHTML` by reference, so an inline
+ * `{ __html }` literal re-assigns innerHTML (re-parsing the slide and
+ * discarding any DOM state) on every render of PresentationMode — and the
+ * deck re-renders on every timer tick, progress-bar hover and chrome wake.
+ * Memoizing both the prop object and the component means the slide DOM is
+ * only rebuilt when its body actually changes.
+ */
+const SlideBody = memo(function SlideBody({
+  body,
+  innerRef,
+}: {
+  body: string;
+  innerRef?: Ref<HTMLDivElement>;
+}) {
+  const innerHtml = useMemo(() => ({ __html: body }), [body]);
+  return <div className="presentation-slide-body" ref={innerRef} dangerouslySetInnerHTML={innerHtml} />;
+});
 
 export function PresentationMode({ html, onClose }: PresentationModeProps) {
   useFocusReturn(true);
@@ -433,7 +454,7 @@ export function PresentationMode({ html, onClose }: PresentationModeProps) {
         <span className="presentation-accent" aria-hidden />
         {!thumb && kickers[i] && !covers[i] && <span className="presentation-kicker">{kickers[i]}</span>}
         {!thumb && <span className="presentation-slide-watermark" aria-hidden>{String(i + 1).padStart(2, '0')}</span>}
-        <div className="presentation-slide-body" ref={thumb ? undefined : bodyRef} dangerouslySetInnerHTML={{ __html: p.body }} />
+        <SlideBody body={p.body} innerRef={thumb ? undefined : bodyRef} />
         {!thumb && <span className="presentation-slide-no">{String(i + 1).padStart(2, '0')}</span>}
       </article>
     );

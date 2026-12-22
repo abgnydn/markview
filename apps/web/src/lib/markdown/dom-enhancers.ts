@@ -43,15 +43,12 @@ function resolveAssets(root: HTMLElement): Cleanup {
 
 // ── Paragraph scroll-reveal ─────────────────────────────────────────────
 function revealOnScroll(root: HTMLElement): Cleanup {
+  // Lite is a fully static scene: zen.css already forces `transform: none;
+  // transition: none` on these blocks under body.mv-lite, so there is
+  // nothing to reveal — don't even query them (1400 blocks on a long note)
+  // or add a class to every one.
+  if (document.body.classList.contains('mv-lite')) return;
   const targets = root.querySelectorAll('p,li,blockquote,pre,table');
-  // Lite is a fully static scene: no settle animation on entry. Animating
-  // each block as it scrolls in gives the compositor a fresh layer per
-  // block during a fast flick, which is exactly the "paper rebuilding"
-  // look lite is supposed to avoid.
-  if (document.body.classList.contains('mv-lite')) {
-    targets.forEach((el) => el.classList.add('mv-revealed'));
-    return;
-  }
   if (typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     targets.forEach((el) => el.classList.add('mv-revealed'));

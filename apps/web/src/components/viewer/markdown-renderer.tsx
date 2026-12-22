@@ -1,5 +1,5 @@
 
-import React, { useEffect, useRef, useState, startTransition } from 'react';
+import React, { useEffect, useMemo, useRef, useState, startTransition } from 'react';
 import { renderMarkdown, extractHeadings, type TocHeading } from '@/lib/markdown/pipeline';
 import { decodeHtmlEntities } from '@markview/core';
 import { expandTransclusions, hasTransclusion, type TranscludeResolver } from '@/lib/markdown/transclude';
@@ -25,6 +25,10 @@ import type MermaidDefault from 'mermaid';
 // mid-size notes the open is already quick, so smooth scrolling wins; for
 // genuinely huge documents the multi-second open is the worse problem.
 const LONG_DOC_CHARS = 131_072;
+
+// Module-level so the style prop keeps its identity across renders (a fresh
+// object literal is re-applied on every commit).
+const CONTENT_STYLE: React.CSSProperties = { fontSize: 'var(--content-font-size, 16px)' };
 
 interface MarkdownRendererProps {
   content: string;
@@ -543,12 +547,14 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
 
     // Link validation: mark broken internal links
     if (workspaceFiles && workspaceFiles.length > 0) {
-      const lowerFiles = workspaceFiles.map(f => f.toLowerCase());
+      // Set, not Array.includes: O(1) per link instead of scanning every
+      // workspace filename for each link in the document.
+      const lowerFiles = new Set(workspaceFiles.map(f => f.toLowerCase()));
       container.querySelectorAll('a').forEach((link) => {
         const href = link.getAttribute('href') || '';
         if (href.match(/\.md(#.*)?$/i) && !href.startsWith('http')) {
           const basename = href.split('/').pop()?.split('#')[0]?.toLowerCase() || '';
-          if (lowerFiles.includes(basename)) {
+          if (lowerFiles.has(basename)) {
             link.classList.add('internal-link');
             link.classList.remove('broken-link');
           } else {
@@ -646,14 +652,21 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
     return () => root.removeEventListener('change', onChange);
   }, []);
 
+  // Memoized so an unchanged document keeps the SAME object identity across
+  // renders. React compares `dangerouslySetInnerHTML` by reference: a fresh
+  // `{ __html }` literal makes every re-render re-assign innerHTML, which
+  // re-parses the whole document and throws away everything the DOM
+  // enhancers attached (heading anchors, reveal classes, copy handlers).
+  const innerHtml = useMemo(() => ({ __html: html }), [html]);
+
   return (
     <div
       className={`markdown-content${content.length >= LONG_DOC_CHARS ? ' mv-long-doc' : ''}`}
       ref={contentRef}
-      style={{ fontSize: 'var(--content-font-size, 16px)' }}
+      style={CONTENT_STYLE}
     >
       {/* SECURITY: html is sanitized via rehype-sanitize in the rendering pipeline */}
-      <div dangerouslySetInnerHTML={{ __html: html }} />
+      <div dangerouslySetInnerHTML={innerHtml} />
     </div>
   );
 }
