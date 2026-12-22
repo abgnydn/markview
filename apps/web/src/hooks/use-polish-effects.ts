@@ -101,7 +101,10 @@ export function usePolishEffects(): void {
       main.removeEventListener('mousemove', onMove);
       if (raf !== 0) cancelAnimationFrame(raf);
     };
-  });
+    // Mount-only: without a dep array this tore down and re-attached the
+    // mousemove listener on every ViewerPage render (headings, document
+    // render, overlay toggles…).
+  }, []);
 
   // N20 — idle "stay with it" lift. After 30s of no input, body
   // gets .mv-idle which the CSS uses to brighten the atmosphere by 6%

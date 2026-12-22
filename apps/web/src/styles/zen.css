@@ -3556,8 +3556,8 @@ body::after {
   /* Lite promises a fully static scene. The settle transition above gives
      every block its own transform animation as it scrolls in, so a fast
      flick composites hundreds of freshly-animated blocks at once (the
-     paper appears to rebuild). revealOnScroll marks lite blocks revealed
-     up front; also drop the transform/transition so nothing replays. */
+     paper appears to rebuild). revealOnScroll skips lite entirely and the
+     transform/transition are dropped here so nothing replays. */
   body.mv-lite .markdown-content p,
   body.mv-lite .markdown-content li,
   body.mv-lite .markdown-content blockquote,

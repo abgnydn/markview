@@ -75,6 +75,25 @@ test.describe('Markdown Rendering', () => {
     await expect(content.locator('h2').first()).toContainText('Heading 2');
   });
 
+  test('keeps enhanced DOM intact when the viewer re-renders', async ({ page }) => {
+    // DOM enhancers add heading anchors after the HTML commits. A parent
+    // re-render used to pass a fresh dangerouslySetInnerHTML object, which
+    // makes React re-assign innerHTML (re-parsing the document and wiping
+    // the anchors). Any ViewerPage state change must keep the same nodes.
+    const heading = page.locator('.markdown-content h1').first();
+    await expect(heading.locator('.mv-heading-anchor')).toHaveCount(1);
+    await page.evaluate(() => {
+      const w = window as unknown as { __mvHeading?: Element };
+      w.__mvHeading = document.querySelector('.markdown-content h1');
+      window.dispatchEvent(new CustomEvent('markview:cycle-painting'));
+    });
+    await expect(heading.locator('.mv-heading-anchor')).toHaveCount(1);
+    const sameNode = await page.evaluate(
+      () => (window as unknown as { __mvHeading?: Element }).__mvHeading === document.querySelector('.markdown-content h1'),
+    );
+    expect(sameNode).toBe(true);
+  });
+
   test('renders bold and italic text', async ({ page }) => {
     const content = page.locator('.markdown-content');
     await expect(content.locator('strong').first()).toContainText('bold');

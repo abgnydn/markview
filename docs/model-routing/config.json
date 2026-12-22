@@ -1,0 +1,25 @@
+{
+  "project": "MarkView",
+  "routingDoc": "docs/model-routing/ROUTING.md",
+  "logDoc": "docs/model-routing/LOG.md",
+  "playbookDoc": "docs/model-routing/OPTIMIZER.md",
+  "agentsDir": ".opencode/agents",
+  "globalAgentsDir": "~/.config/opencode/agents",
+  "sharedRoutingDoc": "~/.config/opencode/MODEL_ROUTING.md",
+  "freeProvider": "opencode",
+  "fallbackProvider": "opencode-go",
+  "maxDailyProbes": 2,
+  "schedule": {
+    "cron": "0 9 * * *",
+    "tz": "Asia/Bangkok"
+  },
+  "automation": {
+    "id": "aut_29c5b1f89001SMyi57HebP6EVG",
+    "sessionID": "ses_d63a50eefffeZ1dujZ9FM2HbFJ"
+  },
+  "sources": [
+    "https://models.dev/api.json",
+    "https://opencode.ai/docs/",
+    "public leaderboards (weak context only; cite URL + date)"
+  ]
+}
