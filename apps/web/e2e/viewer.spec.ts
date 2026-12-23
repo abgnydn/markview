@@ -602,3 +602,44 @@ test.describe('Audio waveform enhancer', () => {
     )).toBeGreaterThan(setsAtMount);
   });
 });
+
+test.describe('Time-of-day theme colours', () => {
+  test('light theme applies its own time-phase background colour', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForSelector('.ed-landing', { timeout: 15000 });
+    const read = () => page.evaluate(() => {
+      const root = document.documentElement;
+      const cs = getComputedStyle(root);
+      return {
+        bg: cs.backgroundColor,
+        transitionProperty: cs.transitionProperty,
+        transitionDuration: cs.transitionDuration,
+      };
+    });
+
+    // theme-store puts the light class on <html> itself. The old
+    // `.light html[data-time-phase]` selector never matched, so light mode
+    // fell through to the dark phase colours.
+    await page.evaluate(() => {
+      const root = document.documentElement;
+      root.classList.remove('dark');
+      root.classList.add('light');
+      root.setAttribute('data-theme', 'light');
+      root.setAttribute('data-time-phase', 'dawn');
+    });
+    const light = await read();
+    expect(light.bg).toBe('rgb(251, 244, 234)');
+    expect(light.transitionProperty).not.toContain('background-color');
+    expect(light.transitionDuration).not.toContain('4s');
+
+    // Dark theme still gets the dark phase colour.
+    await page.evaluate(() => {
+      const root = document.documentElement;
+      root.classList.remove('light');
+      root.classList.add('dark');
+      root.setAttribute('data-theme', 'dark');
+      root.setAttribute('data-time-phase', 'dawn');
+    });
+    expect((await read()).bg).toBe('rgb(26, 20, 16)');
+  });
+});
