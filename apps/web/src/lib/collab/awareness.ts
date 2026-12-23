@@ -90,12 +90,26 @@ export function getConnectedPeers(provider: WebrtcProvider): PeerInfo[] {
   return peers;
 }
 
-/** Subscribe to awareness changes (peers joining/leaving, file changes) */
+/** Subscribe to awareness changes (peers joining/leaving, file changes).
+ *  Awareness also fires for every remote cursor move (y-codemirror writes
+ *  the `cursor` field into awareness on each selection change), so the raw
+ *  event runs at typing frequency. Only notify when the peer list itself
+ *  (id/name/color/active file) changed — presence UI then re-renders per
+ *  peer change instead of per remote keystroke. */
 export function onAwarenessChange(
   provider: WebrtcProvider,
   callback: (peers: PeerInfo[]) => void
 ): () => void {
-  const handler = () => callback(getConnectedPeers(provider));
+  let lastKey = '';
+  const handler = () => {
+    const peers = getConnectedPeers(provider);
+    const key = peers
+      .map((p) => `${p.id}|${p.name}|${p.color}|${p.activeFileId ?? ''}`)
+      .join('\n');
+    if (key === lastKey) return;
+    lastKey = key;
+    callback(peers);
+  };
   provider.awareness.on('change', handler);
   return () => provider.awareness.off('change', handler);
 }
