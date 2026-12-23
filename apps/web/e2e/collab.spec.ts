@@ -81,6 +81,18 @@ test.describe('collab guest editing', () => {
     await expect(guest.locator('.markdown-content').first()).toContainText('GUEST-EDIT-TOKEN', { timeout: 10_000 });
     await expect(page.locator('.collab-status')).toHaveCount(0, { timeout: 10_000 });
 
+    // Guest saves a local copy of the shared workspace before leaving — the
+    // saved local workspace keeps the guest's edited copy once the session
+    // is gone.
+    await guest.locator('.collab-status-pill').click();
+    await guest.locator('.collab-status-save').click();
+    await expect(guest.locator('.mv-saved-whisper')).toContainText('Saved a copy', { timeout: 10_000 });
+    await guest.locator('.collab-status-stop').click();
+    await expect(guest.locator('.collab-status')).toHaveCount(0, { timeout: 10_000 });
+    await revealSidebar(guest);
+    await expect(guest.locator('.sidebar-title')).toHaveText('intro');
+    await expect(guest.locator('.markdown-content').first()).toContainText('GUEST-EDIT-TOKEN', { timeout: 15_000 });
+
     await guest.close();
   });
 });

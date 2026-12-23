@@ -61,6 +61,10 @@ interface CollabState {
   joinRoom: (roomId: string, userName: string) => Promise<void>;
   leaveSession: () => void;
   setSyncedActiveFile: (fileId: string) => void;
+  /** Guest: persist the shared workspace (every shared file with its current
+      CRDT content) as a local workspace, so the copy survives leaving the
+      session or the host disconnecting. Returns true when it was saved. */
+  saveSessionCopy: () => Promise<boolean>;
   /** Rename the local user. Updates store + broadcasts via awareness so
       every peer's UI re-labels this user (cursor tag, avatar tooltip). */
   setLocalUserName: (name: string) => void;
@@ -516,6 +520,27 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     });
 
     setLocalActiveFile(_session.provider, fileId);
+  },
+
+  // ---------- Guest: Save a Local Copy ----------
+  saveSessionCopy: async () => {
+    const { _session, syncedTitle } = get();
+    if (!_session || !yp) return false;
+    const files = yp.readFilesFromYDoc(_session.ydoc);
+    if (files.length === 0) return false;
+    const title =
+      yp.readWorkspaceTitle(_session.ydoc).trim() || syncedTitle?.trim() || 'Shared workspace';
+    const inputs = files.map((f) => ({
+      filename: f.filename,
+      content: yp!.readFileContent(_session.ydoc, f.id) ?? '',
+    }));
+    await useWorkspaceStore.getState().createWorkspace(title, inputs);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('markview:toast', {
+        detail: { message: `Saved a copy of “${title}” to your workspaces.` },
+      }));
+    }
+    return true;
   },
 
   // ---------- CRDT accessors for the editor ----------

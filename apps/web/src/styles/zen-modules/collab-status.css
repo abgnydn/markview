@@ -169,6 +169,41 @@
   background: var(--zen-paper-tint);
 }
 
+.collab-status-actions {
+  display: flex;
+  gap: 8px;
+}
+.collab-status-actions > button {
+  flex: 1;
+}
+
+.collab-status-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid var(--zen-fg-ghost);
+  color: var(--zen-fg-soft);
+  cursor: pointer;
+  padding: 9px 14px;
+  border-radius: 4px;
+  font-family: var(--zen-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: color 200ms var(--zen-ease), border-color 200ms var(--zen-ease), background 200ms var(--zen-ease);
+}
+.collab-status-save:hover:not(:disabled) {
+  color: var(--zen-accent);
+  border-color: var(--zen-accent);
+  background: var(--zen-paper-tint);
+}
+.collab-status-save:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
 .collab-status-stop {
   display: inline-flex;
   align-items: center;

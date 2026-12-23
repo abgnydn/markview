@@ -7,7 +7,7 @@ const h = vi.hoisted(() => ({
   createProvider: vi.fn(),
   readFilesFromYDoc: vi.fn<() => Array<{ id: string; filename: string; displayName: string; order: number }>>(() => []),
   readWorkspaceTitle: vi.fn(() => 'Shared Workspace'),
-  readFileContent: vi.fn(() => 'hello'),
+  readFileContent: vi.fn<(ydoc: unknown, fileId: string) => string>(() => 'hello'),
 }));
 
 vi.mock('@/lib/collab/y-provider', () => ({
@@ -334,5 +334,53 @@ describe('collab store joinRoom', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('saves every shared file with its live content into a local workspace', async () => {
+    const s = makeSession();
+    h.createProvider.mockReturnValue(s.session);
+    const files = [
+      { id: 'f1', filename: 'intro.md', displayName: 'Intro', order: 0 },
+      { id: 'f2', filename: 'notes.md', displayName: 'Notes', order: 1 },
+    ];
+    h.readFilesFromYDoc.mockReturnValue(files);
+    h.readWorkspaceTitle.mockReturnValue('Team Handbook');
+    h.readFileContent.mockImplementation((_doc: unknown, id: string) =>
+      id === 'f1' ? 'alpha GUEST-EDIT' : 'beta',
+    );
+    await useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+
+    const { useWorkspaceStore } = await import('@/stores/workspace-store');
+    const createWorkspace = vi.fn(async () => {});
+    useWorkspaceStore.setState({ createWorkspace });
+
+    const ok = await useCollabStore.getState().saveSessionCopy();
+
+    expect(ok).toBe(true);
+    expect(createWorkspace).toHaveBeenCalledWith('Team Handbook', [
+      { filename: 'intro.md', content: 'alpha GUEST-EDIT' },
+      { filename: 'notes.md', content: 'beta' },
+    ]);
+
+    useCollabStore.getState().leaveSession();
+  });
+
+  it('does not create a workspace when there is nothing shared to save', async () => {
+    const s = makeSession();
+    h.createProvider.mockReturnValue(s.session);
+    h.readFilesFromYDoc.mockReturnValue([
+      { id: 'f1', filename: 'a.md', displayName: 'a', order: 0 },
+    ]);
+    await useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+
+    const { useWorkspaceStore } = await import('@/stores/workspace-store');
+    const createWorkspace = vi.fn(async () => {});
+    useWorkspaceStore.setState({ createWorkspace });
+    h.readFilesFromYDoc.mockReturnValue([]);
+
+    await expect(useCollabStore.getState().saveSessionCopy()).resolves.toBe(false);
+    expect(createWorkspace).not.toHaveBeenCalled();
+
+    useCollabStore.getState().leaveSession();
   });
 });
