@@ -103,8 +103,8 @@ const FEATURES: Array<{ label: string; title: string; body: string }> = [
   },
   {
     label: 'Collab',
-    title: 'One link, follow along live',
-    body: 'Share a live link over WebRTC — guests follow along and read in real time. Zero server, no account, no trail.',
+    title: 'One link, edit together live',
+    body: 'Share a live link over WebRTC — guests join and edit together in real time. Zero server, no account, no trail.',
   },
   {
     label: 'AI',

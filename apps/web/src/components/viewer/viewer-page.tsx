@@ -46,7 +46,7 @@ import { setAtmospherePaused } from '@/lib/atmosphere/pause';
 import { useEmbeddingsBackfill } from '@/hooks/use-embeddings-backfill';
 import { useViewerOverlays } from '@/hooks/use-viewer-overlays';
 import { parseFrontmatter } from '@/lib/markdown/frontmatter';
-import { taskToggleOffset, toggleTaskAt } from '@/lib/markdown/tasks';
+import { toggleTaskAt, toggleTaskInYText } from '@/lib/markdown/tasks';
 import { useViewerState } from '@/hooks/use-viewer-state';
 import { useKeyboardNav } from '@/hooks/use-keyboard-nav';
 import { usePolishEffects } from '@/hooks/use-polish-effects';
@@ -118,21 +118,19 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   // Interactive task lists — flip the document-order Nth `- [ ]`/`- [x]`
   // line in the source when its rendered checkbox is toggled, then persist.
   // During a collab session the shared Y.Text is the source of truth: flip
-  // the character there too so guests see the toggle and a later editor
-  // flush can't revert it.
+  // the character there (host AND guests) so every peer sees the toggle
+  // and a later editor flush can't revert it.
   const handleToggleTask = useCallback((index: number, checked: boolean) => {
     const collab = useCollabStore.getState();
-    const yText = collab.isActive && activeFileId ? collab.getYText(activeFileId) : null;
+    const guest = collab.isActive && !collab.isHost;
+    const fileId = guest ? collab.syncedActiveFileId : activeFileId;
+    const yText = collab.isActive && fileId ? collab.getYText(fileId) : null;
     if (yText) {
-      const shared = yText.toString();
-      const at = taskToggleOffset(shared, index);
-      if (at === null) return;
-      yText.doc?.transact(() => {
-        yText.delete(at, 1);
-        yText.insert(at, checked ? 'x' : ' ');
-      });
-      const next = shared.slice(0, at) + (checked ? 'x' : ' ') + shared.slice(at + 1);
-      void updateActiveFileContent(next);
+      if (!toggleTaskInYText(yText, index, checked)) return;
+      // Hosts mirror the flip into their local reader copy immediately;
+      // guests have no local workspace row — their reader updates from the
+      // Y.Text content observer in collab-store.
+      if (!guest) void updateActiveFileContent(yText.toString());
       return;
     }
     if (activeFileContent == null) return;
@@ -322,23 +320,22 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   // E opens the editor — the welcome doc has promised this key since day
   // one but no handler existed, and the real path (hover the top edge →
   // ⋮ → Edit file) is three hidden steps for the product's primary verb.
-  // Guests are view-only, so the key is inert for them.
+  // Guests edit the shared doc too, so the key works for everyone.
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.key !== 'e' && e.key !== 'E') || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return;
-      // collabIsActive/collabIsHost are used directly — isGuestMode is
-      // declared further down and would TDZ in this deps array.
-      if (showPresentation || showEditor || (collabIsActive && !collabIsHost)) return;
+      if (showPresentation || showEditor) return;
       e.preventDefault();
       setShowEditor(true);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [showPresentation, showEditor, collabIsActive, collabIsHost, setShowEditor]);
+  }, [showPresentation, showEditor, setShowEditor]);
 
-  // Guest mode: collab viewer without edit rights
+  // Guest mode: collab co-editor — no local workspace, everything comes
+  // from the shared Y.Doc.
   const isGuestMode = collabIsActive && !collabIsHost;
   const activeFile = files.find((f) => f.id === activeFileId);
   const effectiveActiveFile = isGuestMode
@@ -356,7 +353,7 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   const atmosphereCovered =
     world !== null ||
     showPresentation ||
-    (showEditor && !isGuestMode && activeFileId != null && activeFileContent != null);
+    (showEditor && (isGuestMode ? syncedActiveFileId != null : activeFileId != null && activeFileContent != null));
   React.useEffect(() => {
     setAtmospherePaused(atmosphereCovered);
     return () => setAtmospherePaused(false);
@@ -404,8 +401,8 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
         </div>
       )}
       <Toolbar
-        onAddFiles={() => addFilesInputRef.current?.click()}
-        onNewFile={async () => {
+        onAddFiles={isGuestMode ? undefined : () => addFilesInputRef.current?.click()}
+        onNewFile={isGuestMode ? undefined : async () => {
           const ws = useWorkspaceStore.getState();
           const names = new Set(ws.files.map((f) => f.filename.toLowerCase()));
           let name = 'untitled.md';
@@ -416,11 +413,11 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
         }}
         readingStats={readingStats}
         onTogglePresentation={() => setShowPresentation(true)}
-        onToggleSplitView={() => setShowSplitView(!showSplitView)}
-        onToggleDiffView={() => setShowDiffView(true)}
-        onToggleEditor={isGuestMode ? undefined : () => setShowEditor(true)}
-        onOpenFileBrowser={() => setFileBrowserOpen(true)}
-        onOpenAiChat={() => setAiChatOpen(true)}
+        onToggleSplitView={isGuestMode ? undefined : () => setShowSplitView(!showSplitView)}
+        onToggleDiffView={isGuestMode ? undefined : () => setShowDiffView(true)}
+        onToggleEditor={() => setShowEditor(true)}
+        onOpenFileBrowser={isGuestMode ? undefined : () => setFileBrowserOpen(true)}
+        onOpenAiChat={isGuestMode ? undefined : () => setAiChatOpen(true)}
         onGoHome={onGoHome}
         onToggleSidebar={() => setMobileSidebarOpen(!mobileSidebarOpen)}
       />
@@ -557,7 +554,7 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
                 onHtmlRendered={handleHtmlRendered}
                 onNavigateToFile={onNavigateToFile}
                 workspaceFiles={workspaceFileNames}
-                onToggleTask={isGuestMode ? undefined : handleToggleTask}
+                onToggleTask={handleToggleTask}
                 resolveTransclusion={resolveTransclusion}
               />
             ) : (
@@ -625,18 +622,26 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
         </Suspense>
       )}
 
-      {showEditor && !isGuestMode && activeFileId && activeFileContent != null && (() => {
-        // When collab is on, hand the editor a Y.Text from the shared
-        // doc so edits stream peer-to-peer in real time. Solo mode
-        // leaves yText undefined and the editor seeds from `content`.
-        // Guests are view-only and never reach this block. The editor is
-        // keyed by file id and its onSave bound to that same id, so a file
-        // switch while the overlay is open remounts a fresh editor and any
-        // unsaved buffer flushes to the file it belongs to — never to
-        // whichever file happens to be active at save time.
+      {showEditor && (() => {
+        // During a collab session the editor binds CodeMirror to the shared
+        // Y.Text so edits stream peer-to-peer in real time — the host and
+        // every guest use the same binding, and y-codemirror.next renders
+        // remote cursors. Solo mode leaves yText undefined and seeds from
+        // `content`. The editor is keyed by file id and its onSave bound
+        // to that same id, so a file switch while the overlay is open
+        // remounts a fresh editor and any unsaved buffer flushes to the
+        // file it belongs to — never to whichever file happens to be
+        // active at save time. Guests have no local rows, so their saves
+        // are no-ops: the Y.Text is the source of truth and the host
+        // persists it.
         const collab = useCollabStore.getState();
-        const editorFileId = activeFileId;
+        const editorFileId = isGuestMode ? syncedActiveFileId : activeFileId;
+        const editorContent = isGuestMode ? syncedActiveFileContent : activeFileContent;
+        if (!editorFileId || editorContent == null) return null;
         const yText = collabIsActive ? collab.getYText(editorFileId) ?? undefined : undefined;
+        // A guest's document only exists in the shared doc — never fall
+        // back to a solo editor that would edit nothing shared.
+        if (isGuestMode && !yText) return null;
         const awareness = collabIsActive ? collab.getAwareness() ?? undefined : undefined;
         return (
           // Boundary around the editor specifically: if its chunk fails to
@@ -647,11 +652,11 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
             <Suspense fallback={null}>
               <MarkdownEditor
                 key={editorFileId}
-                content={activeFileContent}
-                filename={activeFile?.filename || 'untitled.md'}
-                fileId={activeFile?.id}
-                workspaceId={useWorkspaceStore.getState().activeWorkspaceId || undefined}
-                onSave={(newContent) => handleEditorSave(newContent, editorFileId)}
+                content={editorContent}
+                filename={effectiveActiveFile?.filename || 'untitled.md'}
+                fileId={isGuestMode ? undefined : activeFile?.id}
+                workspaceId={isGuestMode ? undefined : activeWorkspaceId || undefined}
+                onSave={isGuestMode ? () => {} : (newContent) => handleEditorSave(newContent, editorFileId)}
                 onClose={() => setShowEditor(false)}
                 yText={yText}
                 awareness={awareness}

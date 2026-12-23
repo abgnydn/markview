@@ -6,6 +6,8 @@
  * Shared by the reader toggle (viewer-page) and its unit tests.
  */
 
+import type * as Y from 'yjs';
+
 const TASK_LINE = /^(\s*(?:>\s*)*[-*+]\s+\[)[ xX](\])/;
 
 /**
@@ -51,4 +53,19 @@ export function toggleTaskAt(content: string, index: number, checked: boolean): 
   const at = taskToggleOffset(content, index);
   if (at === null) return null;
   return content.slice(0, at) + (checked ? 'x' : ' ') + content.slice(at + 1);
+}
+
+/** Flip the Nth task's checkbox character directly in a shared Y.Text
+ *  (one atomic Yjs transaction, so every peer sees a single edit).
+ *  Returns false when the index doesn't exist. */
+export function toggleTaskInYText(yText: Y.Text, index: number, checked: boolean): boolean {
+  const at = taskToggleOffset(yText.toString(), index);
+  if (at === null) return false;
+  const apply = () => {
+    yText.delete(at, 1);
+    yText.insert(at, checked ? 'x' : ' ');
+  };
+  if (yText.doc) yText.doc.transact(apply);
+  else apply();
+  return true;
 }

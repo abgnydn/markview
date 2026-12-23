@@ -77,8 +77,8 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
               No server — documents transfer directly between browsers.
             </p>
             <p className="collab-dialog-desc">
-              People with the link <strong>follow along live and read
-              everything</strong> — editing stays with you.
+              People with the link <strong>join live and edit together</strong> —
+              changes sync peer-to-peer and stay end-to-end encrypted.
             </p>
             <button
               className="collab-btn-primary"

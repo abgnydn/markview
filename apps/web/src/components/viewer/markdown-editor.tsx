@@ -555,8 +555,11 @@ export function MarkdownEditor({
   // Boot the CodeMirror view once per overlay open — and re-attach its DOM
   // when the edit pane remounts (Preview mode unmounts the pane; without
   // re-parenting, switching back to Edit/Split shows an empty editor).
-  // In collab mode the doc is empty here because yCollab pulls from the
-  // Y.Text on connect.
+  // yCollab observes the Y.Text but does NOT pull its content into an empty
+  // editor, and it diffs local edits against the current doc — so the doc
+  // must be seeded from the Y.Text, exactly like the solo path seeds from
+  // `content`. (Seeding '' made a collab editor open blank and prepended
+  // edits to the shared text.)
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return; // preview mode — pane unmounted, view stays alive
@@ -570,7 +573,7 @@ export function MarkdownEditor({
     }
     viewRef.current = new EditorView({
       state: EditorState.create({
-        doc: yText ? '' : content,
+        doc: yText ? yText.toString() : content,
         extensions,
       }),
       parent: host,

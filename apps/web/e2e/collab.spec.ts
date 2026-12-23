@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: Apache-2.0
+
+import { test, expect } from './fixtures';
+import { openWithFiles, revealSidebar } from './helpers';
+
+// Full collab flow with two real pages. Both pages live in the same browser
+// context, so y-webrtc's encrypted BroadcastChannel path carries the sync
+// between them — no signaling server or live WebRTC needed for the test.
+test.describe('collab guest editing', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+  });
+
+  test('guest joins a share link, browses shared files, and edits live with the host', async ({ context, page }) => {
+    test.setTimeout(180_000);
+
+    await openWithFiles(page, [
+      { name: 'intro.md', content: '# Intro\n\nHost original text.' },
+      { name: 'notes.md', content: '# Notes\n\nSecond shared file.' },
+    ]);
+
+    // Host starts sharing from the sidebar Share button.
+    await revealSidebar(page);
+    await page.locator('.collab-share-btn').click();
+    await page.locator('.collab-btn-primary').click();
+    const urlBox = page.locator('.collab-share-url');
+    await expect(urlBox).toBeVisible({ timeout: 20_000 });
+    const shareUrl = (await urlBox.textContent())!.trim();
+    expect(shareUrl).toContain('?room=');
+    expect(shareUrl).toContain('#k=');
+    await page.keyboard.press('Escape');
+
+    // Guest opens the link in a second page of the same browser context.
+    const guest = await context.newPage();
+    await guest.goto(shareUrl);
+    await expect(guest.locator('.collab-dialog')).toBeVisible({ timeout: 20_000 });
+    await guest.locator('.collab-input').fill('Guest');
+    await guest.locator('.collab-btn-primary').click();
+
+    // Guest lands in the shared workspace with the shared title + files.
+    await expect(guest.locator('.viewer-layout')).toBeVisible({ timeout: 30_000 });
+    await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 30_000 });
+    await revealSidebar(guest);
+    await expect(guest.locator('.sidebar-title')).toHaveText('intro');
+    await expect(guest.locator('.sidebar-nav')).toContainText('notes');
+
+    // Guest switches to another shared file and back (the guest sidebar
+    // used to be invisible without a local workspace).
+    await guest.locator('.sidebar-item', { hasText: 'notes' }).click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Second shared file.', { timeout: 15_000 });
+    await guest.locator('.sidebar-item', { hasText: 'intro' }).click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 15_000 });
+
+    // Guest opens the editor (E) and types — the edit streams to the host.
+    await guest.keyboard.press('e');
+    await expect(guest.locator('.editor-overlay')).toBeVisible({ timeout: 30_000 });
+    const cm = guest.locator('.cm-content');
+    await expect(cm).toContainText('Host original text.', { timeout: 30_000 });
+    await cm.click();
+    await guest.keyboard.press('Control+End');
+    await guest.keyboard.type(' GUEST-EDIT-TOKEN');
+    await expect(page.locator('.markdown-content').first()).toContainText('GUEST-EDIT-TOKEN', { timeout: 20_000 });
+
+    // Presence sees both peers while the session is live.
+    await expect(page.locator('.collab-status-count')).toContainText('2', { timeout: 20_000 });
+
+    await guest.close();
+  });
+});
