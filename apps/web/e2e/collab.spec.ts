@@ -72,25 +72,29 @@ test.describe('collab guest editing', () => {
     // Presence sees both peers while the session is live.
     await expect(page.locator('.collab-status-count')).toContainText('2', { timeout: 20_000 });
 
-    // Host stops sharing → the guest is told and keeps the last-synced copy.
+    // Host stops sharing → the guest is told, keeps the last-synced copy,
+    // and the status card opens itself on the host-disconnected notice.
     await guest.keyboard.press('Escape'); // close the editor overlay
     await expect(guest.locator('.editor-overlay')).toHaveCount(0, { timeout: 10_000 });
     await page.locator('.collab-status-pill').click();
     await page.locator('.collab-status-stop').click();
     await expect(guest.locator('.mv-saved-whisper')).toContainText('Host disconnected', { timeout: 20_000 });
+    await expect(guest.locator('.collab-status-notice')).toContainText('Host disconnected', { timeout: 10_000 });
     await expect(guest.locator('.markdown-content').first()).toContainText('GUEST-EDIT-TOKEN', { timeout: 10_000 });
     await expect(page.locator('.collab-status')).toHaveCount(0, { timeout: 10_000 });
 
     // Guest saves a local copy of the shared workspace before leaving — the
     // saved local workspace keeps the guest's edited copy once the session
-    // is gone.
-    await guest.locator('.collab-status-pill').click();
+    // is gone. The card is already expanded by the disconnect notice.
     await guest.locator('.collab-status-save').click();
     await expect(guest.locator('.mv-saved-whisper')).toContainText('Saved a copy', { timeout: 10_000 });
     await guest.locator('.collab-status-stop').click();
     await expect(guest.locator('.collab-status')).toHaveCount(0, { timeout: 10_000 });
     await revealSidebar(guest);
-    await expect(guest.locator('.sidebar-title')).toHaveText('intro');
+    // Both pages share this browser context's IndexedDB, so the host's
+    // "intro" workspace is already present locally — the guest's save
+    // takes the unique copy suffix instead of duplicating the title.
+    await expect(guest.locator('.sidebar-title')).toHaveText('intro (copy)');
     await expect(guest.locator('.markdown-content').first()).toContainText('GUEST-EDIT-TOKEN', { timeout: 15_000 });
 
     await guest.close();

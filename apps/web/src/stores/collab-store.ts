@@ -38,6 +38,10 @@ interface CollabState {
   isActive: boolean;
   isHost: boolean;
   isConnecting: boolean;
+  /** Guest only: every peer dropped after joining (the host closed the tab
+      or lost connection). The shared doc is frozen on the last-synced copy
+      until a peer returns or the guest leaves. */
+  hostDisconnected: boolean;
   roomId: string | null;
   shareUrl: string | null;
 
@@ -75,10 +79,22 @@ interface CollabState {
   getAwareness: () => Awareness | null;
 }
 
+/** First save keeps the shared workspace's title; repeat saves of the same
+    room get "(copy)", "(copy 2)", … instead of duplicate titles. */
+function uniqueCopyTitle(title: string, existingTitles: string[]): string {
+  const taken = new Set(existingTitles);
+  if (!taken.has(title)) return title;
+  if (!taken.has(`${title} (copy)`)) return `${title} (copy)`;
+  let n = 2;
+  while (taken.has(`${title} (copy ${n})`)) n += 1;
+  return `${title} (copy ${n})`;
+}
+
 export const useCollabStore = create<CollabState>((set, get) => ({
   isActive: false,
   isHost: false,
   isConnecting: false,
+  hostDisconnected: false,
   roomId: null,
   shareUrl: null,
   peers: [],
@@ -261,6 +277,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       isActive: true,
       isHost: true,
       isConnecting: false,
+      hostDisconnected: false,
       roomId,
       shareUrl,
       localUserName: hostName,
@@ -366,11 +383,13 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     // peer's awareness carries an active file that exists in the shared
     // doc, follow it — unless the guest already switched files by hand
     // (then their choice wins and we never yank them again).
-    let sawPeers = false;
+    let sawPeers = peersAtJoin.length > 0;
     let autoFollowed = hostActiveAtJoin !== null;
     const unsubAwareness = onAwarenessChange(session.provider, (peers) => {
       if (peers.length > 0) {
         sawPeers = true;
+        // The host (or any peer) is back — clear a previous drop notice.
+        if (get().hostDisconnected) set({ hostDisconnected: false });
         if (!autoFollowed) {
           const current = get();
           const target = peers.find(
@@ -391,9 +410,12 @@ export const useCollabStore = create<CollabState>((set, get) => ({
         }
       } else if (sawPeers && get().isActive && !get().isHost) {
         sawPeers = false; // announce once per drop
-        window.dispatchEvent(new CustomEvent('markview:toast', {
-          detail: { message: 'Host disconnected — the session ended. You are on the last-synced copy; new edits won’t reach the host.' },
-        }));
+        set({ hostDisconnected: true });
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('markview:toast', {
+            detail: { message: 'Host disconnected — you are on the last-synced copy. Use “Save a copy” to keep this version.' },
+          }));
+        }
       }
       set({ peers });
     });
@@ -450,6 +472,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       isActive: true,
       isHost: false,
       isConnecting: false,
+      hostDisconnected: false,
       roomId,
       // Keep the #k secret in the guest's copyable URL — without it a
       // re-shared link joins a room nobody can decrypt.
@@ -483,6 +506,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       isActive: false,
       isHost: false,
       isConnecting: false,
+      hostDisconnected: false,
       roomId: null,
       shareUrl: null,
       peers: [],
@@ -528,8 +552,12 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     if (!_session || !yp) return false;
     const files = yp.readFilesFromYDoc(_session.ydoc);
     if (files.length === 0) return false;
-    const title =
+    const sharedTitle =
       yp.readWorkspaceTitle(_session.ydoc).trim() || syncedTitle?.trim() || 'Shared workspace';
+    // First save keeps the shared title; saving the same room again gets a
+    // numbered "(copy)" suffix instead of silently creating duplicates.
+    const existingTitles = useWorkspaceStore.getState().workspaces.map((w) => w.title);
+    const title = uniqueCopyTitle(sharedTitle, existingTitles);
     const inputs = files.map((f) => ({
       filename: f.filename,
       content: yp!.readFileContent(_session.ydoc, f.id) ?? '',
