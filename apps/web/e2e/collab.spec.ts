@@ -19,8 +19,13 @@ test.describe('collab guest editing', () => {
       { name: 'notes.md', content: '# Notes\n\nSecond shared file.' },
     ]);
 
-    // Host starts sharing from the sidebar Share button.
+    // Host switches to notes.md before sharing — the guest should land on
+    // whatever file the host is on, not the first one in the workspace.
     await revealSidebar(page);
+    await page.locator('.sidebar-item', { hasText: 'notes' }).click();
+    await expect(page.locator('.markdown-content').first()).toContainText('Second shared file.', { timeout: 15_000 });
+
+    // Host starts sharing from the sidebar Share button.
     await page.locator('.collab-share-btn').click();
     await page.locator('.collab-btn-primary').click();
     const urlBox = page.locator('.collab-share-url');
@@ -37,17 +42,16 @@ test.describe('collab guest editing', () => {
     await guest.locator('.collab-input').fill('Guest');
     await guest.locator('.collab-btn-primary').click();
 
-    // Guest lands in the shared workspace with the shared title + files.
+    // Guest lands on the host's current file (notes.md), with the shared
+    // title + file list in the sidebar.
     await expect(guest.locator('.viewer-layout')).toBeVisible({ timeout: 30_000 });
-    await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 30_000 });
+    await expect(guest.locator('.markdown-content').first()).toContainText('Second shared file.', { timeout: 30_000 });
     await revealSidebar(guest);
     await expect(guest.locator('.sidebar-title')).toHaveText('intro');
     await expect(guest.locator('.sidebar-nav')).toContainText('notes');
 
-    // Guest switches to another shared file and back (the guest sidebar
-    // used to be invisible without a local workspace).
-    await guest.locator('.sidebar-item', { hasText: 'notes' }).click();
-    await expect(guest.locator('.markdown-content').first()).toContainText('Second shared file.', { timeout: 15_000 });
+    // Guest switches to the first shared file (the guest sidebar used to
+    // be invisible without a local workspace).
     await guest.locator('.sidebar-item', { hasText: 'intro' }).click();
     await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 15_000 });
 

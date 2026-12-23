@@ -340,13 +340,51 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       ? y.readFileContent(session.ydoc, firstFile.id)
       : null;
 
+    const initialFileId = firstFile?.id ?? null;
+
+    // If awareness already arrived during the sync wait (y-webrtc hands
+    // out awareness alongside doc sync), start on the host's current file
+    // right away — the subscription below only sees later changes.
+    const peersAtJoin = getConnectedPeers(session.provider);
+    const hostActiveAtJoin = peersAtJoin.find(
+      (p) => p.activeFileId && files.some((f) => f.id === p.activeFileId),
+    )?.activeFileId ?? null;
+    const startFileId = hostActiveAtJoin ?? initialFileId;
+    const startContent = hostActiveAtJoin
+      ? y.readFileContent(session.ydoc, hostActiveAtJoin)
+      : firstContent;
+    if (hostActiveAtJoin) setLocalActiveFile(session.provider, hostActiveAtJoin);
+
     // Subscribe to awareness. If every peer disappears after we saw at
     // least one, the host closed the tab or lost connection — say so,
     // otherwise the doc silently freezes and looks live but dead.
+    // Also land the guest on the host's current file: the first time a
+    // peer's awareness carries an active file that exists in the shared
+    // doc, follow it — unless the guest already switched files by hand
+    // (then their choice wins and we never yank them again).
     let sawPeers = false;
+    let autoFollowed = hostActiveAtJoin !== null;
     const unsubAwareness = onAwarenessChange(session.provider, (peers) => {
       if (peers.length > 0) {
         sawPeers = true;
+        if (!autoFollowed) {
+          const current = get();
+          const target = peers.find(
+            (p) => p.activeFileId && current.syncedFiles.some((f) => f.id === p.activeFileId),
+          )?.activeFileId ?? null;
+          if (target) {
+            autoFollowed = true;
+            const stillOnDefault =
+              current.syncedActiveFileId == null || current.syncedActiveFileId === initialFileId;
+            if (stillOnDefault && target !== current.syncedActiveFileId) {
+              set({
+                syncedActiveFileId: target,
+                syncedActiveFileContent: y.readFileContent(session.ydoc, target),
+              });
+              setLocalActiveFile(session.provider, target);
+            }
+          }
+        }
       } else if (sawPeers && get().isActive && !get().isHost) {
         sawPeers = false; // announce once per drop
         window.dispatchEvent(new CustomEvent('markview:toast', {
@@ -406,9 +444,9 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       localUserName: userName,
       syncedTitle: title,
       syncedFiles: files,
-      syncedActiveFileId: firstFile?.id || null,
-      syncedActiveFileContent: firstContent,
-      peers: getConnectedPeers(session.provider),
+      syncedActiveFileId: startFileId,
+      syncedActiveFileContent: startContent,
+      peers: peersAtJoin,
       _session: session,
       _unsubAwareness: unsubAwareness,
       _unsubFiles: () => {

@@ -62,17 +62,26 @@ function makeDoc() {
 
 function makeSession() {
   const ydoc = makeDoc();
+  const states = new Map<number, unknown>();
+  const awarenessListeners = new Set<() => void>();
   const awareness = {
     clientID: 1,
-    getStates: () => new Map<number, unknown>(),
+    getStates: () => states,
     getLocalState: () => null,
     setLocalStateField: vi.fn(),
-    on: vi.fn(),
-    off: vi.fn(),
+    on: (_event: string, cb: () => void) => { awarenessListeners.add(cb); },
+    off: (_event: string, cb: () => void) => { awarenessListeners.delete(cb); },
   };
   const provider = { awareness };
   const destroy = vi.fn();
-  return { ydoc, provider, destroy, session: { ydoc, provider, destroy, roomId: 'mkv-test' } };
+  return {
+    ydoc,
+    provider,
+    destroy,
+    states,
+    emitAwareness: () => { for (const cb of awarenessListeners) cb(); },
+    session: { ydoc, provider, destroy, roomId: 'mkv-test' },
+  };
 }
 
 describe('collab store joinRoom', () => {
@@ -194,6 +203,101 @@ describe('collab store joinRoom', () => {
       s.ydoc.emitFiles();
       expect(useCollabStore.getState().syncedActiveFileId).toBe('f2');
       expect(useCollabStore.getState().syncedFiles[0]!.displayName).toBe('B!');
+
+      useCollabStore.getState().leaveSession();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('lands the guest on the host\'s active file when awareness carries it', async () => {
+    vi.useFakeTimers();
+    try {
+      const s = makeSession();
+      h.createProvider.mockReturnValue(s.session);
+      const files = [
+        { id: 'f1', filename: 'a.md', displayName: 'a', order: 0 },
+        { id: 'f2', filename: 'b.md', displayName: 'b', order: 1 },
+      ];
+      h.readFilesFromYDoc.mockReturnValue([]);
+      h.readFileContent.mockReturnValue('one');
+      const join = useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+      h.readFilesFromYDoc.mockReturnValue(files);
+      s.ydoc.emit('update');
+      await join;
+      // Default start: the first shared file.
+      expect(useCollabStore.getState().syncedActiveFileId).toBe('f1');
+
+      // Host awareness arrives with its active file f2 → guest follows.
+      s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f2' } });
+      h.readFileContent.mockReturnValue('two');
+      s.emitAwareness();
+      expect(useCollabStore.getState().syncedActiveFileId).toBe('f2');
+      expect(useCollabStore.getState().syncedActiveFileContent).toBe('two');
+      expect(useCollabStore.getState().peers).toHaveLength(1);
+
+      // A later host file switch doesn't yank the guest again.
+      s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f1' } });
+      h.readFileContent.mockReturnValue('one');
+      s.emitAwareness();
+      expect(useCollabStore.getState().syncedActiveFileId).toBe('f2');
+
+      useCollabStore.getState().leaveSession();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not yank a guest who already picked a file before awareness arrives', async () => {
+    vi.useFakeTimers();
+    try {
+      const s = makeSession();
+      h.createProvider.mockReturnValue(s.session);
+      const files = [
+        { id: 'f1', filename: 'a.md', displayName: 'a', order: 0 },
+        { id: 'f2', filename: 'b.md', displayName: 'b', order: 1 },
+      ];
+      h.readFilesFromYDoc.mockReturnValue([]);
+      h.readFileContent.mockReturnValue('one');
+      const join = useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+      h.readFilesFromYDoc.mockReturnValue(files);
+      s.ydoc.emit('update');
+      await join;
+
+      // Guest picks f2 by hand before the host's awareness shows up.
+      useCollabStore.setState({ syncedActiveFileId: 'f2', syncedActiveFileContent: 'two' });
+      s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f1' } });
+      s.emitAwareness();
+      expect(useCollabStore.getState().syncedActiveFileId).toBe('f2');
+
+      useCollabStore.getState().leaveSession();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('starts on the host\'s file when awareness is already present at join', async () => {
+    vi.useFakeTimers();
+    try {
+      const s = makeSession();
+      h.createProvider.mockReturnValue(s.session);
+      const files = [
+        { id: 'f1', filename: 'a.md', displayName: 'a', order: 0 },
+        { id: 'f2', filename: 'b.md', displayName: 'b', order: 1 },
+      ];
+      h.readFilesFromYDoc.mockReturnValue([]);
+      h.readFileContent.mockReturnValue('one');
+      // Host awareness arrived while waiting for the doc sync.
+      s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f2' } });
+      const join = useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+      h.readFilesFromYDoc.mockReturnValue(files);
+      h.readFileContent.mockReturnValue('two');
+      s.ydoc.emit('update');
+      await join;
+
+      expect(useCollabStore.getState().syncedActiveFileId).toBe('f2');
+      expect(useCollabStore.getState().syncedActiveFileContent).toBe('two');
+      expect(useCollabStore.getState().peers).toHaveLength(1);
 
       useCollabStore.getState().leaveSession();
     } finally {
