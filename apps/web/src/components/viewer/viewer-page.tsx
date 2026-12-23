@@ -42,6 +42,7 @@ const PaintingWorld = lazyWithRetry(() => import('@/components/atmosphere/painti
 const SplatWorld = lazyWithRetry(() => import('@/components/atmosphere/splat-world').then((m) => ({ default: m.SplatWorld })));
 import { useAtmosphereRotation } from '@/hooks/use-atmosphere-rotation';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { setAtmospherePaused } from '@/lib/atmosphere/pause';
 import { useEmbeddingsBackfill } from '@/hooks/use-embeddings-backfill';
 import { useViewerOverlays } from '@/hooks/use-viewer-overlays';
 import { parseFrontmatter } from '@/lib/markdown/frontmatter';
@@ -353,6 +354,19 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   // Everything below (frontmatter, render, stats) must read this, not
   // activeFileContent, or a guest sees a blank pane despite a live session.
   const effectiveContent = isGuestMode ? syncedActiveFileContent : activeFileContent;
+
+  // Full-screen overlays hide the reader behind an opaque backdrop
+  // (presentation, walkable painting world) or a frosted one (editor), so
+  // the atmosphere's WebGL loops and CSS drift layers would burn GPU for
+  // motion nobody can see. Pause them while any of those overlays is up.
+  const atmosphereCovered =
+    world !== null ||
+    showPresentation ||
+    (showEditor && !isGuestMode && activeFileId != null && activeFileContent != null);
+  React.useEffect(() => {
+    setAtmospherePaused(atmosphereCovered);
+    return () => setAtmospherePaused(false);
+  }, [atmosphereCovered]);
 
   // Derived values
   const frontmatterResult = useMemo(() => {

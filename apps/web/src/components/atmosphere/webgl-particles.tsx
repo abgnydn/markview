@@ -11,6 +11,7 @@ import { getSceneLight, onSceneLight } from '@/lib/atmosphere/scene-light';
 import type { SceneLight } from '@/lib/atmosphere/scene-light';
 import { ensureDepth } from '@/lib/atmosphere/depth';
 import { getAtmosphereQualityProfile } from '@/lib/atmosphere/lite-mode';
+import { isAtmospherePaused, subscribeAtmospherePaused } from '@/lib/atmosphere/pause';
 import { setWind } from '@/lib/atmosphere/wind';
 
 interface WebGLParticlesProps {
@@ -1488,22 +1489,26 @@ export function WebGLParticles({ kind, paintingSrc }: WebGLParticlesProps) {
       };
       raf = requestAnimationFrame(tick);
 
-      // Pause the simulation when the tab is hidden. `last` is reset on
-      // resume so the first dt after returning isn't a multi-second
-      // jump (it's also clamped to 0.05 in tick, belt + suspenders).
-      const onVis = () => {
-        if (document.hidden) {
+      // Pause the simulation when the tab is hidden or a full-screen
+      // overlay covers the reader. `last` is reset on resume so the first
+      // dt after returning isn't a multi-second jump (it's also clamped to
+      // 0.05 in tick, belt + suspenders).
+      const syncRun = () => {
+        if (document.hidden || isAtmospherePaused()) {
           if (raf) { cancelAnimationFrame(raf); raf = 0; }
         } else if (!raf) {
           last = performance.now();
           raf = requestAnimationFrame(tick);
         }
       };
-      document.addEventListener('visibilitychange', onVis);
+      document.addEventListener('visibilitychange', syncRun);
+      const offPause = subscribeAtmospherePaused(syncRun);
+      syncRun();
 
       cleanup = () => {
         window.removeEventListener('resize', onResize);
-        document.removeEventListener('visibilitychange', onVis);
+        document.removeEventListener('visibilitychange', syncRun);
+        offPause();
         if (raf) cancelAnimationFrame(raf);
         offLight();
         front.destroy();
