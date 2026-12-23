@@ -128,6 +128,7 @@ export function PresentationMode({ html, onClose }: PresentationModeProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const slideRef = useRef<HTMLElement>(null);
   const idleTimer = useRef<number | undefined>(undefined);
+  const lastWakeAt = useRef(0);
   const numTimer = useRef<number | undefined>(undefined);
   const audioCtx = useRef<AudioContext | null>(null);
 
@@ -359,10 +360,21 @@ export function PresentationMode({ html, onClose }: PresentationModeProps) {
 
   // idle cinema
   useEffect(() => {
-    const wake = () => { setChromeHidden(false); window.clearTimeout(idleTimer.current); idleTimer.current = window.setTimeout(() => { if (!overview && !showHelp && !toc && search == null) setChromeHidden(true); }, 3500); };
+    const wake = () => {
+      setChromeHidden(false);
+      const now = Date.now();
+      // mousemove fires at display rate; a 3.5s chrome-hide timer only needs
+      // to re-arm a few times a second (chrome hides 3.5–3.75s after the
+      // last input).
+      if (now - lastWakeAt.current < 250) return;
+      lastWakeAt.current = now;
+      window.clearTimeout(idleTimer.current);
+      idleTimer.current = window.setTimeout(() => { if (!overview && !showHelp && !toc && search == null) setChromeHidden(true); }, 3500);
+    };
     // touchstart/pointerdown too — a phone fires neither mousemove nor keydown,
     // so without these the deck controls fade after 3.5s and never come back
     // (the exit button included), stranding touch users.
+    lastWakeAt.current = 0;
     wake();
     window.addEventListener('mousemove', wake);
     window.addEventListener('keydown', wake);

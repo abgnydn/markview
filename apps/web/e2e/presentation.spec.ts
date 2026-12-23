@@ -56,4 +56,36 @@ test.describe('presentation golden path', () => {
     await expect(slide.locator('h1')).toHaveText('Title');
     await expect(slide).toContainText('intro line');
   });
+
+  test('idle chrome timer re-arms once per input burst instead of per mousemove', async ({ page }) => {
+    await openWithFiles(page, [{ name: 'idle.md', content: '# One\n\nalpha\n\n## Two\n\nbeta\n' }]);
+    await openPresentation(page);
+    // Let the mount-time wake settle past the 250ms throttle window.
+    await page.waitForTimeout(400);
+    await page.evaluate(() => {
+      const state = window as unknown as { __idleArms?: number };
+      state.__idleArms = 0;
+      const orig = window.setTimeout;
+      window.setTimeout = function (fn: TimerHandler, delay?: number, ...rest: unknown[]) {
+        if (delay === 3500) state.__idleArms = (state.__idleArms ?? 0) + 1;
+        return orig.call(window, fn, delay, ...rest);
+      } as typeof window.setTimeout;
+    });
+
+    // 100 mousemove events in one burst must re-arm the 3.5s chrome-hide
+    // timer once (the old handler cleared + recreated it per event).
+    await page.evaluate(() => {
+      for (let i = 0; i < 100; i++) window.dispatchEvent(new MouseEvent('mousemove'));
+    });
+    const burstArms = await page.evaluate(
+      () => (window as unknown as { __idleArms?: number }).__idleArms ?? -1,
+    );
+    expect(burstArms).toBe(1);
+
+    // Idle still hides the chrome 3.5s after the last input, and input wakes it.
+    const overlay = page.locator('.presentation-overlay');
+    await expect(overlay).toHaveClass(/chrome-hidden/, { timeout: 6000 });
+    await page.evaluate(() => { window.dispatchEvent(new MouseEvent('mousemove')); });
+    await expect(overlay).not.toHaveClass(/chrome-hidden/);
+  });
 });
