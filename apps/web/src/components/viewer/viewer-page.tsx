@@ -46,6 +46,7 @@ import { setAtmospherePaused } from '@/lib/atmosphere/pause';
 import { useEmbeddingsBackfill } from '@/hooks/use-embeddings-backfill';
 import { useViewerOverlays } from '@/hooks/use-viewer-overlays';
 import { parseFrontmatter } from '@/lib/markdown/frontmatter';
+import { taskToggleOffset, toggleTaskAt } from '@/lib/markdown/tasks';
 import { useViewerState } from '@/hooks/use-viewer-state';
 import { useKeyboardNav } from '@/hooks/use-keyboard-nav';
 import { usePolishEffects } from '@/hooks/use-polish-effects';
@@ -116,35 +117,28 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
 
   // Interactive task lists — flip the document-order Nth `- [ ]`/`- [x]`
   // line in the source when its rendered checkbox is toggled, then persist.
+  // During a collab session the shared Y.Text is the source of truth: flip
+  // the character there too so guests see the toggle and a later editor
+  // flush can't revert it.
   const handleToggleTask = useCallback((index: number, checked: boolean) => {
+    const collab = useCollabStore.getState();
+    const yText = collab.isActive && activeFileId ? collab.getYText(activeFileId) : null;
+    if (yText) {
+      const shared = yText.toString();
+      const at = taskToggleOffset(shared, index);
+      if (at === null) return;
+      yText.doc?.transact(() => {
+        yText.delete(at, 1);
+        yText.insert(at, checked ? 'x' : ' ');
+      });
+      const next = shared.slice(0, at) + (checked ? 'x' : ' ') + shared.slice(at + 1);
+      void updateActiveFileContent(next);
+      return;
+    }
     if (activeFileContent == null) return;
-    // Count tasks the way the renderer does: skip frontmatter and fenced
-    // code (neither produces a checkbox), and include blockquote-nested
-    // tasks (which do) — otherwise the Nth rendered checkbox maps to the
-    // wrong source line and toggling corrupts a code sample instead.
-    const taskRe = /^(\s*(?:>\s*)*[-*+]\s+\[)[ xX](\])/;
-    const lines = activeFileContent.split('\n');
-    let start = 0;
-    if (lines[0]?.trim() === '---') {
-      for (let i = 1; i < lines.length; i++) {
-        if (/^---\s*$/.test(lines[i])) { start = i + 1; break; }
-      }
-    }
-    let inFence = false;
-    let n = -1;
-    for (let i = start; i < lines.length; i++) {
-      if (/^\s*(```|~~~)/.test(lines[i])) { inFence = !inFence; continue; }
-      if (inFence) continue;
-      if (taskRe.test(lines[i])) {
-        n += 1;
-        if (n === index) {
-          lines[i] = lines[i].replace(taskRe, `$1${checked ? 'x' : ' '}$2`);
-          void updateActiveFileContent(lines.join('\n'));
-          return;
-        }
-      }
-    }
-  }, [activeFileContent, updateActiveFileContent]);
+    const next = toggleTaskAt(activeFileContent, index, checked);
+    if (next !== null) void updateActiveFileContent(next);
+  }, [activeFileContent, activeFileId, updateActiveFileContent]);
 
   // Resolve `![[note]]` transclusions against the active workspace's files.
   const resolveTransclusion = useCallback(async (name: string, heading?: string) => {

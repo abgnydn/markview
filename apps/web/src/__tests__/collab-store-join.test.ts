@@ -25,8 +25,21 @@ import { useCollabStore } from '@/stores/collab-store';
 
 function makeDoc() {
   const handlers = new Map<string, Set<(...args: unknown[]) => void>>();
-  const fileList = { observe: vi.fn(), unobserve: vi.fn() };
-  const contents = { observeDeep: vi.fn(), unobserveDeep: vi.fn() };
+  const fileObservers = new Set<() => void>();
+  const metaObservers = new Set<() => void>();
+  const contentObservers = new Set<() => void>();
+  const fileList = {
+    observe: (cb: () => void) => { fileObservers.add(cb); },
+    unobserve: (cb: () => void) => { fileObservers.delete(cb); },
+  };
+  const meta = {
+    observe: (cb: () => void) => { metaObservers.add(cb); },
+    unobserve: (cb: () => void) => { metaObservers.delete(cb); },
+  };
+  const contents = {
+    observeDeep: (cb: () => void) => { contentObservers.add(cb); },
+    unobserveDeep: (cb: () => void) => { contentObservers.delete(cb); },
+  };
   return {
     on: (event: string, handler: (...args: unknown[]) => void) => {
       let set = handlers.get(event);
@@ -39,8 +52,11 @@ function makeDoc() {
     emit: (event: string) => {
       for (const handler of handlers.get(event) ?? []) handler();
     },
-    getArray: () => fileList,
-    getMap: () => contents,
+    emitFiles: () => { for (const cb of fileObservers) cb(); },
+    emitMeta: () => { for (const cb of metaObservers) cb(); },
+    emitContents: () => { for (const cb of contentObservers) cb(); },
+    getArray: (name: string) => (name === 'files' ? fileList : {}),
+    getMap: (name: string) => (name === 'meta' ? meta : contents),
   };
 }
 
@@ -137,6 +153,49 @@ describe('collab store joinRoom', () => {
       state.leaveSession();
       expect(s.destroy).toHaveBeenCalledTimes(1);
       expect(useCollabStore.getState().isActive).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('follows host title renames and falls back when the viewed file is deleted', async () => {
+    vi.useFakeTimers();
+    try {
+      const s = makeSession();
+      h.createProvider.mockReturnValue(s.session);
+      const files = [
+        { id: 'f1', filename: 'a.md', displayName: 'a', order: 0 },
+        { id: 'f2', filename: 'b.md', displayName: 'b', order: 1 },
+      ];
+      h.readFilesFromYDoc.mockReturnValue([]);
+      h.readFileContent.mockReturnValue('one');
+      const join = useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+      h.readFilesFromYDoc.mockReturnValue(files);
+      s.ydoc.emit('update');
+      await join;
+
+      // Host renames the workspace → meta observer updates syncedTitle.
+      h.readWorkspaceTitle.mockReturnValue('Renamed Room');
+      s.ydoc.emitMeta();
+      expect(useCollabStore.getState().syncedTitle).toBe('Renamed Room');
+
+      // Host deletes the file the guest is viewing → fall back to the next
+      // shared file instead of leaving a blank pane.
+      h.readFilesFromYDoc.mockReturnValue([files[1]!]);
+      h.readFileContent.mockReturnValue('two');
+      s.ydoc.emitFiles();
+      expect(useCollabStore.getState().syncedFiles).toEqual([files[1]]);
+      expect(useCollabStore.getState().syncedActiveFileId).toBe('f2');
+      expect(useCollabStore.getState().syncedActiveFileContent).toBe('two');
+
+      // Host renames a file without removing the active one: the guest
+      // stays on the same file.
+      h.readFilesFromYDoc.mockReturnValue([{ ...files[1]!, displayName: 'B!' }]);
+      s.ydoc.emitFiles();
+      expect(useCollabStore.getState().syncedActiveFileId).toBe('f2');
+      expect(useCollabStore.getState().syncedFiles[0]!.displayName).toBe('B!');
+
+      useCollabStore.getState().leaveSession();
     } finally {
       vi.useRealTimers();
     }

@@ -7,6 +7,18 @@ import { WebrtcProvider } from 'y-webrtc';
 // existing import sites and tests.
 export { generateRoomId, generateRoomSecret, getRoomIdFromUrl, getRoomSecretFromUrl, getShareUrl } from './room-url';
 
+// Pure Y.Doc workspace helpers live in sync.ts (no provider import, so
+// unit tests can use them without WebRTC). Re-exported for existing
+// import sites.
+export {
+  populateYDoc,
+  readFilesFromYDoc,
+  readFileContent,
+  readWorkspaceTitle,
+  reconcileHostWorkspace,
+} from './sync';
+export type { SyncedFile, SharedFileInput } from './sync';
+
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -83,81 +95,4 @@ export function createProvider(roomId: string, secret?: string): CollabSession {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Workspace → Y.Doc (host populates the shared document)
-// ---------------------------------------------------------------------------
 
-/** Load workspace files into a Y.js document (called by host) */
-export function populateYDoc(
-  ydoc: Y.Doc,
-  workspaceTitle: string,
-  files: Array<{ id: string; filename: string; displayName: string; content: string; order: number }>
-): void {
-  ydoc.transact(() => {
-    // Workspace meta
-    const meta = ydoc.getMap('meta');
-    meta.set('title', workspaceTitle);
-    meta.set('createdAt', Date.now());
-
-    // File list (ordered metadata)
-    const fileList = ydoc.getArray('files');
-    for (const f of files) {
-      const fileMap = new Y.Map();
-      fileMap.set('id', f.id);
-      fileMap.set('filename', f.filename);
-      fileMap.set('displayName', f.displayName);
-      fileMap.set('order', f.order);
-      fileList.push([fileMap]);
-    }
-
-    // File contents (one Y.Text per file for future collaborative editing)
-    const contents = ydoc.getMap('contents');
-    for (const f of files) {
-      const ytext = new Y.Text();
-      ytext.insert(0, f.content);
-      contents.set(f.id, ytext);
-    }
-  });
-}
-
-// ---------------------------------------------------------------------------
-// Y.Doc → Local state (guests read from the shared document)
-// ---------------------------------------------------------------------------
-
-export interface SyncedFile {
-  id: string;
-  filename: string;
-  displayName: string;
-  order: number;
-}
-
-/** Read current files from Y.Doc */
-export function readFilesFromYDoc(ydoc: Y.Doc): SyncedFile[] {
-  const fileList = ydoc.getArray('files');
-  const result: SyncedFile[] = [];
-
-  for (let i = 0; i < fileList.length; i++) {
-    const fileMap = fileList.get(i) as Y.Map<unknown>;
-    result.push({
-      id: fileMap.get('id') as string,
-      filename: fileMap.get('filename') as string,
-      displayName: fileMap.get('displayName') as string,
-      order: fileMap.get('order') as number,
-    });
-  }
-
-  return result.sort((a, b) => a.order - b.order);
-}
-
-/** Read a file's content from Y.Doc */
-export function readFileContent(ydoc: Y.Doc, fileId: string): string | null {
-  const contents = ydoc.getMap('contents');
-  const ytext = contents.get(fileId) as Y.Text | undefined;
-  return ytext ? ytext.toString() : null;
-}
-
-/** Read workspace title from Y.Doc */
-export function readWorkspaceTitle(ydoc: Y.Doc): string {
-  const meta = ydoc.getMap('meta');
-  return (meta.get('title') as string) || 'Shared Workspace';
-}
