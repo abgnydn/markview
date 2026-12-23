@@ -304,4 +304,35 @@ describe('collab store joinRoom', () => {
       vi.useRealTimers();
     }
   });
+
+  it('coalesces rapid content updates into one reader refresh', async () => {
+    vi.useFakeTimers();
+    try {
+      const s = makeSession();
+      h.createProvider.mockReturnValue(s.session);
+      const files = [{ id: 'f1', filename: 'a.md', displayName: 'a', order: 0 }];
+      h.readFilesFromYDoc.mockReturnValue(files);
+      h.readFileContent.mockReturnValue('one');
+      await useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+
+      h.readFileContent.mockClear();
+      h.readFileContent.mockReturnValue('two');
+      // A peer typing fires one content event per keystroke; none of them
+      // should hit the reader until the trailing coalesce timer fires.
+      for (let i = 0; i < 10; i++) s.ydoc.emitContents();
+      expect(h.readFileContent).not.toHaveBeenCalled();
+      expect(useCollabStore.getState().syncedActiveFileContent).toBe('one');
+
+      await vi.advanceTimersByTimeAsync(120);
+      expect(h.readFileContent).toHaveBeenCalledTimes(1);
+      expect(useCollabStore.getState().syncedActiveFileContent).toBe('two');
+
+      // Leaving mid-burst clears the pending timer.
+      s.ydoc.emitContents();
+      useCollabStore.getState().leaveSession();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

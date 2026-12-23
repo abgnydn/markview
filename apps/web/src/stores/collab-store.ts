@@ -422,14 +422,23 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     };
     meta.observe(metaHandler);
 
-    // Subscribe to content changes
+    // Subscribe to content changes. Every keystroke in a peer's editor is
+    // one Yjs update, and re-rendering the whole reader per keystroke is
+    // wasted work (the markdown worker would supersede its own previous
+    // render). Coalesce bursts into one reader refresh per 120ms; the
+    // shared doc stays authoritative and file switches read it directly.
     const contents = session.ydoc.getMap('contents');
+    let contentTimer: ReturnType<typeof setTimeout> | null = null;
+    const refreshActiveContent = () => {
+      contentTimer = null;
+      const { syncedActiveFileId, syncedActiveFileContent } = get();
+      if (!syncedActiveFileId) return;
+      const content = y.readFileContent(session.ydoc, syncedActiveFileId);
+      if (content !== syncedActiveFileContent) set({ syncedActiveFileContent: content });
+    };
     const contentHandler = () => {
-      const { syncedActiveFileId } = get();
-      if (syncedActiveFileId) {
-        const content = y.readFileContent(session.ydoc, syncedActiveFileId);
-        set({ syncedActiveFileContent: content });
-      }
+      if (contentTimer !== null) return;
+      contentTimer = setTimeout(refreshActiveContent, 120);
     };
     contents.observeDeep(contentHandler);
 
@@ -450,6 +459,8 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       _session: session,
       _unsubAwareness: unsubAwareness,
       _unsubFiles: () => {
+        if (contentTimer !== null) clearTimeout(contentTimer);
+        contentTimer = null;
         fileList.unobserve(fileHandler);
         meta.unobserve(metaHandler);
         contents.unobserveDeep(contentHandler);
