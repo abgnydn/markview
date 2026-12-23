@@ -556,3 +556,49 @@ test.describe('AI chat styles', () => {
     await expect(overlay).toHaveCount(0);
   });
 });
+
+test.describe('Audio waveform enhancer', () => {
+  test('sizes the canvas on mount/resize but not on every timeupdate', async ({ page }) => {
+    // Count writes to HTMLCanvasElement.width (setting it reallocates and
+    // clears the backing store).
+    await page.addInitScript(() => {
+      const desc = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width');
+      if (!desc?.get || !desc?.set) return;
+      const state = window as unknown as { __canvasWidthSets?: number };
+      state.__canvasWidthSets = 0;
+      Object.defineProperty(HTMLCanvasElement.prototype, 'width', {
+        configurable: true,
+        get: desc.get,
+        set(this: HTMLCanvasElement, value: number) {
+          state.__canvasWidthSets = (state.__canvasWidthSets ?? 0) + 1;
+          desc.set!.call(this, value);
+        },
+      });
+    });
+    await page.goto('/');
+    await uploadFile(page, 'audio.md', '# Audio\n\n<audio controls src="/atmospheres/audio/fuji.opus"></audio>\n');
+    const canvas = page.locator('.mv-audio-wrap canvas.mv-audio-canvas');
+    await expect(canvas).toHaveCount(1);
+    await expect.poll(async () => canvas.evaluate((el) => (el as HTMLCanvasElement).width)).toBeGreaterThan(0);
+    await page.waitForTimeout(200);
+    const setsAtMount = await page.evaluate(
+      () => (window as unknown as { __canvasWidthSets?: number }).__canvasWidthSets ?? -1,
+    );
+    expect(setsAtMount).toBeGreaterThan(0);
+
+    // Progress ticks must not reallocate the backing store.
+    await page.locator('audio').evaluate((audio) => {
+      for (let i = 0; i < 5; i++) audio.dispatchEvent(new Event('timeupdate'));
+    });
+    await page.waitForTimeout(150);
+    expect(await page.evaluate(
+      () => (window as unknown as { __canvasWidthSets?: number }).__canvasWidthSets,
+    )).toBe(setsAtMount);
+
+    // A real viewport resize still resizes the canvas.
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await expect.poll(async () => page.evaluate(
+      () => (window as unknown as { __canvasWidthSets?: number }).__canvasWidthSets ?? 0,
+    )).toBeGreaterThan(setsAtMount);
+  });
+});
