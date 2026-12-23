@@ -30,9 +30,15 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
 
   const handleCopy = async () => {
     if (!shareUrl) return;
-    await navigator.clipboard.writeText(shareUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard can be unavailable (insecure context / permission denied);
+      // say so instead of silently doing nothing.
+      setError('Couldn’t copy the link — select it and copy it manually.');
+    }
   };
 
   const handleStop = () => {
@@ -90,7 +96,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
             </p>
             <div className="collab-share-url-box">
               <code className="collab-share-url">{shareUrl}</code>
-              <button className="collab-btn-icon" onClick={handleCopy} title="Copy link">
+              <button className="collab-btn-icon" onClick={handleCopy} title="Copy link" aria-label="Copy link">
                 {copied ? <Check size={14} /> : <Copy size={14} />}
               </button>
             </div>
@@ -99,6 +105,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
                 ? `${peers.length} ${peers.length === 1 ? 'person' : 'people'} connected · end-to-end encrypted`
                 : 'Waiting for someone to open the link… (the whole link matters — the part after # is the encryption key)'}
             </p>
+            {error && <p className="collab-error" role="alert">{error}</p>}
             <button className="collab-btn-danger" onClick={handleStop}>
               Stop Sharing
             </button>

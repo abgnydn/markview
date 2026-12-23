@@ -163,6 +163,7 @@ export function Sidebar({ onFileSelect, className }: { onFileSelect?: () => void
   const collabIsActive = useCollabStore((s) => s.isActive);
   const collabIsHost = useCollabStore((s) => s.isHost);
   const syncedFiles = useCollabStore((s) => s.syncedFiles);
+  const syncedTitle = useCollabStore((s) => s.syncedTitle);
   const syncedActiveFileId = useCollabStore((s) => s.syncedActiveFileId);
   const setSyncedActiveFile = useCollabStore((s) => s.setSyncedActiveFile);
 
@@ -207,6 +208,13 @@ export function Sidebar({ onFileSelect, className }: { onFileSelect?: () => void
   const dragCounter = useRef(0);
 
   const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
+  // Guests have no local workspace — their title and file list come from
+  // the shared Y.Doc. Guarding the whole sidebar on the local active
+  // workspace used to return null for a guest on a fresh browser, hiding
+  // every shared file (and the wrong title when they did have one).
+  const sidebarTitle = isGuestMode
+    ? (syncedTitle || 'Shared workspace')
+    : (activeWorkspace?.title || '');
 
   const tree = useMemo(() => buildTree(files), [files]);
 
@@ -269,7 +277,7 @@ export function Sidebar({ onFileSelect, className }: { onFileSelect?: () => void
     dragCounter.current = 0;
   }, [reorderFiles]);
 
-  if (!activeWorkspace) return null;
+  if (!isGuestMode && !activeWorkspace) return null;
 
   return (
     <>
@@ -290,22 +298,27 @@ export function Sidebar({ onFileSelect, className }: { onFileSelect?: () => void
         ) : (
           <h2
             className="sidebar-title"
-            title={isGuestMode ? activeWorkspace.title : 'Double-click to rename'}
+            title={isGuestMode ? sidebarTitle : 'Double-click to rename'}
             onDoubleClick={() => {
-              if (isGuestMode) return;
+              if (isGuestMode || !activeWorkspace) return;
               setDraftName(activeWorkspace.title);
               setEditingTitle(activeWorkspace.title);
             }}
-          >{activeWorkspace.title}</h2>
+          >{sidebarTitle}</h2>
         )}
-        <button
-          className={`collab-share-btn ${collabIsActive ? 'collab-sharing' : ''}`}
-          onClick={() => setShowShareDialog(true)}
-          title={collabIsActive ? 'Sharing — click to manage' : 'Share workspace'}
-        >
-          <Share2 size={12} />
-          {collabIsActive ? 'Sharing' : 'Share'}
-        </button>
+        {/* Guests manage the session they joined through the floating
+            ShareStatus pill; "Start Sharing" would target a local workspace
+            they don't have. */}
+        {!isGuestMode && (
+          <button
+            className={`collab-share-btn ${collabIsActive ? 'collab-sharing' : ''}`}
+            onClick={() => setShowShareDialog(true)}
+            title={collabIsActive ? 'Sharing — click to manage' : 'Share workspace'}
+          >
+            <Share2 size={12} />
+            {collabIsActive ? 'Sharing' : 'Share'}
+          </button>
+        )}
       </div>
       <nav className="sidebar-nav">
         {hasNesting ? (
@@ -414,7 +427,7 @@ export function Sidebar({ onFileSelect, className }: { onFileSelect?: () => void
         </div>
       </div>
     </aside>
-    {showShareDialog && <ShareDialog onClose={() => setShowShareDialog(false)} />}
+    {!isGuestMode && showShareDialog && <ShareDialog onClose={() => setShowShareDialog(false)} />}
     <ConfirmDialog
       isOpen={fileToRemove !== null}
       title="Delete file"

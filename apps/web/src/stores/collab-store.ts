@@ -228,7 +228,15 @@ export const useCollabStore = create<CollabState>((set, get) => ({
 
     // The room secret rides the link's #fragment (never sent to a server);
     // it decrypts the room's signaling. Old links without one still work.
-    const session = y.createProvider(roomId, getRoomSecretFromUrl() ?? undefined);
+    let session: CollabSession;
+    try {
+      session = y.createProvider(roomId, getRoomSecretFromUrl() ?? undefined);
+    } catch (err) {
+      // Without this, a failed provider start leaves isConnecting true and
+      // the Join button stuck on "Connecting…" forever.
+      set({ isConnecting: false });
+      throw err;
+    }
 
     // Wait for initial sync (Y.js syncs very fast for small docs)
     await new Promise<void>((resolve) => {
@@ -239,19 +247,25 @@ export const useCollabStore = create<CollabState>((set, get) => ({
         return;
       }
       // Wait for the first update
+      let settled = false;
       const handler = () => {
+        if (settled) return;
         const f = y.readFilesFromYDoc(session.ydoc);
         if (f.length > 0) {
+          settled = true;
           session.ydoc.off('update', handler);
+          clearTimeout(timer);
           resolve();
         }
       };
-      session.ydoc.on('update', handler);
       // Timeout after 10s
-      setTimeout(() => {
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
         session.ydoc.off('update', handler);
         resolve();
       }, 10000);
+      session.ydoc.on('update', handler);
     });
 
     // Nothing arrived: the host is offline, the room is stale, or P2P is

@@ -2,8 +2,10 @@
 import { useEffect, useState } from 'react';
 import { Users, X } from 'lucide-react';
 import { useCollabStore } from '@/stores/collab-store';
+import { useFocusReturn } from '@/hooks/use-focus-return';
 
 export function JoinDialog({ roomId, onClose }: { roomId: string; onClose: () => void }) {
+  useFocusReturn(true);
   const { joinRoom, isConnecting } = useCollabStore();
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +29,7 @@ export function JoinDialog({ roomId, onClose }: { roomId: string; onClose: () =>
 
   return (
     <div className="collab-dialog-overlay" onClick={onClose}>
-      <div className="collab-dialog" onClick={(e) => e.stopPropagation()}>
+      <div className="collab-dialog" role="dialog" aria-modal="true" aria-label="Join session" onClick={(e) => e.stopPropagation()}>
         <div className="collab-dialog-header">
           <Users size={18} />
           <span>Join Session</span>
@@ -44,12 +46,13 @@ export function JoinDialog({ roomId, onClose }: { roomId: string; onClose: () =>
             className="collab-input"
             type="text"
             placeholder="Your name (optional)"
+            aria-label="Your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleJoin()}
             autoFocus
           />
-          {error && <p className="collab-error">{error}</p>}
+          {error && <p className="collab-error" role="alert">{error}</p>}
           <button
             className="collab-btn-primary"
             onClick={handleJoin}
