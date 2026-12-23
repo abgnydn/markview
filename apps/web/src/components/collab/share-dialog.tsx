@@ -4,9 +4,11 @@ import { Share2, Copy, Check, X } from 'lucide-react';
 import { useCollabStore } from '@/stores/collab-store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import { useFocusReturn } from '@/hooks/use-focus-return';
+import { useFocusTrap } from '@/hooks/use-focus-trap';
 
 export function ShareDialog({ onClose }: { onClose: () => void }) {
   useFocusReturn(true);
+  const dialogRef = useFocusTrap<HTMLDivElement>(true);
   const { shareWorkspace, isActive, shareUrl, leaveSession, peers } = useCollabStore();
   const { activeWorkspaceId } = useWorkspaceStore();
   const [copied, setCopied] = useState(false);
@@ -61,7 +63,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="collab-dialog-overlay" onClick={onClose}>
-      <div className="collab-dialog" role="dialog" aria-modal="true" aria-label="Share workspace" onClick={(e) => e.stopPropagation()}>
+      <div className="collab-dialog" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Share workspace" onClick={(e) => e.stopPropagation()}>
         <div className="collab-dialog-header">
           <Share2 size={18} />
           <span>Share Workspace</span>
@@ -96,7 +98,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
             </p>
             <div className="collab-share-url-box">
               <code className="collab-share-url">{shareUrl}</code>
-              <button className="collab-btn-icon" onClick={handleCopy} title="Copy link" aria-label="Copy link">
+              <button className="collab-btn-icon" onClick={handleCopy} title="Copy link" aria-label="Copy link" autoFocus>
                 {copied ? <Check size={14} /> : <Copy size={14} />}
               </button>
             </div>

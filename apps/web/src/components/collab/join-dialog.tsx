@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react';
 import { Users, X } from 'lucide-react';
 import { useCollabStore } from '@/stores/collab-store';
 import { useFocusReturn } from '@/hooks/use-focus-return';
+import { useFocusTrap } from '@/hooks/use-focus-trap';
 
 export function JoinDialog({ roomId, onClose }: { roomId: string; onClose: () => void }) {
   useFocusReturn(true);
+  const dialogRef = useFocusTrap<HTMLDivElement>(true);
   const { joinRoom, isConnecting } = useCollabStore();
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +31,7 @@ export function JoinDialog({ roomId, onClose }: { roomId: string; onClose: () =>
 
   return (
     <div className="collab-dialog-overlay" onClick={onClose}>
-      <div className="collab-dialog" role="dialog" aria-modal="true" aria-label="Join session" onClick={(e) => e.stopPropagation()}>
+      <div className="collab-dialog" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Join session" onClick={(e) => e.stopPropagation()}>
         <div className="collab-dialog-header">
           <Users size={18} />
           <span>Join Session</span>

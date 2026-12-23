@@ -30,6 +30,10 @@
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   animation: collabSlideUp 0.2s ease-out;
 }
+.collab-dialog:focus-visible {
+  outline: 2px solid var(--zen-accent, #a78bfa);
+  outline-offset: 2px;
+}
 
 @keyframes collabSlideUp {
   from { transform: translateY(10px); opacity: 0; }
