@@ -393,8 +393,17 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     const unsubAwareness = onAwarenessChange(session.provider, (peers) => {
       if (peers.length > 0) {
         sawPeers = true;
-        // The host (or any peer) is back — clear a previous drop notice.
-        if (get().hostDisconnected) set({ hostDisconnected: false });
+        // The host (or any peer) is back — clear a previous drop notice and
+        // confirm the recovery once (covers both y-webrtc auto-recover and
+        // the Reconnect button, which waits on this same flag).
+        if (get().hostDisconnected) {
+          set({ hostDisconnected: false });
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('markview:toast', {
+              detail: { message: 'Reconnected to the host.' },
+            }));
+          }
+        }
         if (!autoFollowed) {
           const current = get();
           const target = peers.find(
