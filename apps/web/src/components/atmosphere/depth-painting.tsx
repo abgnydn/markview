@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ensureDepth, isWebGLSupported } from '@/lib/atmosphere/depth';
 import { getAtmosphereQualityProfile } from '@/lib/atmosphere/lite-mode';
+import { isAtmospherePaused, subscribeAtmospherePaused } from '@/lib/atmosphere/pause';
 import { getSceneLight, onSceneLight } from '@/lib/atmosphere/scene-light';
 import type { SceneLight } from '@/lib/atmosphere/scene-light';
 
@@ -726,23 +727,27 @@ export function DepthPainting({ src, paintingKey, opacity = 1, className, style,
       };
       rafId = requestAnimationFrame(draw);
 
-      // Pause the render loop when the tab is hidden — no point burning
-      // GPU on an off-screen atmosphere. Resume on return.
-      const onVis = () => {
-        if (document.hidden) {
+      // Pause the render loop when the tab is hidden or a full-screen
+      // overlay covers the reader — no point burning GPU on an off-screen
+      // atmosphere. Resume on return.
+      const syncRun = () => {
+        if (document.hidden || isAtmospherePaused()) {
           if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
         } else if (!rafId) {
           rafId = requestAnimationFrame(draw);
         }
       };
-      document.addEventListener('visibilitychange', onVis);
+      document.addEventListener('visibilitychange', syncRun);
+      const offPause = subscribeAtmospherePaused(syncRun);
+      syncRun();
 
       cleanup = () => {
         offLight();
         window.removeEventListener('resize', resize);
         window.removeEventListener('click', onClick);
         window.removeEventListener('keydown', onAnaglyphKey);
-        document.removeEventListener('visibilitychange', onVis);
+        document.removeEventListener('visibilitychange', syncRun);
+        offPause();
         clearQuality();
         if (rafId) cancelAnimationFrame(rafId);
         geom.dispose();

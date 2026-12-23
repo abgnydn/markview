@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ensureDepth, isWebGLSupported } from '@/lib/atmosphere/depth';
+import { isAtmospherePaused, subscribeAtmospherePaused } from '@/lib/atmosphere/pause';
 import { buildGaussianCloud } from '@/lib/atmosphere/splat-cloud';
 import { createSplatRenderer } from '@/lib/atmosphere/gaussian-renderer';
 
@@ -173,19 +174,22 @@ export function SplatPainting({ src, paintingKey, opacity = 1, className, style 
       };
       rafId = requestAnimationFrame(draw);
 
-      const onVis = () => {
-        if (document.hidden) {
+      const syncRun = () => {
+        if (document.hidden || isAtmospherePaused()) {
           if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
         } else if (!rafId) {
           rafId = requestAnimationFrame(draw);
         }
       };
-      document.addEventListener('visibilitychange', onVis);
+      document.addEventListener('visibilitychange', syncRun);
+      const offPause = subscribeAtmospherePaused(syncRun);
+      syncRun();
 
       cleanup = () => {
         window.removeEventListener('resize', resize);
         window.removeEventListener('pointermove', onPointer);
-        document.removeEventListener('visibilitychange', onVis);
+        document.removeEventListener('visibilitychange', syncRun);
+        offPause();
         if (rafId) cancelAnimationFrame(rafId);
         splat.dispose();
         renderer.dispose();

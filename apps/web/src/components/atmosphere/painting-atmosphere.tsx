@@ -5,6 +5,7 @@ import { ATMOSPHERES, AUDIO_CREDITS, pickPaintingFor } from './atmospheres';
 import type { Atmosphere } from '@/stores/theme-store';
 import { setAtmosphereAudio, unlockAtmosphereAudio, isAtmosphereMuted } from '@/lib/atmosphere/audio';
 import { isLiteGraphicsActive, subscribeLiteGraphics } from '@/lib/atmosphere/lite-mode';
+import { isAtmospherePaused, subscribeAtmospherePaused } from '@/lib/atmosphere/pause';
 import { WebGLParticles } from './webgl-particles';
 import { DepthPainting } from './depth-painting';
 import { SplatPainting } from './splat-painting';
@@ -88,6 +89,12 @@ export function PaintingAtmosphere({ atmosphere, paintingNonce = 0 }: PaintingAt
   // event (+ the storage event for other tabs).
   const [lite, setLite] = useState(() => isLiteGraphicsActive());
   useEffect(() => subscribeLiteGraphics(() => setLite(isLiteGraphicsActive())), []);
+
+  // Paused while a full-screen overlay covers the reader (pause.ts). The
+  // WebGL loops subscribe on their own; here it marks the root so the CSS
+  // drift layers freeze too and drops the mount sway.
+  const [paused, setPaused] = useState(() => isAtmospherePaused());
+  useEffect(() => subscribeAtmospherePaused(setPaused), []);
 
   // A small flock that drifts across the sky, varied per atmosphere. Built
   // only when full graphics is active — lite mode never renders these layers.
@@ -193,10 +200,11 @@ export function PaintingAtmosphere({ atmosphere, paintingNonce = 0 }: PaintingAt
   // The scroll sways in the particle field's gusts (mount-sway.ts writes
   // --mount-sway; zen.css rotates the mount by it). Off in lite: there is
   // no wind without the sim, and a moving panel is a composite per frame.
+  // Also off while paused behind a full-screen overlay.
   useEffect(() => {
-    if (lite) return;
+    if (lite || paused) return;
     return startMountSway();
-  }, [lite]);
+  }, [lite, paused]);
 
   // The WebGPU-compute particle backend was deleted 2026-08-13 (shelved
   // since Three 0.184: instanced Sprite drew zero instances; no visible
@@ -225,7 +233,7 @@ export function PaintingAtmosphere({ atmosphere, paintingNonce = 0 }: PaintingAt
 
   return (
     <div
-      className={`atmosphere atmosphere-painting atmosphere-${displayedCfg.id}${imageReady ? '' : ' atmosphere-swapping'}${lite ? ' atmosphere-lite' : ''}`}
+      className={`atmosphere atmosphere-painting atmosphere-${displayedCfg.id}${imageReady ? '' : ' atmosphere-swapping'}${lite ? ' atmosphere-lite' : ''}${paused ? ' atmosphere-paused' : ''}`}
       style={style}
       aria-hidden="true"
     >

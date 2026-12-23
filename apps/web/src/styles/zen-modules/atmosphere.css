@@ -22,6 +22,18 @@
 .atmosphere.atmosphere-swapping {
   opacity: 0.85;
 }
+/* Paused while a full-screen overlay (editor, presentation, walkable world)
+   covers the reader: freeze the CSS drift layers (birds, leaves, petals,
+   mist, grain) too so the compositor stops ticking them behind the backdrop.
+   The WebGL loops cancel their rAF via lib/atmosphere/pause.ts. */
+.atmosphere.atmosphere-paused,
+.atmosphere.atmosphere-paused *,
+.atmosphere.atmosphere-paused::before,
+.atmosphere.atmosphere-paused::after,
+.atmosphere.atmosphere-paused *::before,
+.atmosphere.atmosphere-paused *::after {
+  animation-play-state: paused !important;
+}
 
 /* ── Photographic finish ────────────────────────────────────────────────
    Two layers over the painting and the particles, under the paper, that
