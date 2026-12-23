@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useEffect, useRef, useState } from 'react';
-import { Users, Copy, Check, Square, ChevronDown } from 'lucide-react';
+import { Users, Copy, Check, Square, ChevronDown, Download } from 'lucide-react';
 import { useCollabStore } from '@/stores/collab-store';
 
 /**
@@ -24,16 +24,52 @@ export function ShareStatus() {
   const localUserName = useCollabStore((s) => s.localUserName);
   const setLocalUserName = useCollabStore((s) => s.setLocalUserName);
   const leaveSession = useCollabStore((s) => s.leaveSession);
+  const saveSessionCopy = useCollabStore((s) => s.saveSessionCopy);
+  const roomId = useCollabStore((s) => s.roomId);
 
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(localUserName);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const saveResetRef = useRef<number | null>(null);
 
   // Reset the draft whenever the store name changes (e.g. user renamed
   // from another tab or load-from-localStorage finished).
   useEffect(() => { setNameDraft(localUserName); }, [localUserName]);
+
+  // A new session starts with a fresh "Save a copy" button.
+  useEffect(() => {
+    setSaveState('idle');
+    if (saveResetRef.current !== null) {
+      window.clearTimeout(saveResetRef.current);
+      saveResetRef.current = null;
+    }
+  }, [roomId]);
+
+  useEffect(() => () => {
+    if (saveResetRef.current !== null) window.clearTimeout(saveResetRef.current);
+  }, []);
+
+  const handleSaveCopy = async () => {
+    if (saveState !== 'idle') return;
+    setSaveState('saving');
+    let ok = false;
+    try {
+      ok = await saveSessionCopy();
+    } catch {
+      ok = false;
+    }
+    setSaveState(ok ? 'saved' : 'idle');
+    if (ok) {
+      if (saveResetRef.current !== null) window.clearTimeout(saveResetRef.current);
+      saveResetRef.current = window.setTimeout(() => {
+        saveResetRef.current = null;
+        setSaveState('idle');
+      }, 2200);
+    }
+  };
 
   // Close on click outside.
   useEffect(() => {
@@ -168,16 +204,29 @@ export function ShareStatus() {
             </div>
           )}
 
-          <button
-            className="collab-status-stop"
-            onClick={() => {
-              void leaveSession();
-              setExpanded(false);
-            }}
-          >
-            <Square size={11} fill="currentColor" />
-            {isHost ? 'Stop sharing' : 'Leave session'}
-          </button>
+          <div className="collab-status-actions">
+            {!isHost && (
+              <button
+                className="collab-status-save"
+                onClick={() => void handleSaveCopy()}
+                disabled={saveState !== 'idle'}
+                title="Save the shared files as a local workspace"
+              >
+                {saveState === 'saved' ? <Check size={11} /> : <Download size={11} />}
+                {saveState === 'saved' ? 'Saved' : saveState === 'saving' ? 'Saving…' : 'Save a copy'}
+              </button>
+            )}
+            <button
+              className="collab-status-stop"
+              onClick={() => {
+                void leaveSession();
+                setExpanded(false);
+              }}
+            >
+              <Square size={11} fill="currentColor" />
+              {isHost ? 'Stop sharing' : 'Leave session'}
+            </button>
+          </div>
         </div>
       )}
     </div>
