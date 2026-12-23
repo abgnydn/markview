@@ -132,10 +132,18 @@ export function usePolishEffects(): void {
   // and settle the grain. Any keyboard / mouse / scroll event resets.
   useEffect(() => {
     let timer: number | null = null;
+    let lastArm = 0;
     const arm = () => {
+      const now = Date.now();
+      // mousemove/scroll fire at display rate; a 30s idle timer does not
+      // need a fresh timeout per event. Re-arm at most every 250ms, so the
+      // idle state still lands 30–30.25s after the last input.
+      if (timer !== null && now - lastArm < 250) return;
+      lastArm = now;
       if (timer !== null) window.clearTimeout(timer);
-      document.body.classList.remove('mv-idle');
+      if (document.body.classList.contains('mv-idle')) document.body.classList.remove('mv-idle');
       timer = window.setTimeout(() => {
+        timer = null;
         document.body.classList.add('mv-idle');
       }, 30_000);
     };
