@@ -350,7 +350,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       } else if (sawPeers && get().isActive && !get().isHost) {
         sawPeers = false; // announce once per drop
         window.dispatchEvent(new CustomEvent('markview:toast', {
-          detail: { message: 'Host disconnected — the session ended. You are viewing the last-synced copy.' },
+          detail: { message: 'Host disconnected — the session ended. You are on the last-synced copy; new edits won’t reach the host.' },
         }));
       }
       set({ peers });

@@ -9,7 +9,7 @@ This document is a tour. The sidebar on the left holds the rest of the showcase 
 - **Renders** GitHub-flavored markdown with Shiki for code, KaTeX for math, Mermaid for diagrams — plus live blocks: charts, tabs, timelines, CSV tables, maps, embeds
 - **Edits** with CodeMirror 6 — focus-paragraph mode dims everything but the line you're on
 - **Connects** your notes — `[[wikilinks]]`, backlinks, transclusion, a semantic related-notes rail, and a force-directed graph
-- **Shares** through WebRTC — one URL, real-time collab, zero server; guests read along live
+- **Shares** through WebRTC — one URL, real-time collab, zero server; guests join and edit together live
 - **Exports** to PDF, Word, PowerPoint, PNG, SVG, HTML, reStructuredText, AsciiDoc, a zip, or a whole static site
 
 ## Try this

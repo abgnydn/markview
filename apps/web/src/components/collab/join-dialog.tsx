@@ -39,7 +39,7 @@ export function JoinDialog({ roomId, onClose }: { roomId: string; onClose: () =>
         </div>
         <div className="collab-dialog-body">
           <p className="collab-dialog-desc">
-            You&apos;ve been invited to view a shared workspace.
+            You&apos;ve been invited to edit a shared workspace.
             Enter your name to join.
           </p>
           <input

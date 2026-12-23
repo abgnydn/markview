@@ -70,12 +70,12 @@ export function ShareStatus() {
         <button
           className="collab-status-pill"
           onClick={() => setExpanded(true)}
-          title={`${isHost ? 'Sharing' : 'Viewing'} — click to manage`}
+          title={`${isHost ? 'Sharing' : 'Joined'} — click to manage`}
         >
           <span className="collab-status-dot" />
           <Users size={12} className="collab-status-icon" />
           <span className="collab-status-text">
-            {isHost ? 'Sharing' : 'Viewing'}
+            {isHost ? 'Sharing' : 'Joined'}
           </span>
           <span className="collab-status-count">{peopleCount}</span>
         </button>
@@ -84,7 +84,7 @@ export function ShareStatus() {
           <div className="collab-status-card-header">
             <span className="collab-status-dot" />
             <span className="collab-status-card-title">
-              {isHost ? 'Sharing this workspace' : 'Viewing a shared workspace'}
+              {isHost ? 'Sharing this workspace' : 'Editing a shared workspace'}
             </span>
             <button
               className="collab-status-collapse"

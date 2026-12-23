@@ -10,6 +10,7 @@ import {
   readWorkspaceTitle,
   reconcileHostWorkspace,
 } from '@/lib/collab/sync';
+import { toggleTaskInYText } from '@/lib/markdown/tasks';
 
 const fileA = { id: 'a', filename: 'a.md', displayName: 'A', content: 'alpha', order: 0 };
 const fileB = { id: 'b', filename: 'b.md', displayName: 'B', content: 'beta', order: 1 };
@@ -78,5 +79,46 @@ describe('reconcileHostWorkspace', () => {
     ).toBe(true);
     expect(readWorkspaceTitle(doc)).toBe('Renamed');
     expect(readFileContent(doc, 'a')).toBe('> alpha');
+  });
+});
+
+describe('guest editing convergence', () => {
+  it('streams guest edits to the host and converges concurrent edits', () => {
+    const host = new Y.Doc();
+    populateYDoc(host, 'Team', [fileA]);
+    // What the guest receives through y-webrtc sync step 1/2.
+    const guest = new Y.Doc();
+    Y.applyUpdate(guest, Y.encodeStateAsUpdate(host));
+
+    const hostText = host.getMap('contents').get('a') as Y.Text;
+    const guestText = guest.getMap('contents').get('a') as Y.Text;
+
+    // Guest types (what yCollab dispatches), then the update reaches the host.
+    guestText.insert(5, ' from guest');
+    Y.applyUpdate(host, Y.encodeStateAsUpdate(guest));
+    expect(readFileContent(host, 'a')).toBe('alpha from guest');
+
+    // Concurrent edits from both sides merge to the same text everywhere.
+    guestText.insert(0, '> ');
+    hostText.insert(hostText.length, ' ++');
+    Y.applyUpdate(guest, Y.encodeStateAsUpdate(host));
+    Y.applyUpdate(host, Y.encodeStateAsUpdate(guest));
+    const merged = readFileContent(host, 'a')!;
+    expect(merged).toContain('> alpha from guest');
+    expect(merged).toContain('++');
+    expect(readFileContent(guest, 'a')).toBe(merged);
+  });
+
+  it('propagates a guest reader task toggle to the host', () => {
+    const host = new Y.Doc();
+    populateYDoc(host, 'Team', [{ ...fileA, content: '- [ ] one\n- [x] two' }]);
+    const guest = new Y.Doc();
+    Y.applyUpdate(guest, Y.encodeStateAsUpdate(host));
+    const guestText = guest.getMap('contents').get('a') as Y.Text;
+
+    expect(toggleTaskInYText(guestText, 0, true)).toBe(true);
+    Y.applyUpdate(host, Y.encodeStateAsUpdate(guest));
+    expect(readFileContent(host, 'a')).toBe('- [x] one\n- [x] two');
+    expect(toggleTaskInYText(guestText, 9, true)).toBe(false);
   });
 });

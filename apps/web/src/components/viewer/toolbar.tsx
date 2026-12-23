@@ -6,6 +6,7 @@ import { useThemeStore } from '@/stores/theme-store';
 import { FONT_SIZE_MAX, FONT_SIZE_MIN } from '@/stores/theme-store';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useWorkspaceStore } from '@/stores/workspace-store';
+import { useCollabStore } from '@/stores/collab-store';
 import { ExportMenu } from './export-menu';
 import { THEME_PRESETS } from '@/lib/themes/presets';
 
@@ -36,7 +37,17 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
   const deleteWorkspace = useWorkspaceStore((s) => s.deleteWorkspace);
   const focusMode = useThemeStore((s) => s.focusMode);
 
+  const collabIsActive = useCollabStore((s) => s.isActive);
+  const collabIsHost = useCollabStore((s) => s.isHost);
+  const syncedTitle = useCollabStore((s) => s.syncedTitle);
+
   const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
+  // A guest has no local workspace, but its shared workspace still has a
+  // title and the actions that work on the shared doc (edit, present,
+  // text size) should be reachable.
+  const displayTitle = activeWorkspace?.title
+    ?? (collabIsActive && !collabIsHost ? syncedTitle : null);
+  const hasGuestActions = !activeWorkspace && (onToggleEditor != null || onTogglePresentation != null);
 
   const [showOverflow, setShowOverflow] = useState(false);
   const [showThemePicker, setShowThemePicker] = useState(false);
@@ -103,8 +114,8 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
           <span className="toolbar-mark" aria-hidden="true"><span className="toolbar-mark-m">M</span></span>
           <h1 className="toolbar-brand">MarkView</h1>
         </button>
-        {activeWorkspace && (
-          <span className="toolbar-workspace-name">{activeWorkspace.title}</span>
+        {displayTitle && (
+          <span className="toolbar-workspace-name">{displayTitle}</span>
         )}
         {readingStats && (
           <div className="toolbar-reading-stats">
@@ -124,19 +135,21 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
       </div>
 
       <div className="toolbar-right">
-        {activeWorkspace && (
+        {(activeWorkspace || hasGuestActions) && (
           <>
             {/* Primary actions — always visible */}
-            <button
-              className="toolbar-btn"
-              onClick={() => {
-                window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }));
-              }}
-              title="Search (⌘K)"
-              data-keyhint="⌘K"
-            >
-              <Search size={18} />
-            </button>
+            {activeWorkspace && (
+              <button
+                className="toolbar-btn"
+                onClick={() => {
+                  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }));
+                }}
+                title="Search (⌘K)"
+                data-keyhint="⌘K"
+              >
+                <Search size={18} />
+              </button>
+            )}
             <button
               className="toolbar-btn toolbar-desktop-only"
               onClick={onTogglePresentation}
@@ -145,35 +158,37 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
             >
               <Presentation size={18} />
             </button>
-            <div className="toolbar-theme-picker-container toolbar-desktop-only" ref={addMenuRef}>
-              <button
-                className="toolbar-btn"
-                onClick={() => setShowAddMenu((v) => !v)}
-                title="Add a document"
-              >
-                <Plus size={18} />
-              </button>
-              {showAddMenu && (
-                <div className="toolbar-theme-picker">
-                  <div className="theme-picker-header">Add document</div>
-                  <button
-                    className="theme-picker-item"
-                    onClick={() => { setShowAddMenu(false); onNewFile?.(); }}
-                  >
-                    <FilePlus size={15} />
-                    <span className="theme-picker-name">New file</span>
-                  </button>
-                  <button
-                    className="theme-picker-item"
-                    onClick={() => { setShowAddMenu(false); onAddFiles?.(); }}
-                  >
-                    <Upload size={15} />
-                    <span className="theme-picker-name">Upload .md…</span>
-                  </button>
-                </div>
-              )}
-            </div>
-            {onOpenAiChat && (
+            {activeWorkspace && (
+              <div className="toolbar-theme-picker-container toolbar-desktop-only" ref={addMenuRef}>
+                <button
+                  className="toolbar-btn"
+                  onClick={() => setShowAddMenu((v) => !v)}
+                  title="Add a document"
+                >
+                  <Plus size={18} />
+                </button>
+                {showAddMenu && (
+                  <div className="toolbar-theme-picker">
+                    <div className="theme-picker-header">Add document</div>
+                    <button
+                      className="theme-picker-item"
+                      onClick={() => { setShowAddMenu(false); onNewFile?.(); }}
+                    >
+                      <FilePlus size={15} />
+                      <span className="theme-picker-name">New file</span>
+                    </button>
+                    <button
+                      className="theme-picker-item"
+                      onClick={() => { setShowAddMenu(false); onAddFiles?.(); }}
+                    >
+                      <Upload size={15} />
+                      <span className="theme-picker-name">Upload .md…</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+            {activeWorkspace && onOpenAiChat && (
               <button
                 className="toolbar-btn toolbar-ai-btn"
                 onClick={onOpenAiChat}
@@ -204,12 +219,16 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
                     <button className="toolbar-overflow-item" onClick={() => { onTogglePresentation?.(); setShowOverflow(false); }}>
                       <Presentation size={16} /> Presentation
                     </button>
-                    <button className="toolbar-overflow-item" onClick={() => { onNewFile?.(); setShowOverflow(false); }}>
-                      <FilePlus size={16} /> New file
-                    </button>
-                    <button className="toolbar-overflow-item" onClick={() => { onAddFiles?.(); setShowOverflow(false); }}>
-                      <Upload size={16} /> Upload .md…
-                    </button>
+                    {onNewFile && (
+                      <button className="toolbar-overflow-item" onClick={() => { onNewFile(); setShowOverflow(false); }}>
+                        <FilePlus size={16} /> New file
+                      </button>
+                    )}
+                    {onAddFiles && (
+                      <button className="toolbar-overflow-item" onClick={() => { onAddFiles(); setShowOverflow(false); }}>
+                        <Upload size={16} /> Upload .md…
+                      </button>
+                    )}
                     {/* Text size lives inline on desktop; on touch the inline
                         control is hidden, so the ⋮ menu carries it. */}
                     <div className="toolbar-overflow-font">
@@ -229,16 +248,22 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
                       <Edit3 size={16} /> Edit file
                     </button>
                   )}
-                  <button className="toolbar-overflow-item" onClick={() => { onToggleSplitView?.(); setShowOverflow(false); }}>
-                    <Columns2 size={16} /> Split view
-                  </button>
-                  <button className="toolbar-overflow-item" onClick={() => { onToggleDiffView?.(); setShowOverflow(false); }}>
-                    <FileCode2 size={16} /> Compare diff
-                  </button>
-                  <ExportMenu variant="menu-item" />
-                  <button className="toolbar-overflow-item" onClick={() => { onOpenFileBrowser?.(); setShowOverflow(false); }}>
-                    <FolderOpen size={16} /> Browse files
-                  </button>
+                  {onToggleSplitView && (
+                    <button className="toolbar-overflow-item" onClick={() => { onToggleSplitView(); setShowOverflow(false); }}>
+                      <Columns2 size={16} /> Split view
+                    </button>
+                  )}
+                  {onToggleDiffView && (
+                    <button className="toolbar-overflow-item" onClick={() => { onToggleDiffView(); setShowOverflow(false); }}>
+                      <FileCode2 size={16} /> Compare diff
+                    </button>
+                  )}
+                  {activeWorkspace && <ExportMenu variant="menu-item" />}
+                  {onOpenFileBrowser && (
+                    <button className="toolbar-overflow-item" onClick={() => { onOpenFileBrowser(); setShowOverflow(false); }}>
+                      <FolderOpen size={16} /> Browse files
+                    </button>
+                  )}
                   {/* Desktop only, and only on click — the app never checks
                       for updates on its own (see lib/tauri/update-check). */}
                   {isTauri() && (
@@ -252,10 +277,14 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
                       <RefreshCw size={16} /> Check for updates
                     </button>
                   )}
-                  <hr className="toolbar-overflow-sep" />
-                  <button className="toolbar-overflow-item toolbar-overflow-item-danger" onClick={() => { handleClearAll(); setShowOverflow(false); }}>
-                    <Trash2 size={16} /> Clear all
-                  </button>
+                  {activeWorkspace && (
+                    <>
+                      <hr className="toolbar-overflow-sep" />
+                      <button className="toolbar-overflow-item toolbar-overflow-item-danger" onClick={() => { handleClearAll(); setShowOverflow(false); }}>
+                        <Trash2 size={16} /> Clear all
+                      </button>
+                    </>
+                  )}
                 </div>
               )}
             </div>
