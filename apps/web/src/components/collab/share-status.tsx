@@ -36,6 +36,8 @@ export function ShareStatus() {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [reconnecting, setReconnecting] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const pillRef = useRef<HTMLButtonElement | null>(null);
+  const returnFocusRef = useRef(false);
   const saveResetRef = useRef<number | null>(null);
 
   // Reset the draft whenever the store name changes (e.g. user renamed
@@ -92,7 +94,8 @@ export function ShareStatus() {
     }
   };
 
-  // Close on click outside.
+  // Close on click outside; Escape collapses and hands focus back to the
+  // pill so keyboard users have an exit that doesn't drop focus to <body>.
   useEffect(() => {
     if (!expanded) return;
     const onDown = (e: MouseEvent) => {
@@ -100,9 +103,33 @@ export function ShareStatus() {
         setExpanded(false);
       }
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      e.preventDefault();
+      e.stopPropagation();
+      returnFocusRef.current = true;
+      setExpanded(false);
+    };
     window.addEventListener('mousedown', onDown);
-    return () => window.removeEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
   }, [expanded]);
+
+  // Focus the pill once it has re-mounted after a keyboard collapse.
+  useEffect(() => {
+    if (!expanded && returnFocusRef.current) {
+      returnFocusRef.current = false;
+      pillRef.current?.focus();
+    }
+  }, [expanded]);
+
+  const collapse = () => {
+    returnFocusRef.current = true;
+    setExpanded(false);
+  };
 
   if (!isActive) return null;
   const peopleCount = peers.length + 1;
@@ -125,19 +152,21 @@ export function ShareStatus() {
     <div className={`collab-status${expanded ? ' collab-status-expanded' : ''}`} ref={cardRef}>
       {!expanded ? (
         <button
+          ref={pillRef}
           className="collab-status-pill"
           onClick={() => setExpanded(true)}
           title={`${isHost ? 'Sharing' : 'Joined'} — click to manage`}
+          aria-label={`${isHost ? 'Sharing' : 'Joined'} — ${peopleCount} ${peopleCount === 1 ? 'person' : 'people'} in session. Open session menu.`}
         >
           <span className="collab-status-dot" />
-          <Users size={12} className="collab-status-icon" />
+          <Users size={12} className="collab-status-icon" aria-hidden="true" />
           <span className="collab-status-text">
             {isHost ? 'Sharing' : 'Joined'}
           </span>
           <span className="collab-status-count">{peopleCount}</span>
         </button>
       ) : (
-        <div className="collab-status-card">
+        <div className="collab-status-card" role="group" aria-label="Collaboration session">
           <div className="collab-status-card-header">
             <span className="collab-status-dot" />
             <span className="collab-status-card-title">
@@ -145,16 +174,19 @@ export function ShareStatus() {
             </span>
             <button
               className="collab-status-collapse"
-              onClick={() => setExpanded(false)}
+              onClick={collapse}
               title="Collapse"
+              aria-label="Collapse collaboration panel"
             >
-              <ChevronDown size={14} />
+              <ChevronDown size={14} aria-hidden="true" />
             </button>
           </div>
 
           {hostDisconnected && !isHost && (
             <>
-              <p className="collab-status-notice" role="status">
+              {/* The toast (role=status whisper) already announces the
+                  disconnect; the notice repeats it visually. */}
+              <p className="collab-status-notice">
                 Host disconnected — you’re on the last-synced copy. Save a copy to keep it.
               </p>
               <button
@@ -199,6 +231,7 @@ export function ShareStatus() {
               <input
                 className="collab-status-name-input"
                 autoFocus
+                aria-label="Your name"
                 value={nameDraft}
                 onChange={(e) => setNameDraft(e.target.value)}
                 onBlur={() => {
@@ -210,6 +243,9 @@ export function ShareStatus() {
                     setLocalUserName(nameDraft);
                     setEditingName(false);
                   } else if (e.key === 'Escape') {
+                    // Cancel the edit only — don't let the card's Escape
+                    // handler collapse the whole panel.
+                    e.stopPropagation();
                     setNameDraft(localUserName);
                     setEditingName(false);
                   }
@@ -221,6 +257,7 @@ export function ShareStatus() {
                 className="collab-status-name-display"
                 onClick={() => setEditingName(true)}
                 title="Edit your name"
+                aria-label={`Your name: ${localUserName}. Edit.`}
               >
                 {localUserName}
               </button>
@@ -236,8 +273,9 @@ export function ShareStatus() {
                 className="collab-status-copy"
                 onClick={handleCopy}
                 title="Copy URL"
+                aria-label={copied ? 'Share link copied' : 'Copy share link'}
               >
-                {copied ? <Check size={13} /> : <Copy size={13} />}
+                {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
               </button>
             </div>
           )}

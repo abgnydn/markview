@@ -89,6 +89,65 @@ describe('ShareStatus guest actions', () => {
     expect(container.querySelector('.collab-status-reconnect')?.textContent).toContain('Reconnect');
   });
 
+  it('collapses on Escape and returns focus to the pill', async () => {
+    await act(async () => { root.render(<ShareStatus />); });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('.collab-status-pill')!.click();
+    });
+    expect(container.querySelector('.collab-status-card')).not.toBeNull();
+
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    });
+    expect(container.querySelector('.collab-status-card')).toBeNull();
+    const pill = container.querySelector<HTMLButtonElement>('.collab-status-pill');
+    expect(pill).not.toBeNull();
+    expect(document.activeElement).toBe(pill);
+  });
+
+  it('keeps the card open when Escape only cancels the name edit', async () => {
+    await act(async () => { root.render(<ShareStatus />); });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('.collab-status-pill')!.click();
+    });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('.collab-status-name-display')!.click();
+    });
+    const input = container.querySelector<HTMLInputElement>('.collab-status-name-input');
+    expect(input).not.toBeNull();
+
+    await act(async () => {
+      input!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(container.querySelector('.collab-status-name-input')).toBeNull();
+    expect(container.querySelector('.collab-status-card')).not.toBeNull();
+  });
+
+  it('exposes accessible names on the session controls', async () => {
+    await act(async () => { root.render(<ShareStatus />); });
+    const pill = container.querySelector<HTMLButtonElement>('.collab-status-pill')!;
+    expect(pill.getAttribute('aria-label')).toContain('1 person in session');
+
+    await act(async () => { pill.click(); });
+    const card = container.querySelector('.collab-status-card')!;
+    expect(card.getAttribute('role')).toBe('group');
+    expect(card.getAttribute('aria-label')).toBe('Collaboration session');
+    expect(container.querySelector('.collab-status-collapse')?.getAttribute('aria-label')).toContain('Collapse');
+    expect(container.querySelector('.collab-status-copy')?.getAttribute('aria-label')).toBe('Copy share link');
+    expect(container.querySelector('.collab-status-name-display')?.getAttribute('aria-label')).toContain('Guest');
+    // The whisper toast is the single live-region announcement; the notice
+    // is the visual repeat of it.
+    expect(container.querySelector('.collab-status-notice')).toBeNull();
+  });
+
+  it('does not double-announce the disconnect notice as a live region', async () => {
+    useCollabStore.setState({ hostDisconnected: true });
+    await act(async () => { root.render(<ShareStatus />); });
+    const notice = container.querySelector('.collab-status-notice');
+    expect(notice).not.toBeNull();
+    expect(notice?.getAttribute('role')).toBeNull();
+  });
+
   it('shows progress while reconnecting and returns to idle after a failed retry', async () => {
     let resolveReconnect: (value: boolean) => void = () => {};
     const reconnect = vi.fn<() => Promise<boolean>>(
