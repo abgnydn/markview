@@ -522,3 +522,38 @@ test.describe('Atmosphere on desktop widths', () => {
     ).toBe(true);
   });
 });
+
+test.describe('AI chat styles', () => {
+  test('travel with the lazy chat chunk and style the drawer on open', async ({ page }) => {
+    // ai.css used to be imported by zen.css (app-shell CSS). It now ships
+    // with the lazily-loaded AiChat chunk, so the drawer must still get its
+    // styles once the chat is opened.
+    await page.goto('/');
+    await uploadFile(page, 'chat.md', '# Chat\n\nWorkspace text for the chat panel.\n');
+    await page.hover('.zen-zone-top');
+    await page.locator('.toolbar-ai-btn').click();
+    const overlay = page.locator('.ai-chat-overlay');
+    await expect(overlay).toBeVisible({ timeout: 15000 });
+    const styles = await overlay.evaluate((el) => {
+      const overlayStyle = getComputedStyle(el);
+      const panel = el.querySelector('.ai-chat-panel');
+      const panelStyle = panel ? getComputedStyle(panel) : null;
+      return {
+        position: overlayStyle.position,
+        zIndex: overlayStyle.zIndex,
+        justifyContent: overlayStyle.justifyContent,
+        panelWidth: panelStyle?.width ?? '',
+        panelDisplay: panelStyle?.display ?? '',
+      };
+    });
+    expect(styles).toEqual({
+      position: 'fixed',
+      zIndex: '240',
+      justifyContent: 'flex-end',
+      panelWidth: '460px',
+      panelDisplay: 'flex',
+    });
+    await page.locator('.ai-chat-close').click();
+    await expect(overlay).toHaveCount(0);
+  });
+});

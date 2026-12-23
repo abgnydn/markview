@@ -12,10 +12,10 @@
 
 /* Extracted modules — these @import lines MUST come first per CSS spec
    (PostCSS/Vite drop @imports placed after other rules). Each module
-   groups rules by concern: ai chat, atmosphere layer + particles,
-   floating collab share-status, graph view, mobile + touch overrides. */
-@import "./zen-modules/ai.css";
-@import "./zen-modules/graph.css";
+   groups rules by concern: atmosphere layer + particles, floating collab
+   share-status, mobile + touch overrides. AiChat styles live with the
+   lazily-loaded AiChat chunk (components/viewer/ai-chat.tsx), so they
+   are not part of the app-shell CSS. */
 @import "./zen-modules/collab-status.css";
 @import "./zen-modules/atmosphere.css";
 @import "./zen-modules/mobile.css";
