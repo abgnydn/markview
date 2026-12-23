@@ -152,6 +152,7 @@ jobs:
               sleep 5
             else
               streak=0
+              echo "Attempt $attempt/30: production edge not consistent yet — retrying in 10s"
               sleep 10
             fi
           done
