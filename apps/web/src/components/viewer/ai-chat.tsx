@@ -13,6 +13,7 @@ import {
   type GenStatus,
 } from '@/lib/generation';
 import { setEmbeddingsOptedIn } from '@/lib/ai-consent';
+import '@/styles/zen-modules/ai.css';
 
 interface AiChatProps {
   onClose: () => void;
