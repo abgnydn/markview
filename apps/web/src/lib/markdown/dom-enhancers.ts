@@ -71,7 +71,7 @@ function revealOnScroll(root: HTMLElement): Cleanup {
 }
 
 // ── Margin footnotes ────────────────────────────────────────────────────
-function marginFootnotes(root: HTMLElement): Cleanup {
+export function marginFootnotes(root: HTMLElement): Cleanup {
   if (window.innerWidth < 1180) return;
   const refs = root.querySelectorAll<HTMLAnchorElement>('a[href^="#user-content-fn-"], a.footnote-ref');
   if (refs.length === 0) return;
@@ -119,15 +119,24 @@ function marginFootnotes(root: HTMLElement): Cleanup {
       pop.prepend(tag);
     }
     const main = root.closest('.viewer-main') as HTMLElement | null;
+    // Coalesce scroll bursts into one reposition per frame: each update reads
+    // a layout rect and writes the popover's top, so high-rate wheel/trackpad
+    // scroll events must not each force a read/write pair.
+    let scrollRaf = 0;
     const onScroll = () => {
-      if (!pop || !link.isConnected) return;
-      pop.style.top = `${link.getBoundingClientRect().top}px`;
+      if (scrollRaf !== 0) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        if (!pop || !link.isConnected) return;
+        pop.style.top = `${link.getBoundingClientRect().top}px`;
+      });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     main?.addEventListener('scroll', onScroll, { passive: true });
     popScrollCleanup = () => {
       window.removeEventListener('scroll', onScroll);
       main?.removeEventListener('scroll', onScroll);
+      if (scrollRaf !== 0) { cancelAnimationFrame(scrollRaf); scrollRaf = 0; }
     };
     requestAnimationFrame(() => pop?.classList.add('mv-fn-margin-show'));
     pinned = isPin;
@@ -325,7 +334,7 @@ function headingAnchors(root: HTMLElement): Cleanup {
 }
 
 // ── Audio waveform players ──────────────────────────────────────────────
-function audioWaveforms(root: HTMLElement): Cleanup {
+export function audioWaveforms(root: HTMLElement): Cleanup {
   const audios = root.querySelectorAll<HTMLAudioElement>('audio:not([data-mv-enhanced])');
   // The per-audio canvas/element listeners die with their DOM nodes on
   // re-render, but the window 'resize' listener does not — collect those
@@ -358,7 +367,16 @@ function audioWaveforms(root: HTMLElement): Cleanup {
       if (!ctx2) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.clientWidth, h = canvas.clientHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr;
+      const targetW = Math.round(w * dpr);
+      const targetH = Math.round(h * dpr);
+      // Resizing the backing store clears the canvas and reallocates it.
+      // `timeupdate` fires several times a second while audio plays, so only
+      // resize when the CSS box or DPR actually changed; the transform is
+      // cheap to re-apply every draw.
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
       ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx2.clearRect(0, 0, w, h);
       const progress = audio.duration > 0 ? audio.currentTime / audio.duration : 0;

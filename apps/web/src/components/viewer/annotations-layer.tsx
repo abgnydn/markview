@@ -104,6 +104,13 @@ export function AnnotationsLayer({ fileId, refreshKey }: AnnotationsLayerProps) 
   // or the window scrolls (positions are in absolute page coords, so
   // scroll changes don't move them, but resize/rerender does).
   useEffect(() => {
+    if (annotations.length === 0) {
+      // Nothing to position. Skip the MutationObserver entirely so a
+      // document without annotations does not schedule a rAF + state update
+      // on every DOM mutation (Mermaid, Shiki, image loads, …).
+      setPositions((prev) => (prev.size === 0 ? prev : new Map()));
+      return;
+    }
     const root = document.querySelector('.markdown-content');
     if (!root) return;
     let raf = 0;
