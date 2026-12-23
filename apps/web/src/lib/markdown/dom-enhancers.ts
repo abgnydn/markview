@@ -21,6 +21,7 @@
 import { getAssetUrl } from '@/lib/assets';
 import { getAudioContextCtor } from '@/lib/audio-context';
 import { escapeHtml } from '@/lib/plugins/plugin-registry';
+import { shareBaseUrl } from '@/lib/public-url';
 
 type Cleanup = (() => void) | void;
 
@@ -322,7 +323,7 @@ function headingAnchors(root: HTMLElement): Cleanup {
     a.title = 'Copy link to this heading';
     a.addEventListener('click', (e) => {
       e.preventDefault();
-      const url = `${window.location.origin}${window.location.pathname}#${h.id}`;
+      const url = `${shareBaseUrl()}${window.location.pathname}#${h.id}`;
       void navigator.clipboard.writeText(url).then(() => {
         window.dispatchEvent(new CustomEvent('markview:toast', {
           detail: { message: 'heading link copied' },

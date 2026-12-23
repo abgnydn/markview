@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useEffect } from 'react';
+import { shareBaseUrl } from '@/lib/public-url';
 
 /**
  * Text-fragment share — when the user selects text in the viewer and
@@ -43,7 +44,7 @@ export function useTextFragmentShare(): void {
       const params = new URLSearchParams(window.location.search);
       params.delete('room');
       const search = params.toString() ? `?${params.toString()}` : '';
-      const base = `${window.location.origin}${window.location.pathname}${search}`;
+      const base = `${shareBaseUrl()}${window.location.pathname}${search}`;
       // For text-fragment URLs, the spec only requires the substring;
       // we trim to MAX_TEXT_FRAG chars and split start/end if the
       // selection is long so the directive stays scannable.

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { shareBaseUrl } from '@/lib/public-url';
+
 /**
  * Room id/secret + share-URL helpers — deliberately free of any yjs /
  * y-webrtc import. The landing page needs `getRoomIdFromUrl` to decide
@@ -41,7 +43,7 @@ export function getRoomSecretFromUrl(): string | null {
 
 /** Build share URL from room ID + secret. The secret rides the fragment. */
 export function getShareUrl(roomId: string, secret?: string): string {
-  if (typeof window === 'undefined') return '';
-  const base = window.location.origin;
+  const base = shareBaseUrl();
+  if (!base) return '';
   return secret ? `${base}?room=${roomId}#k=${secret}` : `${base}?room=${roomId}`;
 }

@@ -82,4 +82,20 @@ describe('URL Sharing', () => {
     expect(result!.content).toBe(content);
     expect(result!.title).toBe('Big Doc');
   });
+
+  it('builds shared URLs on the public origin inside the desktop shell', async () => {
+    const g = globalThis as { window?: unknown };
+    const originalWindow = g.window;
+    g.window = {
+      location: { origin: 'http://tauri.localhost', pathname: '/' },
+      __TAURI__: { core: { invoke: async () => null }, event: { listen: async () => () => {} } },
+    };
+    try {
+      const url = await encodeMarkdownUrl('# Desktop');
+      expect(url.startsWith('https://markview.ai/#md=')).toBe(true);
+    } finally {
+      if (originalWindow === undefined) delete g.window;
+      else g.window = originalWindow;
+    }
+  });
 });
