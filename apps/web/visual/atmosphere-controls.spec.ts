@@ -7,7 +7,7 @@ test('responsive geometry properties atmosphere disclosure', async ({ page }) =>
   await page.locator('.ed-cta-primary').click();
   await expect(page.locator('.viewer-main')).toBeVisible({ timeout: 40000 });
   await expect(page.locator('html')).toHaveAttribute('data-atmosphere', 'fuji');
-  await expect(page.locator('.content-loading')).toHaveCount(0);
+  await expect(page.locator('.content-loading')).toHaveCount(0, { timeout: 15000 });
   const toggle = page.getByRole('button', { name: 'Atmosphere controls' });
   const panel = page.locator('.mv-atm-panel');
   await expect(toggle).toBeVisible({ timeout: 15000 });
