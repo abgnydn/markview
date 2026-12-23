@@ -72,6 +72,15 @@ test.describe('collab guest editing', () => {
     // Presence sees both peers while the session is live.
     await expect(page.locator('.collab-status-count')).toContainText('2', { timeout: 20_000 });
 
+    // Host stops sharing → the guest is told and keeps the last-synced copy.
+    await guest.keyboard.press('Escape'); // close the editor overlay
+    await expect(guest.locator('.editor-overlay')).toHaveCount(0, { timeout: 10_000 });
+    await page.locator('.collab-status-pill').click();
+    await page.locator('.collab-status-stop').click();
+    await expect(guest.locator('.mv-saved-whisper')).toContainText('Host disconnected', { timeout: 20_000 });
+    await expect(guest.locator('.markdown-content').first()).toContainText('GUEST-EDIT-TOKEN', { timeout: 10_000 });
+    await expect(page.locator('.collab-status')).toHaveCount(0, { timeout: 10_000 });
+
     await guest.close();
   });
 });
