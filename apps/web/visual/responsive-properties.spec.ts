@@ -19,9 +19,9 @@ for (const theme of ['light', 'dark'] as const) {
     }, { theme });
     await page.goto('/');
     await page.getByRole('button', { name: /open editor/i }).first().click();
-    await expect(page.locator('.viewer-main')).toBeVisible();
+    await expect(page.locator('.viewer-main')).toBeVisible({ timeout: 15000 });
     await expect(page.locator('html')).toHaveAttribute('data-atmosphere', 'fuji');
-    await expect(page.locator('.content-loading')).toHaveCount(0);
+    await expect(page.locator('.content-loading')).toHaveCount(0, { timeout: 15000 });
     await page.evaluate(async () => { await document.fonts.ready; });
     const results = [];
     for (const width of widths) {

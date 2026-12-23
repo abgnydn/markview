@@ -112,7 +112,7 @@ for (const [width, height] of sizes) {
           }
         }
         await page.evaluate(async () => { await document.fonts.ready; });
-        await expect(page.locator('.content-loading')).toHaveCount(0);
+        await expect(page.locator('.content-loading')).toHaveCount(0, { timeout: 15000 });
         const documentText = page.locator('.viewer-content .markdown-content').first();
         await expect(documentText).toBeVisible();
         await expect(documentText).toContainText(/\S/);

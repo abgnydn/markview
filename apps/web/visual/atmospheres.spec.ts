@@ -21,7 +21,9 @@ for (const [width,height] of sizes) for (const theme of ['light','dark'] as cons
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/');
     await page.getByRole('button', { name: /open editor/i }).first().click();
-    await expect(page.locator('.viewer-main')).toBeVisible();
+    // Cold lazy viewer chunk + Shiki/Mermaid init can exceed 5s under the
+    // sharded full-audit load; give the boot and reveal checks room.
+    await expect(page.locator('.viewer-main')).toBeVisible({ timeout: 15000 });
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await expect(page.locator('html')).toHaveAttribute('data-atmosphere', item.id);
     if (item.id !== 'none') {
@@ -36,7 +38,7 @@ for (const [width,height] of sizes) for (const theme of ['light','dark'] as cons
       }
     }
     await page.evaluate(async () => { await document.fonts.ready; });
-    await expect(page.locator('.content-loading')).toHaveCount(0);
+    await expect(page.locator('.content-loading')).toHaveCount(0, { timeout: 15000 });
     const documentText = page.locator('.viewer-content .markdown-content').first();
     await expect(documentText).toBeVisible();
     await expect(documentText).toContainText(/\S/);
@@ -46,7 +48,7 @@ for (const [width,height] of sizes) for (const theme of ['light','dark'] as cons
         if (Number(style.opacity) < 0.99 || style.visibility !== 'visible') return false;
       }
       return true;
-    })).toBe(true);
+    }), { timeout: 10000 }).toBe(true);
     const screenshot = await page.screenshot({ animations: 'disabled', path: info.outputPath('viewport.png') });
     await info.attach('viewport', { body: screenshot, contentType: 'image/png' });
     const layout = await page.evaluate(() => ({
