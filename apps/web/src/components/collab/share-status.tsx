@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useEffect, useRef, useState } from 'react';
-import { Users, Copy, Check, Square, ChevronDown, Download } from 'lucide-react';
+import { Users, Copy, Check, Square, ChevronDown, Download, RotateCw } from 'lucide-react';
 import { useCollabStore } from '@/stores/collab-store';
 
 /**
@@ -25,6 +25,7 @@ export function ShareStatus() {
   const setLocalUserName = useCollabStore((s) => s.setLocalUserName);
   const leaveSession = useCollabStore((s) => s.leaveSession);
   const saveSessionCopy = useCollabStore((s) => s.saveSessionCopy);
+  const reconnectSession = useCollabStore((s) => s.reconnectSession);
   const hostDisconnected = useCollabStore((s) => s.hostDisconnected);
   const roomId = useCollabStore((s) => s.roomId);
 
@@ -33,6 +34,7 @@ export function ShareStatus() {
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(localUserName);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [reconnecting, setReconnecting] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const saveResetRef = useRef<number | null>(null);
 
@@ -43,6 +45,7 @@ export function ShareStatus() {
   // A new session starts with a fresh "Save a copy" button.
   useEffect(() => {
     setSaveState('idle');
+    setReconnecting(false);
     if (saveResetRef.current !== null) {
       window.clearTimeout(saveResetRef.current);
       saveResetRef.current = null;
@@ -74,6 +77,18 @@ export function ShareStatus() {
         saveResetRef.current = null;
         setSaveState('idle');
       }, 2200);
+    }
+  };
+
+  const handleReconnect = async () => {
+    if (reconnecting) return;
+    setReconnecting(true);
+    try {
+      await reconnectSession();
+    } catch {
+      /* the store reports failure via toast */
+    } finally {
+      setReconnecting(false);
     }
   };
 
@@ -138,9 +153,20 @@ export function ShareStatus() {
           </div>
 
           {hostDisconnected && !isHost && (
-            <p className="collab-status-notice" role="status">
-              Host disconnected — you’re on the last-synced copy. Save a copy to keep it.
-            </p>
+            <>
+              <p className="collab-status-notice" role="status">
+                Host disconnected — you’re on the last-synced copy. Save a copy to keep it.
+              </p>
+              <button
+                className="collab-status-reconnect"
+                onClick={() => void handleReconnect()}
+                disabled={reconnecting}
+                title="Try to reconnect to the host"
+              >
+                <RotateCw size={11} />
+                {reconnecting ? 'Reconnecting…' : 'Reconnect'}
+              </button>
+            </>
           )}
 
           <div className="collab-status-people">

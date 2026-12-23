@@ -72,7 +72,7 @@ function makeSession() {
     on: (_event: string, cb: () => void) => { awarenessListeners.add(cb); },
     off: (_event: string, cb: () => void) => { awarenessListeners.delete(cb); },
   };
-  const provider = { awareness };
+  const provider = { awareness, connect: vi.fn(), disconnect: vi.fn() };
   const destroy = vi.fn();
   return {
     ydoc,
@@ -446,5 +446,71 @@ describe('collab store joinRoom', () => {
     expect(useCollabStore.getState().hostDisconnected).toBe(true);
     useCollabStore.getState().leaveSession();
     expect(useCollabStore.getState().hostDisconnected).toBe(false);
+  });
+
+  it('reconnects by re-announcing while keeping the last-synced copy', async () => {
+    vi.useFakeTimers();
+    try {
+      const s = makeSession();
+      h.createProvider.mockReturnValue(s.session);
+      const files = [{ id: 'f1', filename: 'a.md', displayName: 'a', order: 0 }];
+      h.readFilesFromYDoc.mockReturnValue(files);
+      h.readFileContent.mockReturnValue('one');
+      s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f1' } });
+      await useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+      s.states.clear();
+      s.emitAwareness();
+      expect(useCollabStore.getState().hostDisconnected).toBe(true);
+
+      const reconnect = useCollabStore.getState().reconnectSession();
+      expect(s.provider.disconnect).toHaveBeenCalledTimes(1);
+      expect(s.provider.connect).toHaveBeenCalledTimes(1);
+      expect(s.provider.awareness.setLocalStateField).toHaveBeenLastCalledWith(
+        'user',
+        expect.objectContaining({ name: 'Guest' }),
+      );
+
+      // Host returns → awareness brings the peer back → reconnect resolves true.
+      s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f1' } });
+      s.emitAwareness();
+      await vi.advanceTimersByTimeAsync(200);
+      await expect(reconnect).resolves.toBe(true);
+      expect(useCollabStore.getState().hostDisconnected).toBe(false);
+
+      // When a peer is already visible, reconnect is a no-op success.
+      s.provider.disconnect.mockClear();
+      await expect(useCollabStore.getState().reconnectSession()).resolves.toBe(true);
+      expect(s.provider.disconnect).not.toHaveBeenCalled();
+
+      useCollabStore.getState().leaveSession();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reports failure when the host stays unreachable after reconnecting', async () => {
+    vi.useFakeTimers();
+    try {
+      const s = makeSession();
+      h.createProvider.mockReturnValue(s.session);
+      h.readFilesFromYDoc.mockReturnValue([{ id: 'f1', filename: 'a.md', displayName: 'a', order: 0 }]);
+      h.readFileContent.mockReturnValue('one');
+      s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f1' } });
+      await useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+      s.states.clear();
+      s.emitAwareness();
+
+      const reconnect = useCollabStore.getState().reconnectSession();
+      await vi.advanceTimersByTimeAsync(6200);
+      await expect(reconnect).resolves.toBe(false);
+      // Still disconnected, and the last-synced copy is intact for Save a copy.
+      expect(useCollabStore.getState().hostDisconnected).toBe(true);
+      expect(useCollabStore.getState().syncedFiles).toHaveLength(1);
+      expect(useCollabStore.getState().syncedActiveFileContent).toBe('one');
+
+      useCollabStore.getState().leaveSession();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -69,6 +69,11 @@ interface CollabState {
       CRDT content) as a local workspace, so the copy survives leaving the
       session or the host disconnecting. Returns true when it was saved. */
   saveSessionCopy: () => Promise<boolean>;
+  /** Guest: retry the room connection after the host dropped (network blip,
+      reload, sleep). Re-announces on signaling + BroadcastChannel with the
+      same Y.Doc, so the last-synced copy stays intact. Resolves true once a
+      peer is visible again, false after ~6s when still alone. */
+  reconnectSession: () => Promise<boolean>;
   /** Rename the local user. Updates store + broadcasts via awareness so
       every peer's UI re-labels this user (cursor tag, avatar tooltip). */
   setLocalUserName: (name: string) => void;
@@ -569,6 +574,39 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       }));
     }
     return true;
+  },
+
+  // ---------- Guest: Reconnect After a Drop ----------
+  reconnectSession: async () => {
+    const { _session, isActive, isHost, hostDisconnected, localUserName, syncedActiveFileId } = get();
+    if (!_session || !isActive || isHost) return false;
+    if (!hostDisconnected) return true; // a peer is already visible
+    const { provider } = _session;
+    try {
+      provider.disconnect();
+      provider.connect();
+    } catch {
+      return false;
+    }
+    // disconnect() clears our awareness state; put the user (and active
+    // file) back so the host sees us again as soon as the link returns.
+    if (yp) {
+      setLocalUser(provider, localUserName);
+      setLocalActiveFile(provider, syncedActiveFileId);
+    }
+    const deadline = Date.now() + 6000;
+    while (Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const current = get();
+      if (!current.isActive || current.isHost) return false;
+      if (!current.hostDisconnected) return true;
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('markview:toast', {
+        detail: { message: 'Still can’t reach the host — you’re on the last-synced copy. Save a copy to keep it.' },
+      }));
+    }
+    return false;
   },
 
   // ---------- CRDT accessors for the editor ----------

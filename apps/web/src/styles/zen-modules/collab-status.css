@@ -186,7 +186,8 @@
   flex: 1;
 }
 
-.collab-status-save {
+.collab-status-save,
+.collab-status-reconnect {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -203,12 +204,14 @@
   text-transform: uppercase;
   transition: color 200ms var(--zen-ease), border-color 200ms var(--zen-ease), background 200ms var(--zen-ease);
 }
-.collab-status-save:hover:not(:disabled) {
+.collab-status-save:hover:not(:disabled),
+.collab-status-reconnect:hover:not(:disabled) {
   color: var(--zen-accent);
   border-color: var(--zen-accent);
   background: var(--zen-paper-tint);
 }
-.collab-status-save:disabled {
+.collab-status-save:disabled,
+.collab-status-reconnect:disabled {
   opacity: 0.65;
   cursor: default;
 }

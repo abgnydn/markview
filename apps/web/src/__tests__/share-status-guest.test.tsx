@@ -13,6 +13,7 @@ describe('ShareStatus guest actions', () => {
   let container: HTMLDivElement;
   let root: Root;
   let saveSessionCopy: ReturnType<typeof vi.fn<() => Promise<boolean>>>;
+  let reconnectSession: ReturnType<typeof vi.fn<() => Promise<boolean>>>;
   let leaveSession: ReturnType<typeof vi.fn<() => void>>;
 
   beforeEach(() => {
@@ -20,6 +21,7 @@ describe('ShareStatus guest actions', () => {
     document.body.appendChild(container);
     root = createRoot(container);
     saveSessionCopy = vi.fn<() => Promise<boolean>>(async () => true);
+    reconnectSession = vi.fn<() => Promise<boolean>>(async () => true);
     leaveSession = vi.fn<() => void>();
     useCollabStore.setState({
       isActive: true,
@@ -34,6 +36,7 @@ describe('ShareStatus guest actions', () => {
       syncedActiveFileId: 'f1',
       syncedActiveFileContent: 'hello',
       saveSessionCopy,
+      reconnectSession,
       leaveSession,
     });
   });
@@ -54,6 +57,8 @@ describe('ShareStatus guest actions', () => {
     expect(save).not.toBeNull();
     expect(save!.textContent).toContain('Save a copy');
     expect(container.querySelector('.collab-status-stop')!.textContent).toContain('Leave session');
+    // Reconnect is only offered once the host is actually gone.
+    expect(container.querySelector('.collab-status-reconnect')).toBeNull();
 
     await act(async () => { save!.click(); });
     expect(saveSessionCopy).toHaveBeenCalledTimes(1);
@@ -68,6 +73,7 @@ describe('ShareStatus guest actions', () => {
     });
 
     expect(container.querySelector('.collab-status-save')).toBeNull();
+    expect(container.querySelector('.collab-status-reconnect')).toBeNull();
     expect(container.querySelector('.collab-status-stop')!.textContent).toContain('Stop sharing');
   });
 
@@ -80,5 +86,27 @@ describe('ShareStatus guest actions', () => {
     expect(container.querySelector('.collab-status-card')).not.toBeNull();
     expect(container.querySelector('.collab-status-notice')?.textContent).toContain('Host disconnected');
     expect(container.querySelector('.collab-status-save')?.textContent).toContain('Save a copy');
+    expect(container.querySelector('.collab-status-reconnect')?.textContent).toContain('Reconnect');
+  });
+
+  it('shows progress while reconnecting and returns to idle after a failed retry', async () => {
+    let resolveReconnect: (value: boolean) => void = () => {};
+    const reconnect = vi.fn<() => Promise<boolean>>(
+      () => new Promise((resolve) => { resolveReconnect = resolve; }),
+    );
+    useCollabStore.setState({ hostDisconnected: true, reconnectSession: reconnect });
+    await act(async () => { root.render(<ShareStatus />); });
+
+    const btn = container.querySelector<HTMLButtonElement>('.collab-status-reconnect');
+    expect(btn).not.toBeNull();
+
+    await act(async () => { btn!.click(); });
+    expect(reconnect).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('.collab-status-reconnect')!.textContent).toContain('Reconnecting…');
+
+    await act(async () => { resolveReconnect(false); });
+    const after = container.querySelector('.collab-status-reconnect')!.textContent ?? '';
+    expect(after).not.toContain('Reconnecting');
+    expect(after).toContain('Reconnect');
   });
 });
