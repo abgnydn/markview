@@ -63,6 +63,10 @@ test.describe('collab guest editing', () => {
     await cm.click();
     await guest.keyboard.press('Control+End');
     await guest.keyboard.type(' GUEST-EDIT-TOKEN');
+
+    // Host switches to intro.md and sees the guest's edit.
+    await revealSidebar(page);
+    await page.locator('.sidebar-item', { hasText: 'intro' }).click();
     await expect(page.locator('.markdown-content').first()).toContainText('GUEST-EDIT-TOKEN', { timeout: 20_000 });
 
     // Presence sees both peers while the session is live.
