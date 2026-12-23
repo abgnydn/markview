@@ -25,6 +25,7 @@ export function ShareStatus() {
   const setLocalUserName = useCollabStore((s) => s.setLocalUserName);
   const leaveSession = useCollabStore((s) => s.leaveSession);
   const saveSessionCopy = useCollabStore((s) => s.saveSessionCopy);
+  const hostDisconnected = useCollabStore((s) => s.hostDisconnected);
   const roomId = useCollabStore((s) => s.roomId);
 
   const [expanded, setExpanded] = useState(false);
@@ -47,6 +48,11 @@ export function ShareStatus() {
       saveResetRef.current = null;
     }
   }, [roomId]);
+
+  // When the host drops, open the card so "Save a copy" is one click away.
+  useEffect(() => {
+    if (hostDisconnected && !isHost) setExpanded(true);
+  }, [hostDisconnected, isHost]);
 
   useEffect(() => () => {
     if (saveResetRef.current !== null) window.clearTimeout(saveResetRef.current);
@@ -130,6 +136,12 @@ export function ShareStatus() {
               <ChevronDown size={14} />
             </button>
           </div>
+
+          {hostDisconnected && !isHost && (
+            <p className="collab-status-notice" role="status">
+              Host disconnected — you’re on the last-synced copy. Save a copy to keep it.
+            </p>
+          )}
 
           <div className="collab-status-people">
             <div

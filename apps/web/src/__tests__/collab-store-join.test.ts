@@ -94,6 +94,7 @@ describe('collab store joinRoom', () => {
       isActive: false,
       isHost: false,
       isConnecting: false,
+      hostDisconnected: false,
       roomId: null,
       shareUrl: null,
       peers: [],
@@ -382,5 +383,68 @@ describe('collab store joinRoom', () => {
     expect(createWorkspace).not.toHaveBeenCalled();
 
     useCollabStore.getState().leaveSession();
+  });
+
+  it('gives repeat saves a unique local title', async () => {
+    const s = makeSession();
+    h.createProvider.mockReturnValue(s.session);
+    h.readFilesFromYDoc.mockReturnValue([
+      { id: 'f1', filename: 'intro.md', displayName: 'Intro', order: 0 },
+    ]);
+    h.readWorkspaceTitle.mockReturnValue('Team Handbook');
+    await useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+
+    const { useWorkspaceStore } = await import('@/stores/workspace-store');
+    const createWorkspace = vi.fn(async () => {});
+    const meta = (title: string) => ({
+      id: `ws-${title}`,
+      title,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      fileCount: 1,
+      totalSize: 5,
+    });
+    useWorkspaceStore.setState({ workspaces: [meta('Team Handbook')], createWorkspace });
+
+    await useCollabStore.getState().saveSessionCopy();
+    expect(createWorkspace).toHaveBeenLastCalledWith('Team Handbook (copy)', expect.anything());
+
+    useWorkspaceStore.setState({
+      workspaces: [meta('Team Handbook'), meta('Team Handbook (copy)')],
+      createWorkspace,
+    });
+    await useCollabStore.getState().saveSessionCopy();
+    expect(createWorkspace).toHaveBeenLastCalledWith('Team Handbook (copy 2)', expect.anything());
+
+    useCollabStore.getState().leaveSession();
+  });
+
+  it('flags hostDisconnected when peers drop, clears it on return and on leave', async () => {
+    const s = makeSession();
+    h.createProvider.mockReturnValue(s.session);
+    const files = [{ id: 'f1', filename: 'a.md', displayName: 'a', order: 0 }];
+    h.readFilesFromYDoc.mockReturnValue(files);
+    h.readFileContent.mockReturnValue('one');
+    s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f1' } });
+
+    await useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+    expect(useCollabStore.getState().hostDisconnected).toBe(false);
+
+    // The host's awareness disappears: the doc is frozen on the last-synced copy.
+    s.states.clear();
+    s.emitAwareness();
+    expect(useCollabStore.getState().hostDisconnected).toBe(true);
+
+    // A peer is back (transient drop): the notice is cleared.
+    s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f1' } });
+    s.emitAwareness();
+    expect(useCollabStore.getState().hostDisconnected).toBe(false);
+
+    // Dropped again, then the guest leaves: the flag resets with the session.
+    s.states.clear();
+    s.emitAwareness();
+    expect(useCollabStore.getState().hostDisconnected).toBe(true);
+    useCollabStore.getState().leaveSession();
+    expect(useCollabStore.getState().hostDisconnected).toBe(false);
   });
 });

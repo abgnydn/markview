@@ -100,7 +100,10 @@ export function onAwarenessChange(
   provider: WebrtcProvider,
   callback: (peers: PeerInfo[]) => void
 ): () => void {
-  let lastKey = '';
+  // null (not '') so the first event always notifies — an empty peer list
+  // must still reach the caller when the host was already present at join
+  // and then dropped before any peer-list change event arrived.
+  let lastKey: string | null = null;
   const handler = () => {
     const peers = getConnectedPeers(provider);
     const key = peers

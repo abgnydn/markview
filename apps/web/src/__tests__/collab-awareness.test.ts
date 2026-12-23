@@ -69,8 +69,22 @@ describe('collab awareness peer change filtering', () => {
     expect(cb).toHaveBeenCalledTimes(3);
   });
 
-  it('getConnectedPeers excludes self and falls back for unnamed peers', () => {
+  it('notifies on the first event even when the peer list is empty', () => {
     const states = new Map<number, unknown>([
+      [1, { user: { name: 'Me', color: '#000', activeFileId: null } }],
+    ]);
+    const { provider, emit } = makeProvider(states);
+    const cb = vi.fn();
+    onAwarenessChange(provider, cb);
+
+    // A guest that joined while the host was already present, then lost the
+    // host before any peer-list change event, must still hear about it.
+    emit();
+    expect(cb).toHaveBeenCalledTimes(1);
+    expect(cb.mock.calls[0][0]).toEqual([]);
+  });
+
+  it('getConnectedPeers excludes self and falls back for unnamed peers', () => {    const states = new Map<number, unknown>([
       [1, { user: { name: 'Me', color: '#000' } }],
       [2, { user: {} }],
     ]);

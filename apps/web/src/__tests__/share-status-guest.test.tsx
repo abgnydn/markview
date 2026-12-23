@@ -24,6 +24,7 @@ describe('ShareStatus guest actions', () => {
     useCollabStore.setState({
       isActive: true,
       isHost: false,
+      hostDisconnected: false,
       roomId: 'mkv-aabbccddeeff',
       peers: [],
       shareUrl: 'https://markview.ai/?room=mkv-aabbccddeeff#k=SECRET',
@@ -68,5 +69,16 @@ describe('ShareStatus guest actions', () => {
 
     expect(container.querySelector('.collab-status-save')).toBeNull();
     expect(container.querySelector('.collab-status-stop')!.textContent).toContain('Stop sharing');
+  });
+
+  it('auto-expands with a notice when the host disconnects', async () => {
+    useCollabStore.setState({ hostDisconnected: true });
+    await act(async () => { root.render(<ShareStatus />); });
+
+    // No pill click: the card opens itself and points at Save a copy.
+    expect(container.querySelector('.collab-status-pill')).toBeNull();
+    expect(container.querySelector('.collab-status-card')).not.toBeNull();
+    expect(container.querySelector('.collab-status-notice')?.textContent).toContain('Host disconnected');
+    expect(container.querySelector('.collab-status-save')?.textContent).toContain('Save a copy');
   });
 });

@@ -169,11 +169,20 @@
   background: var(--zen-paper-tint);
 }
 
+.collab-status-notice {
+  margin: 0;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid #e07a5f;
+  font-family: var(--zen-serif);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--zen-fg-soft);
+}
+
 .collab-status-actions {
   display: flex;
   gap: 8px;
-}
-.collab-status-actions > button {
+}.collab-status-actions > button {
   flex: 1;
 }
 
