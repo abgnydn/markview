@@ -546,13 +546,12 @@ test.describe('AI chat styles', () => {
         panelDisplay: panelStyle?.display ?? '',
       };
     });
-    expect(styles).toEqual({
-      position: 'fixed',
-      zIndex: '240',
-      justifyContent: 'flex-end',
-      panelWidth: '460px',
-      panelDisplay: 'flex',
-    });
+    expect(styles.position).toBe('fixed');
+    expect(styles.zIndex).toBe('240');
+    expect(styles.panelDisplay).toBe('flex');
+    expect(styles.panelWidth).toBe('460px');
+    // Newer Chromium serializes `justify-content: flex-end` as `flow-end`.
+    expect(['flex-end', 'flow-end']).toContain(styles.justifyContent);
     await page.locator('.ai-chat-close').click();
     await expect(overlay).toHaveCount(0);
   });
