@@ -83,6 +83,11 @@ test.describe('collab guest editing', () => {
     await expect(guest.locator('.markdown-content').first()).toContainText('GUEST-EDIT-TOKEN', { timeout: 10_000 });
     await expect(page.locator('.collab-status')).toHaveCount(0, { timeout: 10_000 });
 
+    // Guest tries to reconnect while the host is truly gone — after the
+    // wait the toast says the host is still unreachable and the copy stays.
+    await guest.locator('.collab-status-reconnect').click();
+    await expect(guest.locator('.mv-saved-whisper')).toContainText('reach the host', { timeout: 15_000 });
+
     // Guest saves a local copy of the shared workspace before leaving — the
     // saved local workspace keeps the guest's edited copy once the session
     // is gone. The card is already expanded by the disconnect notice.
