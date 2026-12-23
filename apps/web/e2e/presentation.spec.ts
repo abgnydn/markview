@@ -88,4 +88,42 @@ test.describe('presentation golden path', () => {
     await page.evaluate(() => { window.dispatchEvent(new MouseEvent('mousemove')); });
     await expect(overlay).not.toHaveClass(/chrome-hidden/);
   });
+
+  test('progress-bar hover preview coalesces mousemove bursts into one rect read', async ({ page }) => {
+    await openWithFiles(page, [{ name: 'peek.md', content: '# One\n\nalpha\n\n## Two\n\nbeta\n\n## Three\n\ngamma\n' }]);
+    await openPresentation(page);
+    await page.evaluate(() => {
+      const state = window as unknown as { __barRects?: number };
+      state.__barRects = 0;
+      const orig = Element.prototype.getBoundingClientRect;
+      Element.prototype.getBoundingClientRect = function (this: Element) {
+        if (this.classList.contains('presentation-progress')) state.__barRects = (state.__barRects ?? 0) + 1;
+        return orig.call(this);
+      };
+    });
+
+    // 100 mousemove events along the bar in one task: the old handler read the
+    // bar rect (and re-rendered) per event; now one rAF reads it once.
+    await page.evaluate(() => {
+      const bar = document.querySelector('.presentation-progress') as HTMLElement;
+      for (let i = 0; i < 100; i++) {
+        bar.dispatchEvent(new MouseEvent('mousemove', {
+          bubbles: true,
+          clientX: (window.innerWidth * (i + 1)) / 101,
+          clientY: 2,
+        }));
+      }
+    });
+    await expect(page.locator('.presentation-hoverpeek')).toBeVisible();
+    expect(await page.evaluate(
+      () => (window as unknown as { __barRects?: number }).__barRects ?? -1,
+    )).toBe(1);
+
+    // Leaving the bar clears the peek.
+    await page.evaluate(() => {
+      const bar = document.querySelector('.presentation-progress') as HTMLElement;
+      bar.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }));
+    });
+    await expect(page.locator('.presentation-hoverpeek')).toHaveCount(0);
+  });
 });
