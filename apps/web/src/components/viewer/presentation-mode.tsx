@@ -129,6 +129,9 @@ export function PresentationMode({ html, onClose }: PresentationModeProps) {
   const slideRef = useRef<HTMLElement>(null);
   const idleTimer = useRef<number | undefined>(undefined);
   const lastWakeAt = useRef(0);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const hoverRaf = useRef(0);
+  const hoverX = useRef(0);
   const numTimer = useRef<number | undefined>(undefined);
   const audioCtx = useRef<AudioContext | null>(null);
 
@@ -358,6 +361,11 @@ export function PresentationMode({ html, onClose }: PresentationModeProps) {
     });
   }, [currentSlide, slides]);
 
+  // Cancel a pending progress-bar hover frame on unmount.
+  useEffect(() => () => {
+    if (hoverRaf.current) cancelAnimationFrame(hoverRaf.current);
+  }, []);
+
   // idle cinema
   useEffect(() => {
     const wake = () => {
@@ -481,10 +489,28 @@ export function PresentationMode({ html, onClose }: PresentationModeProps) {
       <span className="presentation-orb o1" aria-hidden />
       <span className="presentation-orb o2" aria-hidden />
       <span className="presentation-orb o3" aria-hidden />
-      <div className="presentation-progress" aria-hidden
+      <div className="presentation-progress" aria-hidden ref={progressRef}
         onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); goTo(Math.floor(((e.clientX - r.left) / r.width) * slides.length)); }}
-        onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHoverPreview({ i: Math.max(0, Math.min(slides.length - 1, Math.floor(((e.clientX - r.left) / r.width) * slides.length))), x: e.clientX }); }}
-        onMouseLeave={() => setHoverPreview(null)}>
+        onMouseMove={(e) => {
+          // Coalesce mousemove bursts into one rect read + state update per
+          // frame; high-rate mice used to read layout and re-render the deck
+          // on every event.
+          hoverX.current = e.clientX;
+          if (hoverRaf.current) return;
+          hoverRaf.current = requestAnimationFrame(() => {
+            hoverRaf.current = 0;
+            const bar = progressRef.current;
+            if (!bar) return;
+            const r = bar.getBoundingClientRect();
+            const i = Math.max(0, Math.min(slides.length - 1, Math.floor(((hoverX.current - r.left) / r.width) * slides.length)));
+            const x = hoverX.current;
+            setHoverPreview((prev) => (prev && prev.i === i && prev.x === x ? prev : { i, x }));
+          });
+        }}
+        onMouseLeave={() => {
+          if (hoverRaf.current) { cancelAnimationFrame(hoverRaf.current); hoverRaf.current = 0; }
+          setHoverPreview(null);
+        }}>
         <span style={{ width: `${pct}%` }} />
         {sections.map((isSec, i) => isSec && i > 0 ? <i key={i} className="presentation-tick" style={{ left: `${(i / slides.length) * 100}%` }} /> : null)}
       </div>
