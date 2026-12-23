@@ -41,6 +41,7 @@ import { AtmosphereDots } from '@/components/atmosphere/atmosphere-dots';
 const PaintingWorld = lazyWithRetry(() => import('@/components/atmosphere/painting-world').then((m) => ({ default: m.PaintingWorld })));
 const SplatWorld = lazyWithRetry(() => import('@/components/atmosphere/splat-world').then((m) => ({ default: m.SplatWorld })));
 import { useAtmosphereRotation } from '@/hooks/use-atmosphere-rotation';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { useEmbeddingsBackfill } from '@/hooks/use-embeddings-backfill';
 import { useViewerOverlays } from '@/hooks/use-viewer-overlays';
 import { parseFrontmatter } from '@/lib/markdown/frontmatter';
@@ -183,6 +184,12 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   // Bumps when the atmosphere painting should re-pick — handles both
   // the sidebar cycle/shuffle buttons AND timed rotation (hourly, 5m).
   const paintingNonce = useAtmosphereRotation(atmosphere);
+
+  // At phone widths the reading paper spans the full viewport, so the
+  // painting, particles and the ~300-400 KB artwork image would load and
+  // composite entirely behind it. Don't mount PaintingAtmosphere there; the
+  // paper palette still comes from html[data-atmosphere].
+  const phonePaperOnly = useMediaQuery('(max-width: 768px)');
 
   // "Go inside the painting" — the AtmosphereDots Footprints button
   // dispatches markview:enter-painting; we resolve the current
@@ -409,7 +416,7 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
         onGoHome={onGoHome}
         onToggleSidebar={() => setMobileSidebarOpen(!mobileSidebarOpen)}
       />
-      {atmosphere !== 'none' && (
+      {atmosphere !== 'none' && !phonePaperOnly && (
         <PaintingAtmosphere atmosphere={atmosphere} paintingNonce={paintingNonce} />
       )}
       {world && (

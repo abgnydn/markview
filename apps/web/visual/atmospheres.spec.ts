@@ -25,8 +25,15 @@ for (const [width,height] of sizes) for (const theme of ['light','dark'] as cons
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await expect(page.locator('html')).toHaveAttribute('data-atmosphere', item.id);
     if (item.id !== 'none') {
-      await expect(page.locator('.atmosphere-credit-detail').first()).toHaveText(item.credit);
-      await expect(page.locator('.atmosphere-painting')).not.toHaveClass(/atmosphere-swapping/);
+      if (width > 768) {
+        await expect(page.locator('.atmosphere-credit-detail').first()).toHaveText(item.credit);
+        await expect(page.locator('.atmosphere-painting')).not.toHaveClass(/atmosphere-swapping/);
+      } else {
+        // At <=768px the reading paper spans the viewport; the painting is
+        // intentionally not mounted there (viewer-page.tsx).
+        await expect(page.locator('.atmosphere-painting')).toHaveCount(0);
+        await expect(page.locator('.atmosphere')).toHaveCount(0);
+      }
     }
     await page.evaluate(async () => { await document.fonts.ready; });
     await expect(page.locator('.content-loading')).toHaveCount(0);

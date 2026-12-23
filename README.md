@@ -70,7 +70,9 @@ rotate on a tempo you choose (every visit, hourly, daily, or pinned).
   opt-in on capable devices, an instant procedural fallback otherwise) turns
   the artwork into a Gaussian-splat point cloud you can move through in 3D,
   with your documents floating as aged-parchment cards.
-- **Smooth on phones** — touch-only and constrained devices default to a
+- **Smooth on phones** — at phone widths (≤768px) the reading paper spans the
+  viewport, so the background painting is not mounted or downloaded and only
+  its palette applies. Touch-only tablets and constrained devices default to a
   static lite painting with no WebGL; full motion is one tap away, with a
   reduced-resolution 30 fps budget. The optional ML depth model never
   downloads until you opt into local AI.

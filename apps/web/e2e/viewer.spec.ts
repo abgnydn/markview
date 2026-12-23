@@ -482,3 +482,43 @@ test.describe('Mobile text size', () => {
     await expect.poll(fontSize).toBe('20px');
   });
 });
+
+test.describe('Atmosphere on phones', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('does not mount the painting or fetch its artwork on phones', async ({ page }) => {
+    // At phone widths the reading paper spans the full viewport, so the
+    // atmosphere painting (a ~300-400 KB artwork image + layers) would sit
+    // entirely behind it. It must not mount or download there; the paper
+    // palette still comes from html[data-atmosphere].
+    const requested: string[] = [];
+    page.context().on('request', (req) => requested.push(req.url()));
+    await page.addInitScript(() => localStorage.setItem('markview-atmosphere', 'fuji'));
+    await page.goto('/');
+    await page.waitForSelector('.ed-landing', { timeout: 15000 });
+    await page.evaluate(() => {
+      const dt = new DataTransfer();
+      dt.items.add(new File(['# Phone\n\nPaper covers the viewport.\n'], 'phone.md', { type: 'text/markdown' }));
+      document.querySelector('.ed-landing')?.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    });
+    await page.waitForSelector('.markdown-content p', { timeout: 30000 });
+    await expect(page.locator('.atmosphere')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-atmosphere'))).toBe('fuji');
+    expect(requested.filter((u) => /\/atmospheres\/.*\.webp/i.test(u))).toEqual([]);
+  });
+});
+
+test.describe('Atmosphere on desktop widths', () => {
+  test('still mounts the painting when the paper does not cover the viewport', async ({ page }) => {
+    const requested: string[] = [];
+    page.context().on('request', (req) => requested.push(req.url()));
+    await page.addInitScript(() => localStorage.setItem('markview-atmosphere', 'fuji'));
+    await page.goto('/');
+    await uploadFile(page, 'desk.md', '# Desk\n\nWide enough for the painting.\n');
+    await expect(page.locator('.atmosphere')).toHaveCount(1);
+    await expect.poll(
+      async () => requested.some((u) => /\/atmospheres\/.*\.webp/i.test(u)),
+      { timeout: 5000 },
+    ).toBe(true);
+  });
+});

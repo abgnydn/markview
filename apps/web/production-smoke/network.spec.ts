@@ -159,7 +159,7 @@ test('production reader loads painting assets from the app origin', async ({ pag
   expect(errors).toEqual([]);
 });
 
-test.describe('production mobile atmosphere', () => {
+test.describe('production phone atmosphere', () => {
   test.use({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 3,
@@ -169,10 +169,20 @@ test.describe('production mobile atmosphere', () => {
     reducedMotion: 'no-preference',
   });
 
-  test('production touch-only reader defaults to a static lite painting with no WebGL or model download', async ({ page, baseURL }) => {
+  test('production phone reader skips the occluded atmosphere painting', async ({ page, baseURL }) => {
     if (!baseURL) throw new Error('Production baseURL is required');
     const appOrigin = new URL(baseURL).origin;
     const observed = observeProductionPage(page, appOrigin);
+    const atmosphereRequests: string[] = [];
+    page.on('request', request => {
+      try {
+        if (new URL(request.url()).pathname.startsWith('/atmospheres/')) {
+          atmosphereRequests.push(request.url());
+        }
+      } catch {
+        // Ignore non-URL request identifiers.
+      }
+    });
     await page.addInitScript(() => {
       localStorage.setItem('markview-theme', 'dark');
       localStorage.setItem('markview-atmosphere', 'fuji');
@@ -202,22 +212,18 @@ test.describe('production mobile atmosphere', () => {
     await page.getByRole('button', { name: /open editor/i }).first().click();
     await expect(page.locator('.viewer-main')).toBeVisible({ timeout: 20000 });
     await expect(page.locator('html')).toHaveAttribute('data-atmosphere', 'fuji');
+    // At phone widths the paper spans the viewport; the painting must not
+    // mount or fetch artwork/audio there, while the palette attribute stays.
     const atmosphere = page.locator('.atmosphere-painting');
-    await expect(atmosphere).toHaveClass(/atmosphere-lite/);
-    await expect(page.locator('body')).toHaveClass(/mv-lite/);
-    await expect(atmosphere.locator('.atmosphere-birds')).toHaveCount(0);
-    await expect(atmosphere.locator('.atmosphere-cursor-canvas')).toHaveCount(0);
-    const painting = page.locator('img.atmosphere-image').first();
-    await expect.poll(async () => painting.evaluate(image => {
-      const img = image as HTMLImageElement;
-      return img.complete && img.naturalWidth > 0;
-    })).toBe(true);
+    await expect(atmosphere).toHaveCount(0);
+    await expect(page.locator('.atmosphere')).toHaveCount(0);
 
     await page.waitForTimeout(3000);
     const webglCalls = await page.evaluate(() => (
       window as unknown as { __mvWebglCalls?: number }
     ).__mvWebglCalls ?? -1);
     expect(webglCalls).toBe(0);
+    expect(atmosphereRequests).toEqual([]);
     expect(observed.unexpectedExternal(), 'the reader must not download model assets').toEqual([]);
     expect(observed.errors).toEqual([]);
   });
