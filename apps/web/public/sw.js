@@ -1,6 +1,9 @@
-// Bumped to v6 to evict entries the old cache-first fetch handler had frozen
-// permanently (see below) — without this the fix only helps new installs.
-const CACHE_NAME = 'markview-v6';
+// Bumped to v7 to evict entries a mid-rollout deployment could poison: a
+// hashed /assets/* request that lands on the previous deployment gets the
+// SPA fallback (200 text/html), and v6 cached any ok response for /assets/*
+// forever — a pinned module script that can never pass MIME type checking.
+// v7 refuses to cache HTML documents and the version bump evicts v6 caches.
+const CACHE_NAME = 'markview-v7';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -72,8 +75,17 @@ self.addEventListener('fetch', (event) => {
     // (full-res paintings, OG cards, model shards…).
     const fetchAndCache = () => fetch(event.request).then((res) => {
       if (res.ok) {
+        // Never store an HTML document under an asset URL. While a new
+        // deployment is still rolling out across Cloudflare Pages, a hashed
+        // chunk that is not resolvable yet comes back as the SPA shell
+        // (200 text/html). Caching that under the immutable /assets/* URL
+        // pins a module script that fails MIME type checking for the life
+        // of the cache. Let the caller see the response, but keep it out of
+        // CacheStorage so the next load fetches the real chunk.
+        const type = (res.headers.get('content-type') || '').toLowerCase();
+        const isHtml = type.includes('text/html') || type.includes('application/xhtml+xml');
         const len = Number(res.headers.get('content-length') || 0);
-        if (immutable || (len > 0 && len < 2 * 1024 * 1024)) {
+        if (!isHtml && (immutable || (len > 0 && len < 2 * 1024 * 1024))) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }

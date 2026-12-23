@@ -91,19 +91,71 @@ jobs:
           command: pages deploy apps/web/out --project-name=markview --branch=main
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify public release revision
+      - name: Verify public release revision and asset consistency
         if: steps.release.outputs.current == 'true'
         run: |
+          # Cloudflare Pages can expose a new deployment unevenly across its
+          # edge: `/` (dynamic) already returns the new index.html while a
+          # freshly hashed chunk still resolves to the previous deployment's
+          # SPA fallback (200 text/html), so the lazy import breaks. The old
+          # check only polled a cache-busted release-revision.txt and passed
+          # in that window while the production smoke (and real visitors)
+          # failed. Poll the un-busted URLs a visitor actually requests until
+          # the revision, the document's entry chunk, and every chunk named
+          # in the HTML or the entry chunk resolve with real asset MIME
+          # types, and require two consecutive consistent reads.
           expected="$(git rev-parse HEAD)"
-          for attempt in $(seq 1 18); do
-            actual="$(curl --fail --silent --show-error --max-time 15 -H 'Cache-Control: no-cache' "https://markview.ai/release-revision.txt?sha=$expected&attempt=$attempt" || true)"
-            if [ "$actual" = "$expected" ]; then
-              echo "Verified production revision: $expected" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
+
+          consistent() {
+            local rev html entry entry_js chunks base ct
+            rev="$(curl -fsS --max-time 15 -H 'Cache-Control: no-cache' 'https://markview.ai/release-revision.txt' || true)"
+            [ "$rev" = "$expected" ] || return 1
+
+            html="$(curl -fsS --max-time 15 -H 'Cache-Control: no-cache' 'https://markview.ai/' || true)"
+            entry="$(printf '%s' "$html" | grep -oE '<script type="module"[^>]*src="/assets/[^"]+\.js"' | grep -oE '/assets/[^"]+\.js' | head -n 1 || true)"
+            [ -n "$entry" ] || return 1
+
+            entry_js="$(curl -fsS --max-time 15 -H 'Cache-Control: no-cache' "https://markview.ai$entry" || true)"
+            [ -n "$entry_js" ] || return 1
+
+            # Every hashed chunk the document or the entry chunk can load:
+            # modulepreload/styles in the HTML, and the static + lazy chunk
+            # names in the entry (Vite's __vite__mapDeps uses assets/...,
+            # dynamic imports use ./...).
+            chunks="$(
+              {
+                printf '%s\n' "$html" | grep -oE '/assets/[A-Za-z0-9_.-]+\.(js|css)' | sed -E 's#^/assets/##' || true
+                printf '%s\n' "$entry_js" | grep -oE '(assets/|\./)[A-Za-z0-9_.-]+\.(js|css)' | sed -E 's#^(assets/|\./)##' || true
+              } | sort -u
+            )"
+            [ -n "$chunks" ] || return 1
+
+            while IFS= read -r base; do
+              [ -n "$base" ] || continue
+              ct="$(curl -fsS -I -o /dev/null -w '%{content_type}' --max-time 15 -H 'Cache-Control: no-cache' "https://markview.ai/assets/$base" || true)"
+              case "$base" in
+                *.js) printf '%s' "$ct" | grep -qi 'javascript' || return 1 ;;
+                *.css) printf '%s' "$ct" | grep -qi 'text/css' || return 1 ;;
+              esac
+            done <<< "$chunks"
+            return 0
+          }
+
+          streak=0
+          for attempt in $(seq 1 30); do
+            if consistent; then
+              streak=$((streak + 1))
+              if [ "$streak" -ge 2 ]; then
+                echo "Verified production revision: $expected" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              sleep 5
+            else
+              streak=0
+              sleep 10
             fi
-            sleep 10
           done
-          echo "::error::Production revision did not match expected commit"
+          echo "::error::Production deployment did not converge to the expected revision and assets"
           exit 1
 
       - name: Install smoke-test browser
