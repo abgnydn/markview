@@ -1,4 +1,6 @@
 
+import { shareBaseUrl } from '@/lib/public-url';
+
 /**
  * URL Sharing — encode/decode markdown content in shareable URLs.
  *
@@ -35,7 +37,7 @@ export async function encodeMarkdownUrl(content: string, title?: string): Promis
   params.set('md', base64);
   if (title) params.set('title', title);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const origin = shareBaseUrl();
   return `${origin}/#${params.toString()}`;
 }
 
