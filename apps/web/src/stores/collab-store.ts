@@ -188,9 +188,63 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       if (flushTimer === null) flushTimer = window.setTimeout(flushDirty, 800) as unknown as number;
     };
     contents.observeDeep(contentHandler);
+
+    // Mirror the host's file list + workspace title into the room so
+    // guests follow adds / deletes / renames / reorders and title renames
+    // live — populateYDoc only ran once at share time. Store changes from
+    // a different workspace are ignored: the shared doc keeps the snapshot
+    // of the workspace that was shared.
+    let disposed = false;
+    let lastSig = '';
+    let reconciling = false;
+    let reconcilePending = false;
+    const reconcileShared = async () => {
+      if (disposed) return;
+      if (reconciling) { reconcilePending = true; return; }
+      reconciling = true;
+      try {
+        do {
+          reconcilePending = false;
+          const ws = useWorkspaceStore.getState();
+          if (disposed || ws.activeWorkspaceId !== workspaceId) continue;
+          const title = ws.workspaces.find((w) => w.id === workspaceId)?.title
+            ?? wsRecord?.title
+            ?? 'Workspace';
+          const desired = [...ws.files]
+            .sort((a, b) => a.order - b.order)
+            .map((f) => ({
+              id: f.id,
+              filename: f.filename,
+              displayName: f.displayName,
+              order: f.order,
+            }));
+          const sig = JSON.stringify([title, desired]);
+          if (sig === lastSig) continue;
+          // Only read IndexedDB content for files not yet in the shared doc.
+          const contentsMap = session.ydoc.getMap('contents');
+          const newContents = new Map<string, string>();
+          for (const f of desired) {
+            if (contentsMap.has(f.id)) continue;
+            const dbFile = await db.files.get(f.id);
+            newContents.set(f.id, dbFile?.content ?? '');
+          }
+          if (disposed) return;
+          y.reconcileHostWorkspace(session.ydoc, title, desired, newContents);
+          lastSig = sig;
+        } while (reconcilePending);
+      } catch (err) {
+        console.warn('[collab] failed to sync workspace changes', err);
+      } finally {
+        reconciling = false;
+      }
+    };
+    const unsubWorkspace = useWorkspaceStore.subscribe(() => { void reconcileShared(); });
+
     const onPageHide = () => flushDirty();
     window.addEventListener('pagehide', onPageHide);
     const unsubFiles = () => {
+      disposed = true;
+      unsubWorkspace();
       window.removeEventListener('pagehide', onPageHide);
       contents.unobserveDeep(contentHandler);
       unsubHostActive();
@@ -306,9 +360,29 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     const fileList = session.ydoc.getArray('files');
     const fileHandler = () => {
       const updated = y.readFilesFromYDoc(session.ydoc);
-      set({ syncedFiles: updated });
+      const { syncedActiveFileId } = get();
+      // Host deleted the file we were reading: fall back to the first
+      // shared file instead of leaving the guest on a blank pane.
+      if (syncedActiveFileId && !updated.some((f) => f.id === syncedActiveFileId)) {
+        const next = updated[0] ?? null;
+        set({
+          syncedFiles: updated,
+          syncedActiveFileId: next?.id ?? null,
+          syncedActiveFileContent: next ? y.readFileContent(session.ydoc, next.id) : null,
+        });
+      } else {
+        set({ syncedFiles: updated });
+      }
     };
     fileList.observe(fileHandler);
+
+    // Host renames of the workspace title arrive on the meta map.
+    const meta = session.ydoc.getMap('meta');
+    const metaHandler = () => {
+      const next = y.readWorkspaceTitle(session.ydoc);
+      if (next !== get().syncedTitle) set({ syncedTitle: next });
+    };
+    meta.observe(metaHandler);
 
     // Subscribe to content changes
     const contents = session.ydoc.getMap('contents');
@@ -339,6 +413,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       _unsubAwareness: unsubAwareness,
       _unsubFiles: () => {
         fileList.unobserve(fileHandler);
+        meta.unobserve(metaHandler);
         contents.unobserveDeep(contentHandler);
       },
     });
