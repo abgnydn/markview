@@ -103,20 +103,33 @@ jobs:
           # failed. Poll the un-busted URLs a visitor actually requests until
           # the revision, the document's entry chunk, and every chunk named
           # in the HTML or the entry chunk resolve with real asset MIME
-          # types, and require two consecutive consistent reads.
+          # types, and require two consecutive consistent reads. Convergence
+          # has been observed to take over five minutes on some edges, so
+          # keep polling for up to ten and log the failing check each round.
           expected="$(git rev-parse HEAD)"
+          reason=""
 
           consistent() {
             local rev html entry entry_js chunks base ct
+            reason=""
             rev="$(curl -fsS --max-time 15 -H 'Cache-Control: no-cache' 'https://markview.ai/release-revision.txt' || true)"
-            [ "$rev" = "$expected" ] || return 1
+            if [ "$rev" != "$expected" ]; then
+              reason="release-revision.txt returned '${rev:-<no response>}' (expected $expected)"
+              return 1
+            fi
 
             html="$(curl -fsS --max-time 15 -H 'Cache-Control: no-cache' 'https://markview.ai/' || true)"
             entry="$(printf '%s' "$html" | grep -oE '<script type="module"[^>]*src="/assets/[^"]+\.js"' | grep -oE '/assets/[^"]+\.js' | head -n 1 || true)"
-            [ -n "$entry" ] || return 1
+            if [ -z "$entry" ]; then
+              reason="document has no module entry script (${#html} bytes of HTML)"
+              return 1
+            fi
 
             entry_js="$(curl -fsS --max-time 15 -H 'Cache-Control: no-cache' "https://markview.ai$entry" || true)"
-            [ -n "$entry_js" ] || return 1
+            if [ -z "$entry_js" ]; then
+              reason="entry chunk $entry returned no body"
+              return 1
+            fi
 
             # Every hashed chunk the document or the entry chunk can load:
             # modulepreload/styles in the HTML, and the static + lazy chunk
@@ -128,35 +141,52 @@ jobs:
                 printf '%s\n' "$entry_js" | grep -oE '(assets/|\./)[A-Za-z0-9_.-]+\.(js|css)' | sed -E 's#^(assets/|\./)##' || true
               } | sort -u
             )"
-            [ -n "$chunks" ] || return 1
+            if [ -z "$chunks" ]; then
+              reason="no hashed chunks found in the document or the entry chunk"
+              return 1
+            fi
 
             while IFS= read -r base; do
               [ -n "$base" ] || continue
               ct="$(curl -fsS -I -o /dev/null -w '%{content_type}' --max-time 15 -H 'Cache-Control: no-cache' "https://markview.ai/assets/$base" || true)"
               case "$base" in
-                *.js) printf '%s' "$ct" | grep -qi 'javascript' || return 1 ;;
-                *.css) printf '%s' "$ct" | grep -qi 'text/css' || return 1 ;;
+                *.js)
+                  if ! printf '%s' "$ct" | grep -qi 'javascript'; then
+                    reason="chunk /assets/$base returned content-type '${ct:-<none>}' (want JavaScript)"
+                    return 1
+                  fi
+                  ;;
+                *.css)
+                  if ! printf '%s' "$ct" | grep -qi 'text/css'; then
+                    reason="chunk /assets/$base returned content-type '${ct:-<none>}' (want text/css)"
+                    return 1
+                  fi
+                  ;;
               esac
             done <<< "$chunks"
             return 0
           }
 
+          deadline=$(( $(date +%s) + 600 ))
           streak=0
-          for attempt in $(seq 1 30); do
+          attempt=0
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            attempt=$((attempt + 1))
             if consistent; then
               streak=$((streak + 1))
               if [ "$streak" -ge 2 ]; then
+                echo "Verified production revision: $expected (attempt $attempt)"
                 echo "Verified production revision: $expected" >> "$GITHUB_STEP_SUMMARY"
                 exit 0
               fi
               sleep 5
             else
               streak=0
-              echo "Attempt $attempt/30: production edge not consistent yet — retrying in 10s"
+              echo "Attempt $attempt: not consistent yet — $reason; retrying in 10s"
               sleep 10
             fi
           done
-          echo "::error::Production deployment did not converge to the expected revision and assets"
+          echo "::error::Production deployment did not converge within 10 minutes — last: $reason"
           exit 1
 
       - name: Install smoke-test browser
