@@ -3798,11 +3798,18 @@ html[data-time-phase='dawn']  { background-color: #1a1410 !important; }
 html[data-time-phase='dusk']  { background-color: #14100c !important; }
 html[data-time-phase='night'] { background-color: #0b0c12 !important; }
 html[data-time-phase='day']   { background-color: #0e0c10 !important; }
-.light html[data-time-phase='dawn']  { background-color: #fbf4ea !important; }
-.light html[data-time-phase='dusk']  { background-color: #faf1e2 !important; }
-.light html[data-time-phase='night'] { background-color: #efeef0 !important; }
-.light html[data-time-phase='day']   { background-color: #fbf8f3 !important; }
-html { transition: background-color 4s ease; }
+/* Light theme: the .light class lives on <html> itself (theme-store
+   applyTheme), so the override must be html.light[data-time-phase] — the
+   old `.light html[...]` form required html to be a descendant of .light
+   and never matched, leaving light mode on the dark phase colours. */
+html.light[data-time-phase='dawn']  { background-color: #fbf4ea !important; }
+html.light[data-time-phase='dusk']  { background-color: #faf1e2 !important; }
+html.light[data-time-phase='night'] { background-color: #efeef0 !important; }
+html.light[data-time-phase='day']   { background-color: #fbf8f3 !important; }
+/* (No root background-color transition: the root background sits under the
+   opaque fixed html::before gradient, so a 4s fade only repainted an
+   invisible layer on theme/phase switches. The later --zen-accent transition
+   on html is the one that animates.) */
 
 /* N17 Soft highlighter cursor in viewer — faint warm blob follows the
    mouse over markdown content, like a fingertip on paper. CSS handles
