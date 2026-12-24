@@ -10,6 +10,10 @@ export interface PeerInfo {
   name: string;
   color: string;
   activeFileId: string | null;
+  /** True for the peer that is sharing the workspace (host). Guests can
+      claim this in their awareness state; it only drives UI affordances
+      like "Follow host", never authorization. */
+  isHost: boolean;
 }
 
 interface AwarenessUserState {
@@ -17,6 +21,7 @@ interface AwarenessUserState {
     name?: string;
     color?: string;
     activeFileId?: string | null;
+    host?: boolean;
   };
 }
 
@@ -40,7 +45,8 @@ const PEER_COLORS = [
 export function setLocalUser(
   provider: WebrtcProvider,
   name: string,
-  activeFileId: string | null = null
+  activeFileId: string | null = null,
+  host = false
 ): void {
   const awareness = provider.awareness;
   const clientId = awareness.clientID;
@@ -50,6 +56,7 @@ export function setLocalUser(
     name,
     color,
     activeFileId,
+    ...(host ? { host: true } : {}),
   });
 }
 
@@ -84,6 +91,7 @@ export function getConnectedPeers(provider: WebrtcProvider): PeerInfo[] {
       name: state.user.name || 'Anonymous',
       color: state.user.color || PEER_COLORS[clientId % PEER_COLORS.length],
       activeFileId: state.user.activeFileId || null,
+      isHost: state.user.host === true,
     });
   });
 
@@ -107,7 +115,7 @@ export function onAwarenessChange(
   const handler = () => {
     const peers = getConnectedPeers(provider);
     const key = peers
-      .map((p) => `${p.id}|${p.name}|${p.color}|${p.activeFileId ?? ''}`)
+      .map((p) => `${p.id}|${p.name}|${p.color}|${p.activeFileId ?? ''}|${p.isHost ? 'h' : ''}`)
       .join('\n');
     if (key === lastKey) return;
     lastKey = key;

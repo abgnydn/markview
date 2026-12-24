@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useEffect, useRef, useState } from 'react';
-import { Users, Copy, Check, Square, ChevronDown, Download, RotateCw } from 'lucide-react';
+import { Users, Copy, Check, Square, ChevronDown, Download, RotateCw, Eye, EyeOff } from 'lucide-react';
 import { useCollabStore } from '@/stores/collab-store';
 
 /**
@@ -27,6 +27,8 @@ export function ShareStatus() {
   const saveSessionCopy = useCollabStore((s) => s.saveSessionCopy);
   const reconnectSession = useCollabStore((s) => s.reconnectSession);
   const hostDisconnected = useCollabStore((s) => s.hostDisconnected);
+  const followHost = useCollabStore((s) => s.followHost);
+  const setFollowHost = useCollabStore((s) => s.setFollowHost);
   const roomId = useCollabStore((s) => s.roomId);
 
   const [expanded, setExpanded] = useState(false);
@@ -199,6 +201,26 @@ export function ShareStatus() {
                 {reconnecting ? 'Reconnecting…' : 'Reconnect'}
               </button>
             </>
+          )}
+
+          {!isHost && (
+            <button
+              className="collab-status-follow"
+              onClick={() => setFollowHost(!followHost)}
+              aria-pressed={followHost}
+              title={
+                followHost
+                  ? 'Stop following the host’s active file'
+                  : 'Follow the host’s active file'
+              }
+            >
+              {followHost ? (
+                <Eye size={11} aria-hidden="true" />
+              ) : (
+                <EyeOff size={11} aria-hidden="true" />
+              )}
+              {followHost ? 'Following host' : 'Follow host'}
+            </button>
           )}
 
           <div className="collab-status-people">
