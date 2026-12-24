@@ -42,6 +42,9 @@ test.describe('collab guest editing', () => {
     await guest.locator('.collab-input').fill('Guest');
     await guest.locator('.collab-btn-primary').click();
 
+    // Host gets a presence cue that someone joined.
+    await expect(page.locator('.mv-saved-whisper')).toContainText('Guest joined the session', { timeout: 20_000 });
+
     // Guest lands on the host's current file (notes.md), with the shared
     // title + file list in the sidebar.
     await expect(guest.locator('.viewer-layout')).toBeVisible({ timeout: 30_000 });

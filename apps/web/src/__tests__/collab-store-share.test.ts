@@ -85,6 +85,30 @@ function makeSession() {
   return { ydoc, provider, destroy, session: { ydoc, provider, destroy, roomId: 'mkv-test' } };
 }
 
+function makeAwarenessSession() {
+  const ydoc = new Y.Doc();
+  const states = new Map<number, unknown>();
+  const listeners = new Set<() => void>();
+  const awareness = {
+    clientID: 1,
+    getStates: () => states,
+    getLocalState: () => null,
+    setLocalStateField: vi.fn(),
+    on: (_event: string, cb: () => void) => { listeners.add(cb); },
+    off: (_event: string, cb: () => void) => { listeners.delete(cb); },
+  };
+  const provider = { awareness };
+  const destroy = vi.fn(() => { ydoc.destroy(); });
+  return {
+    ydoc,
+    provider,
+    destroy,
+    states,
+    emitAwareness: () => { for (const cb of listeners) cb(); },
+    session: { ydoc, provider, destroy, roomId: 'mkv-test' },
+  };
+}
+
 describe('collab store host live sync', () => {
   beforeEach(() => {
     h.createProvider.mockReset();
@@ -164,5 +188,49 @@ describe('collab store host live sync', () => {
 
     useCollabStore.getState().leaveSession();
     expect(s.destroy).toHaveBeenCalled();
+  });
+
+  it('announces when guests join, rename, and leave the session', async () => {
+    const s = makeAwarenessSession();
+    h.createProvider.mockReturnValue(s.session);
+    const toasts: string[] = [];
+    const onToast = (e: Event) => {
+      const message = (e as CustomEvent<{ message?: string }>).detail?.message;
+      if (message) toasts.push(message);
+    };
+    window.addEventListener('markview:toast', onToast);
+    try {
+      await useCollabStore.getState().shareWorkspace('ws1');
+
+      s.states.set(2, { user: { name: 'Ada', color: '#818cf8', activeFileId: 'f1' } });
+      s.emitAwareness();
+      expect(useCollabStore.getState().peers).toHaveLength(1);
+      expect(toasts).toEqual(['Ada joined the session.']);
+
+      // A rename updates the stored name without re-announcing a join.
+      s.states.set(2, { user: { name: 'Ada L.', color: '#818cf8', activeFileId: 'f1' } });
+      s.emitAwareness();
+      expect(toasts).toEqual(['Ada joined the session.']);
+
+      // A second guest joins, then both leave.
+      s.states.set(3, { user: { name: 'Grace', color: '#34d399', activeFileId: 'f2' } });
+      s.emitAwareness();
+      expect(toasts).toEqual(['Ada joined the session.', 'Grace joined the session.']);
+
+      s.states.delete(2);
+      s.states.delete(3);
+      s.emitAwareness();
+      expect(useCollabStore.getState().peers).toHaveLength(0);
+      expect(toasts).toEqual([
+        'Ada joined the session.',
+        'Grace joined the session.',
+        'Ada L. left the session.',
+        'Grace left the session.',
+      ]);
+
+      useCollabStore.getState().leaveSession();
+    } finally {
+      window.removeEventListener('markview:toast', onToast);
+    }
   });
 });
