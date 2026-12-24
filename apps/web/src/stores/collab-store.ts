@@ -54,6 +54,10 @@ interface CollabState {
   syncedFiles: SyncedFile[];
   syncedActiveFileId: string | null;
   syncedActiveFileContent: string | null;
+  /** Guest only: keep following the host's active file in the shared
+      workspace as they switch files. A manual guest file pick turns it
+      off. */
+  followHost: boolean;
 
   // Internal
   _session: CollabSession | null;
@@ -65,6 +69,9 @@ interface CollabState {
   joinRoom: (roomId: string, userName: string) => Promise<void>;
   leaveSession: () => void;
   setSyncedActiveFile: (fileId: string) => void;
+  /** Guest: toggle following the host's active file. Enabling jumps to the
+      host's current file right away when awareness knows it. */
+  setFollowHost: (on: boolean) => void;
   /** Guest: persist the shared workspace (every shared file with its current
       CRDT content) as a local workspace, so the copy survives leaving the
       session or the host disconnecting. Returns true when it was saved. */
@@ -102,6 +109,16 @@ function announceToast(message: string): void {
   }
 }
 
+/** Pick the active file a guest should land on / follow: the host peer's
+    advertised file when it exists in the shared doc, else any peer's (so
+    links shared by a build that doesn't flag the host still work). */
+function pickRoomActiveFile(peers: PeerInfo[], files: SyncedFile[]): string | null {
+  const has = (id: string | null) => !!id && files.some((f) => f.id === id);
+  const chosen = peers.find((p) => p.isHost && has(p.activeFileId))
+    ?? peers.find((p) => has(p.activeFileId));
+  return chosen?.activeFileId ?? null;
+}
+
 export const useCollabStore = create<CollabState>((set, get) => ({
   isActive: false,
   isHost: false,
@@ -121,6 +138,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
   syncedFiles: [],
   syncedActiveFileId: null,
   syncedActiveFileContent: null,
+  followHost: false,
   _session: null,
   _unsubAwareness: null,
   _unsubFiles: null,
@@ -165,9 +183,10 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     );
 
     // Use the user's saved name (set via setLocalUserName) instead of
-    // hardcoded "Host" so other peers see them by their real name.
+    // hardcoded "Host" so other peers see them by their real name. The
+    // host flag lets guests' "Follow host" target this peer specifically.
     const hostName = get().localUserName || 'Host';
-    setLocalUser(session.provider, hostName);
+    setLocalUser(session.provider, hostName, null, true);
 
     // Broadcast the host's active file (now and on every switch) so
     // guests' "click to follow" has something to follow — guests already
@@ -310,6 +329,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       isHost: true,
       isConnecting: false,
       hostDisconnected: false,
+      followHost: false,
       roomId,
       shareUrl,
       localUserName: hostName,
@@ -399,9 +419,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     // out awareness alongside doc sync), start on the host's current file
     // right away — the subscription below only sees later changes.
     const peersAtJoin = getConnectedPeers(session.provider);
-    const hostActiveAtJoin = peersAtJoin.find(
-      (p) => p.activeFileId && files.some((f) => f.id === p.activeFileId),
-    )?.activeFileId ?? null;
+    const hostActiveAtJoin = pickRoomActiveFile(peersAtJoin, files);
     const startFileId = hostActiveAtJoin ?? initialFileId;
     const startContent = hostActiveAtJoin
       ? y.readFileContent(session.ydoc, hostActiveAtJoin)
@@ -429,9 +447,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
         }
         if (!autoFollowed) {
           const current = get();
-          const target = peers.find(
-            (p) => p.activeFileId && current.syncedFiles.some((f) => f.id === p.activeFileId),
-          )?.activeFileId ?? null;
+          const target = pickRoomActiveFile(peers, current.syncedFiles);
           if (target) {
             autoFollowed = true;
             const stillOnDefault =
@@ -443,6 +459,21 @@ export const useCollabStore = create<CollabState>((set, get) => ({
               });
               setLocalActiveFile(session.provider, target);
             }
+          }
+        }
+        // Guest "Follow host": while enabled, track the host's active file
+        // whenever awareness says it changed. A manual guest file pick
+        // turns it off (setSyncedActiveFile); the one-time landing above is
+        // unaffected.
+        const followState = get();
+        if (followState.followHost && !followState.isHost) {
+          const hostTarget = pickRoomActiveFile(peers, followState.syncedFiles);
+          if (hostTarget && hostTarget !== followState.syncedActiveFileId) {
+            set({
+              syncedActiveFileId: hostTarget,
+              syncedActiveFileContent: y.readFileContent(session.ydoc, hostTarget),
+            });
+            setLocalActiveFile(session.provider, hostTarget);
           }
         }
       } else if (sawPeers && get().isActive && !get().isHost) {
@@ -506,6 +537,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       isHost: false,
       isConnecting: false,
       hostDisconnected: false,
+      followHost: false,
       roomId,
       // Keep the #k secret in the guest's copyable URL — without it a
       // re-shared link joins a room nobody can decrypt.
@@ -540,6 +572,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       isHost: false,
       isConnecting: false,
       hostDisconnected: false,
+      followHost: false,
       roomId: null,
       shareUrl: null,
       peers: [],
@@ -574,9 +607,31 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     set({
       syncedActiveFileId: fileId,
       syncedActiveFileContent: content,
+      // A manual guest pick wins over following the host.
+      followHost: false,
     });
 
     setLocalActiveFile(_session.provider, fileId);
+  },
+
+  // ---------- Guest: Follow the Host's Active File ----------
+  setFollowHost: (on: boolean) => {
+    const { _session, isHost, peers, syncedFiles, syncedActiveFileId } = get();
+    if (!_session || isHost) return;
+    if (!on) {
+      set({ followHost: false });
+      return;
+    }
+    set({ followHost: true });
+    // Jump to where the host is right now (if awareness already told us).
+    const hostTarget = pickRoomActiveFile(peers, syncedFiles);
+    if (hostTarget && hostTarget !== syncedActiveFileId) {
+      set({
+        syncedActiveFileId: hostTarget,
+        syncedActiveFileContent: yp ? yp.readFileContent(_session.ydoc, hostTarget) : null,
+      });
+      if (yp) setLocalActiveFile(_session.provider, hostTarget);
+    }
   },
 
   // ---------- Guest: Save a Local Copy ----------
@@ -655,9 +710,9 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     }
     // If a session is live, broadcast the new name immediately so every
     // peer's UI re-labels the cursor + avatar tag.
-    const { _session, syncedActiveFileId } = get();
+    const { _session, syncedActiveFileId, isHost } = get();
     if (_session) {
-      setLocalUser(_session.provider, trimmed, syncedActiveFileId);
+      setLocalUser(_session.provider, trimmed, syncedActiveFileId, isHost);
     }
   },
 }));

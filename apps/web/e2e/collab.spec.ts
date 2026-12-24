@@ -58,7 +58,23 @@ test.describe('collab guest editing', () => {
     await guest.locator('.sidebar-item', { hasText: 'intro' }).click();
     await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 15_000 });
 
-    // Guest opens the editor (E) and types — the edit streams to the host.
+    // Follow-host: the host is on notes.md, but the guest stays on its
+    // manual pick until "Follow host" is enabled from the ShareStatus card.
+    // Enabling jumps to the host's current file, then tracks the host's
+    // next switch.
+    await guest.locator('.collab-status-pill').click();
+    await guest.locator('.collab-status-follow').click();
+    await expect(guest.locator('.collab-status-follow')).toHaveAttribute('aria-pressed', 'true');
+    await expect(guest.locator('.markdown-content').first()).toContainText('Second shared file.', { timeout: 15_000 });
+    await revealSidebar(page);
+    await page.locator('.sidebar-item', { hasText: 'intro' }).click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 15_000 });
+
+    // Escape collapses the guest's card (focus returns to the pill); the
+    // guest then opens the editor (E) on intro and types — the edit streams
+    // to the host.
+    await guest.keyboard.press('Escape');
+    await expect(guest.locator('.collab-status-card')).toHaveCount(0, { timeout: 10_000 });
     await guest.keyboard.press('e');
     await expect(guest.locator('.editor-overlay')).toBeVisible({ timeout: 30_000 });
     const cm = guest.locator('.cm-content');

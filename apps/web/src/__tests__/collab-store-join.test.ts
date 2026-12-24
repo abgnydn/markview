@@ -102,6 +102,7 @@ describe('collab store joinRoom', () => {
       syncedFiles: [],
       syncedActiveFileId: null,
       syncedActiveFileContent: null,
+      followHost: false,
       _session: null,
       _unsubAwareness: null,
       _unsubFiles: null,
@@ -512,5 +513,78 @@ describe('collab store joinRoom', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('follows the host\'s active file while "Follow host" is on', async () => {
+    const s = makeSession();
+    h.createProvider.mockReturnValue(s.session);
+    const files = [
+      { id: 'f1', filename: 'a.md', displayName: 'a', order: 0 },
+      { id: 'f2', filename: 'b.md', displayName: 'b', order: 1 },
+    ];
+    h.readFilesFromYDoc.mockReturnValue(files);
+    h.readFileContent.mockImplementation((_doc: unknown, id: string) => (id === 'f1' ? 'one' : 'two'));
+    s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f2', host: true } });
+    await useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+    expect(useCollabStore.getState().syncedActiveFileId).toBe('f2'); // lands on host's file
+
+    // Follow-host defaults off: the host switching files doesn't move the guest.
+    s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f1', host: true } });
+    s.emitAwareness();
+    expect(useCollabStore.getState().syncedActiveFileId).toBe('f2');
+
+    // Enabling Follow host jumps to the host's current file immediately.
+    useCollabStore.getState().setFollowHost(true);
+    expect(useCollabStore.getState().followHost).toBe(true);
+    expect(useCollabStore.getState().syncedActiveFileId).toBe('f1');
+    expect(useCollabStore.getState().syncedActiveFileContent).toBe('one');
+
+    // From now on the guest tracks the host's switches.
+    s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f2', host: true } });
+    s.emitAwareness();
+    expect(useCollabStore.getState().syncedActiveFileId).toBe('f2');
+    expect(useCollabStore.getState().syncedActiveFileContent).toBe('two');
+
+    // A manual guest pick stops following and wins over later host moves.
+    useCollabStore.getState().setSyncedActiveFile('f1');
+    expect(useCollabStore.getState().followHost).toBe(false);
+    s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f1', host: true } });
+    s.emitAwareness();
+    s.states.set(2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f2', host: true } });
+    s.emitAwareness();
+    expect(useCollabStore.getState().syncedActiveFileId).toBe('f1');
+
+    useCollabStore.getState().leaveSession();
+  });
+
+  it('prefers the host\'s file over other guests\' files and turns off when disabled', async () => {
+    const s = makeSession();
+    h.createProvider.mockReturnValue(s.session);
+    const files = [
+      { id: 'f1', filename: 'a.md', displayName: 'a', order: 0 },
+      { id: 'f2', filename: 'b.md', displayName: 'b', order: 1 },
+    ];
+    h.readFilesFromYDoc.mockReturnValue(files);
+    h.readFileContent.mockImplementation((_doc: unknown, id: string) => (id === 'f1' ? 'one' : 'two'));
+    // Another guest is listed before the host; only the host is flagged.
+    s.states.set(2, { user: { name: 'Other', color: '#34d399', activeFileId: 'f1' } });
+    s.states.set(3, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f2', host: true } });
+    await useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+    expect(useCollabStore.getState().syncedActiveFileId).toBe('f2'); // host's file, not Other's
+
+    useCollabStore.getState().setFollowHost(true);
+    // Host and other guest swap files: the guest follows the host only.
+    s.states.set(2, { user: { name: 'Other', color: '#34d399', activeFileId: 'f2' } });
+    s.states.set(3, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f1', host: true } });
+    s.emitAwareness();
+    expect(useCollabStore.getState().syncedActiveFileId).toBe('f1');
+
+    // Turning follow off stops tracking.
+    useCollabStore.getState().setFollowHost(false);
+    s.states.set(3, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f2', host: true } });
+    s.emitAwareness();
+    expect(useCollabStore.getState().syncedActiveFileId).toBe('f1');
+
+    useCollabStore.getState().leaveSession();
   });
 });

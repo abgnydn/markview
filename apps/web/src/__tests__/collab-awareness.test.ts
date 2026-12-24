@@ -33,7 +33,7 @@ describe('collab awareness peer change filtering', () => {
     emit();
     expect(cb).toHaveBeenCalledTimes(1);
     expect(cb.mock.calls[0][0]).toEqual([
-      { id: 2, name: 'Ada', color: '#818cf8', activeFileId: 'f1' },
+      { id: 2, name: 'Ada', color: '#818cf8', activeFileId: 'f1', isHost: false },
     ]);
 
     // Remote cursor updates fire awareness 'change' but don't alter the
@@ -84,13 +84,16 @@ describe('collab awareness peer change filtering', () => {
     expect(cb.mock.calls[0][0]).toEqual([]);
   });
 
-  it('getConnectedPeers excludes self and falls back for unnamed peers', () => {    const states = new Map<number, unknown>([
+  it('getConnectedPeers excludes self, marks the host, and falls back for unnamed peers', () => {
+    const states = new Map<number, unknown>([
       [1, { user: { name: 'Me', color: '#000' } }],
-      [2, { user: {} }],
+      [2, { user: { name: 'Host', color: '#818cf8', activeFileId: 'f1', host: true } }],
+      [4, { user: {} }],
     ]);
     const { provider } = makeProvider(states);
     expect(getConnectedPeers(provider)).toEqual([
-      { id: 2, name: 'Anonymous', color: expect.any(String), activeFileId: null },
+      { id: 2, name: 'Host', color: '#818cf8', activeFileId: 'f1', isHost: true },
+      { id: 4, name: 'Anonymous', color: expect.any(String), activeFileId: null, isHost: false },
     ]);
   });
 });

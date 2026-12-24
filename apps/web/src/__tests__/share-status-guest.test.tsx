@@ -15,6 +15,7 @@ describe('ShareStatus guest actions', () => {
   let saveSessionCopy: ReturnType<typeof vi.fn<() => Promise<boolean>>>;
   let reconnectSession: ReturnType<typeof vi.fn<() => Promise<boolean>>>;
   let leaveSession: ReturnType<typeof vi.fn<() => void>>;
+  let setFollowHost: ReturnType<typeof vi.fn<(on: boolean) => void>>;
 
   beforeEach(() => {
     container = document.createElement('div');
@@ -23,6 +24,7 @@ describe('ShareStatus guest actions', () => {
     saveSessionCopy = vi.fn<() => Promise<boolean>>(async () => true);
     reconnectSession = vi.fn<() => Promise<boolean>>(async () => true);
     leaveSession = vi.fn<() => void>();
+    setFollowHost = vi.fn<(on: boolean) => void>();
     useCollabStore.setState({
       isActive: true,
       isHost: false,
@@ -35,8 +37,10 @@ describe('ShareStatus guest actions', () => {
       syncedFiles: [{ id: 'f1', filename: 'intro.md', displayName: 'Intro', order: 0 }],
       syncedActiveFileId: 'f1',
       syncedActiveFileContent: 'hello',
+      followHost: false,
       saveSessionCopy,
       reconnectSession,
+      setFollowHost,
       leaveSession,
     });
   });
@@ -74,6 +78,7 @@ describe('ShareStatus guest actions', () => {
 
     expect(container.querySelector('.collab-status-save')).toBeNull();
     expect(container.querySelector('.collab-status-reconnect')).toBeNull();
+    expect(container.querySelector('.collab-status-follow')).toBeNull();
     expect(container.querySelector('.collab-status-stop')!.textContent).toContain('Stop sharing');
   });
 
@@ -146,6 +151,23 @@ describe('ShareStatus guest actions', () => {
     const notice = container.querySelector('.collab-status-notice');
     expect(notice).not.toBeNull();
     expect(notice?.getAttribute('role')).toBeNull();
+  });
+
+  it('offers a guest a Follow host toggle reflecting the store state', async () => {
+    await act(async () => { root.render(<ShareStatus />); });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('.collab-status-pill')!.click();
+    });
+    const follow = container.querySelector<HTMLButtonElement>('.collab-status-follow')!;
+    expect(follow.getAttribute('aria-pressed')).toBe('false');
+    expect(follow.textContent).toContain('Follow host');
+
+    await act(async () => { follow.click(); });
+    expect(setFollowHost).toHaveBeenCalledWith(true);
+
+    await act(async () => { useCollabStore.setState({ followHost: true }); });
+    expect(follow.getAttribute('aria-pressed')).toBe('true');
+    expect(follow.textContent).toContain('Following host');
   });
 
   it('shows progress while reconnecting and returns to idle after a failed retry', async () => {
