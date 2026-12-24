@@ -95,6 +95,13 @@ function uniqueCopyTitle(title: string, existingTitles: string[]): string {
   return `${title} (copy ${n})`;
 }
 
+/** Toast helper for store-driven feedback (no-op outside the browser). */
+function announceToast(message: string): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('markview:toast', { detail: { message } }));
+  }
+}
+
 export const useCollabStore = create<CollabState>((set, get) => ({
   isActive: false,
   isHost: false,
@@ -173,8 +180,28 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       }
     });
 
-    // Subscribe to awareness changes
+    // Subscribe to awareness changes. Tell the host when someone joins or
+    // leaves — the pill count changing by itself is easy to miss while
+    // reading. Peers are tracked by id so a guest renaming themselves only
+    // updates the stored name (no re-announce); reconnects legitimately
+    // announce leave + join.
+    const knownPeers = new Map<number, string>();
     const unsubAwareness = onAwarenessChange(session.provider, (peers) => {
+      for (const peer of peers) {
+        const known = knownPeers.get(peer.id);
+        if (known === undefined) {
+          knownPeers.set(peer.id, peer.name);
+          announceToast(`${peer.name} joined the session.`);
+        } else if (known !== peer.name) {
+          knownPeers.set(peer.id, peer.name);
+        }
+      }
+      for (const [id, name] of [...knownPeers]) {
+        if (!peers.some((peer) => peer.id === id)) {
+          knownPeers.delete(id);
+          announceToast(`${name} left the session.`);
+        }
+      }
       set({ peers });
     });
 
@@ -398,11 +425,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
         // the Reconnect button, which waits on this same flag).
         if (get().hostDisconnected) {
           set({ hostDisconnected: false });
-          if (typeof window !== 'undefined') {
-            window.dispatchEvent(new CustomEvent('markview:toast', {
-              detail: { message: 'Reconnected to the host.' },
-            }));
-          }
+          announceToast('Reconnected to the host.');
         }
         if (!autoFollowed) {
           const current = get();
@@ -425,11 +448,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       } else if (sawPeers && get().isActive && !get().isHost) {
         sawPeers = false; // announce once per drop
         set({ hostDisconnected: true });
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('markview:toast', {
-            detail: { message: 'Host disconnected — you are on the last-synced copy. Use “Save a copy” to keep this version.' },
-          }));
-        }
+        announceToast('Host disconnected — you are on the last-synced copy. Use “Save a copy” to keep this version.');
       }
       set({ peers });
     });
@@ -577,11 +596,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       content: yp!.readFileContent(_session.ydoc, f.id) ?? '',
     }));
     await useWorkspaceStore.getState().createWorkspace(title, inputs);
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('markview:toast', {
-        detail: { message: `Saved a copy of “${title}” to your workspaces.` },
-      }));
-    }
+    announceToast(`Saved a copy of “${title}” to your workspaces.`);
     return true;
   },
 
@@ -610,11 +625,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       if (!current.isActive || current.isHost) return false;
       if (!current.hostDisconnected) return true;
     }
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('markview:toast', {
-        detail: { message: 'Still can’t reach the host — you’re on the last-synced copy. Save a copy to keep it.' },
-      }));
-    }
+    announceToast('Still can’t reach the host — you’re on the last-synced copy. Save a copy to keep it.');
     return false;
   },
 
