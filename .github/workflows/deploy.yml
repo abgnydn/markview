@@ -34,7 +34,7 @@ jobs:
       cancel-in-progress: false
     name: build + deploy
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with:
@@ -95,26 +95,33 @@ jobs:
         if: steps.release.outputs.current == 'true'
         run: |
           # Cloudflare Pages can expose a new deployment unevenly across its
-          # edge: `/` (dynamic) already returns the new index.html while a
-          # freshly hashed chunk still resolves to the previous deployment's
-          # SPA fallback (200 text/html), so the lazy import breaks. The old
-          # check only polled a cache-busted release-revision.txt and passed
-          # in that window while the production smoke (and real visitors)
-          # failed. Poll the un-busted URLs a visitor actually requests until
-          # the revision, the document's entry chunk, and every chunk named
-          # in the HTML or the entry chunk resolve with real asset MIME
-          # types, and require two consecutive consistent reads. Convergence
-          # has been observed to take over five minutes on some edges, so
-          # keep polling for up to ten and log the failing check each round.
+          # edge, in either direction: `/` (dynamic) returns the new
+          # index.html while a freshly hashed chunk still resolves to the
+          # previous deployment's SPA fallback (200 text/html) — or `/` still
+          # returns the previous index.html (its old entry chunk) while asset
+          # routing already points at the new deployment, so that old chunk
+          # comes back as text/html. Either way the app's module import
+          # breaks. The old check only polled a cache-busted
+          # release-revision.txt and passed in that window while the
+          # production smoke (and real visitors) failed. Poll the un-busted
+          # URLs a visitor actually requests until the revision, the
+          # document's entry chunk, and every chunk named in the HTML or the
+          # entry chunk resolve with real asset MIME types, and require two
+          # consecutive consistent reads. Convergence has been observed to
+          # take over ten minutes on some edges, so keep polling for up to
+          # fifteen, log the failing check each round, and include the
+          # cf-ray of the edge that answered so a stale PoP is identifiable.
           expected="$(git rev-parse HEAD)"
           reason=""
 
           consistent() {
-            local rev html entry entry_js chunks base ct
+            local rev rev_raw html entry entry_js chunks base ct out ray
             reason=""
-            rev="$(curl -fsS --max-time 15 -H 'Cache-Control: no-cache' 'https://markview.ai/release-revision.txt' || true)"
+            rev_raw="$(curl -fsS --max-time 15 -H 'Cache-Control: no-cache' -w '\n%header{cf-ray}' 'https://markview.ai/release-revision.txt' || true)"
+            rev="$(printf '%s\n' "$rev_raw" | sed -n '1p')"
+            ray="$(printf '%s\n' "$rev_raw" | tail -n 1)"
             if [ "$rev" != "$expected" ]; then
-              reason="release-revision.txt returned '${rev:-<no response>}' (expected $expected)"
+              reason="release-revision.txt returned '${rev:-<no response>}' via ${ray:-unknown edge} (expected $expected)"
               return 1
             fi
 
@@ -148,17 +155,19 @@ jobs:
 
             while IFS= read -r base; do
               [ -n "$base" ] || continue
-              ct="$(curl -fsS -I -o /dev/null -w '%{content_type}' --max-time 15 -H 'Cache-Control: no-cache' "https://markview.ai/assets/$base" || true)"
+              out="$(curl -fsS -I -o /dev/null -w '%{content_type}\n%header{cf-ray}' --max-time 15 -H 'Cache-Control: no-cache' "https://markview.ai/assets/$base" || true)"
+              ct="$(printf '%s\n' "$out" | sed -n '1p')"
+              ray="$(printf '%s\n' "$out" | tail -n 1)"
               case "$base" in
                 *.js)
                   if ! printf '%s' "$ct" | grep -qi 'javascript'; then
-                    reason="chunk /assets/$base returned content-type '${ct:-<none>}' (want JavaScript)"
+                    reason="chunk /assets/$base returned content-type '${ct:-<none>}' via ${ray:-unknown edge} (want JavaScript)"
                     return 1
                   fi
                   ;;
                 *.css)
                   if ! printf '%s' "$ct" | grep -qi 'text/css'; then
-                    reason="chunk /assets/$base returned content-type '${ct:-<none>}' (want text/css)"
+                    reason="chunk /assets/$base returned content-type '${ct:-<none>}' via ${ray:-unknown edge} (want text/css)"
                     return 1
                   fi
                   ;;
@@ -167,7 +176,7 @@ jobs:
             return 0
           }
 
-          deadline=$(( $(date +%s) + 600 ))
+          deadline=$(( $(date +%s) + 900 ))
           streak=0
           attempt=0
           while [ "$(date +%s)" -lt "$deadline" ]; do
@@ -186,7 +195,7 @@ jobs:
               sleep 10
             fi
           done
-          echo "::error::Production deployment did not converge within 10 minutes — last: $reason"
+          echo "::error::Production deployment did not converge within 15 minutes — last: $reason"
           exit 1
 
       - name: Install smoke-test browser
