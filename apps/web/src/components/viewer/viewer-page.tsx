@@ -138,24 +138,6 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
     if (next !== null) void updateActiveFileContent(next);
   }, [activeFileContent, activeFileId, updateActiveFileContent]);
 
-  // Resolve `![[note]]` transclusions against the active workspace's files.
-  const resolveTransclusion = useCallback(async (name: string, heading?: string) => {
-    if (!activeWorkspaceId) return null;
-    const [{ db }, { extractSection }] = await Promise.all([
-      import('@/lib/storage/db'),
-      import('@/lib/markdown/transclude'),
-    ]);
-    const files = await db.files.where('workspaceId').equals(activeWorkspaceId).toArray();
-    const lc = name.toLowerCase();
-    const match = files.find((f) =>
-      f.displayName.toLowerCase() === lc ||
-      f.filename.toLowerCase() === lc ||
-      f.filename.toLowerCase() === `${lc}.md`,
-    );
-    if (!match) return null;
-    return heading ? extractSection(match.content, heading) : match.content;
-  }, [activeWorkspaceId]);
-
   // Collab
   const collabIsActive = useCollabStore((s) => s.isActive);
   const collabIsHost = useCollabStore((s) => s.isHost);
@@ -163,9 +145,29 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   const syncedActiveFileId = useCollabStore((s) => s.syncedActiveFileId);
   const syncedActiveFileContent = useCollabStore((s) => s.syncedActiveFileContent);
   const setSyncedActiveFile = useCollabStore((s) => s.setSyncedActiveFile);
+  const getYText = useCollabStore((s) => s.getYText);
   // Guest mode: collab co-editor — no local workspace, everything comes
   // from the shared Y.Doc.
   const isGuestMode = collabIsActive && !collabIsHost;
+
+  // Resolve `![[note]]` transclusions. Guests read the shared doc's synced
+  // files (their local workspace may hold unrelated notes, or nothing);
+  // local users read the active workspace's IndexedDB rows.
+  const resolveTransclusion = useCallback(async (name: string, heading?: string) => {
+    if (isGuestMode) {
+      const { resolveTransclusionFromFiles } = await import('@/lib/markdown/transclude');
+      return resolveTransclusionFromFiles(syncedFiles, (id) => getYText(id)?.toString(), name, heading);
+    }
+    if (!activeWorkspaceId) return null;
+    const [{ db }, { extractSection, findTransclusionTarget }] = await Promise.all([
+      import('@/lib/storage/db'),
+      import('@/lib/markdown/transclude'),
+    ]);
+    const files = await db.files.where('workspaceId').equals(activeWorkspaceId).toArray();
+    const match = findTransclusionTarget(files, name);
+    if (!match) return null;
+    return heading ? extractSection(match.content, heading) : match.content;
+  }, [activeWorkspaceId, isGuestMode, syncedFiles, getYText]);
 
   // ── Drag-and-drop state ──────────────────────────────────────────
   const [isDragging, setIsDragging] = useState(false);

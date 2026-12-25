@@ -77,3 +77,43 @@ export async function expandTransclusions(
   out += content.slice(last);
   return out;
 }
+
+/** Minimal file shape needed to match a `![[name]]` transclusion target. */
+export interface TransclusionFile {
+  id: string;
+  filename: string;
+  displayName: string;
+}
+
+/**
+ * Find the file a `![[name]]` / `![[name.md]]` transclusion refers to
+ * (display name, filename, or filename + `.md`, case-insensitive).
+ */
+export function findTransclusionTarget<T extends TransclusionFile>(
+  files: readonly T[],
+  name: string,
+): T | undefined {
+  const lc = name.toLowerCase();
+  return files.find((f) =>
+    (f.displayName || '').toLowerCase() === lc ||
+    f.filename.toLowerCase() === lc ||
+    f.filename.toLowerCase() === `${lc}.md`,
+  );
+}
+
+/**
+ * Resolve a transclusion from an in-memory file list + content reader.
+ * Used for collab guests, whose shared files live in the Y.Doc (Y.Texts)
+ * rather than the visitor's local IndexedDB workspace.
+ */
+export function resolveTransclusionFromFiles(
+  files: readonly TransclusionFile[],
+  readContent: (fileId: string) => string | null | undefined,
+  name: string,
+  heading?: string,
+): string | null {
+  const match = findTransclusionTarget(files, name);
+  if (!match) return null;
+  const content = readContent(match.id) ?? '';
+  return heading ? extractSection(content, heading) : content;
+}
