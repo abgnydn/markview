@@ -94,6 +94,9 @@ test.describe('collab guest editing', () => {
     // Escape collapses the guest's card (focus returns to the pill).
     await guest.keyboard.press('Escape');
     await expect(guest.locator('.collab-status-card')).toHaveCount(0, { timeout: 10_000 });
+    // The collapsed pill keeps a visible cue that the guest follows the
+    // host's file.
+    await expect(guest.locator('.collab-status-pill .collab-status-following')).toHaveCount(1);
 
     // Host adds a file mid-session: the guest's sidebar picks it up live
     // (reconcileHostWorkspace seeds its Y.Text) and the guest can open it.
@@ -106,9 +109,11 @@ test.describe('collab guest editing', () => {
     await expect(guest.locator('.sidebar-nav')).toContainText('extra', { timeout: 15_000 });
     await guest.locator('.sidebar-item', { hasText: 'extra' }).click();
     await expect(guest.locator('.markdown-content').first()).toContainText('Added mid-session.', { timeout: 15_000 });
-    // Back to intro (where the host is) before the editor leg.
+    // Back to intro (where the host is) before the editor leg. A manual
+    // file pick stops following → the pill's follow cue disappears.
     await guest.locator('.sidebar-item', { hasText: 'intro' }).click();
     await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 15_000 });
+    await expect(guest.locator('.collab-status-pill .collab-status-following')).toHaveCount(0);
 
     // The guest opens the editor (E) on intro and types — the edit streams
     // to the host.

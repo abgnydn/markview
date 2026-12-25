@@ -138,6 +138,10 @@ export function ShareStatus() {
   // The store URL carries the #k room secret — rebuilding from roomId
   // alone hands out a link recipients can never decrypt.
   const shareUrl = storeShareUrl ?? '';
+  // Guest-only: the collapsed pill keeps a visible cue that the guest's
+  // view is tracking the host's active file (otherwise only the expanded
+  // card's toggle shows it).
+  const followingHost = !isHost && followHost;
 
   const handleCopy = async () => {
     if (!shareUrl) return;
@@ -157,14 +161,22 @@ export function ShareStatus() {
           ref={pillRef}
           className="collab-status-pill"
           onClick={() => setExpanded(true)}
-          title={`${isHost ? 'Sharing' : 'Joined'} — click to manage`}
-          aria-label={`${isHost ? 'Sharing' : 'Joined'} — ${peopleCount} ${peopleCount === 1 ? 'person' : 'people'} in session. Open session menu.`}
+          title={`${isHost ? 'Sharing' : 'Joined'}${followingHost ? ' — following the host’s file' : ''} — click to manage`}
+          aria-label={`${isHost ? 'Sharing' : 'Joined'}${followingHost ? ' — following the host’s file' : ''} — ${peopleCount} ${peopleCount === 1 ? 'person' : 'people'} in session. Open session menu.`}
         >
           <span className="collab-status-dot" />
           <Users size={12} className="collab-status-icon" aria-hidden="true" />
           <span className="collab-status-text">
             {isHost ? 'Sharing' : 'Joined'}
           </span>
+          {followingHost && (
+            <span
+              className="collab-status-following"
+              title="Following the host’s file"
+            >
+              <Eye size={11} aria-hidden="true" />
+            </span>
+          )}
           <span className="collab-status-count">{peopleCount}</span>
         </button>
       ) : (

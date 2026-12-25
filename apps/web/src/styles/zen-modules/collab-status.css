@@ -53,6 +53,13 @@
 }
 .collab-status-icon { color: var(--zen-fg-faint); }
 .collab-status-text { font-weight: 500; }
+/* Guest follow-host cue on the collapsed pill — accent so it reads as an
+   active mode, not just another decorative icon. */
+.collab-status-following {
+  display: inline-flex;
+  align-items: center;
+  color: var(--zen-accent);
+}
 .collab-status-count {
   background: var(--zen-accent-soft);
   color: var(--zen-accent);

@@ -170,6 +170,27 @@ describe('ShareStatus guest actions', () => {
     expect(follow.textContent).toContain('Following host');
   });
 
+  it('shows a follow-host cue on the collapsed pill only for a following guest', async () => {
+    useCollabStore.setState({ followHost: true });
+    await act(async () => { root.render(<ShareStatus />); });
+    let pill = container.querySelector<HTMLButtonElement>('.collab-status-pill')!;
+    expect(pill.querySelector('.collab-status-following')).not.toBeNull();
+    expect(pill.getAttribute('aria-label')).toContain('following the host’s file');
+    expect(pill.getAttribute('title')).toContain('following the host’s file');
+
+    // Follow off → no cue.
+    await act(async () => { useCollabStore.setState({ followHost: false }); });
+    pill = container.querySelector<HTMLButtonElement>('.collab-status-pill')!;
+    expect(pill.querySelector('.collab-status-following')).toBeNull();
+    expect(pill.getAttribute('aria-label')).not.toContain('following');
+
+    // Hosts never follow the host (even if a stale flag were true).
+    useCollabStore.setState({ isHost: true, followHost: true });
+    await act(async () => { root.render(<ShareStatus />); });
+    pill = container.querySelector<HTMLButtonElement>('.collab-status-pill')!;
+    expect(pill.querySelector('.collab-status-following')).toBeNull();
+  });
+
   it('shows progress while reconnecting and returns to idle after a failed retry', async () => {
     let resolveReconnect: (value: boolean) => void = () => {};
     const reconnect = vi.fn<() => Promise<boolean>>(
