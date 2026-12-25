@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React, { useEffect } from 'react';
+import { useFocusReturn } from '@/hooks/use-focus-return';
+import { useFocusTrap } from '@/hooks/use-focus-trap';
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -30,15 +32,23 @@ export function ConfirmDialog({
   onCancel,
   tone = 'default',
 }: ConfirmDialogProps) {
+  useFocusReturn(isOpen);
+  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel();
-      if (e.key === 'Enter') onConfirm();
+      // Escape cancels. Enter/Space are left to the focused button's native
+      // activation: a global Enter handler used to confirm the dialog even
+      // when the user had tabbed to Cancel.
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCancel();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onCancel, onConfirm]);
+  }, [isOpen, onCancel]);
 
   if (!isOpen) return null;
 
@@ -50,7 +60,12 @@ export function ConfirmDialog({
       aria-modal="true"
       aria-labelledby="mv-confirm-title"
     >
-      <div className="mv-confirm-card" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="mv-confirm-card"
+        ref={dialogRef}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
         <h2 id="mv-confirm-title" className="mv-confirm-title">{title}</h2>
         <p className="mv-confirm-body">{description}</p>
         <div className="mv-confirm-footer">

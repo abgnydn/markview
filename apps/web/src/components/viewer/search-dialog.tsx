@@ -6,6 +6,8 @@ import { useWorkspaceStore } from '@/stores/workspace-store';
 import { db } from '@/lib/storage/db';
 import { embedQuery, searchEmbeddings, backfillWorkspace, onModelStatus, type ModelStatus, type SimilarityHit } from '@/lib/embeddings';
 import { EMBEDDINGS_OPT_IN_EVENT, isEmbeddingsOptedIn, setEmbeddingsOptedIn } from '@/lib/ai-consent';
+import { useFocusReturn } from '@/hooks/use-focus-return';
+import { useFocusTrap } from '@/hooks/use-focus-trap';
 
 type Mode = 'text' | 'meaning';
 
@@ -31,6 +33,8 @@ export function SearchDialog() {
   const [optedIn, setOptedIn] = useState<boolean>(() => isEmbeddingsOptedIn());
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  useFocusReturn(isOpen);
+  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const setActiveFile = useWorkspaceStore((s) => s.setActiveFile);
   const files = useWorkspaceStore((s) => s.files);
@@ -173,13 +177,22 @@ export function SearchDialog() {
 
   return (
     <div className="search-overlay" onClick={() => setIsOpen(false)}>
-      <div className="search-dialog" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="search-dialog"
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="search-input-wrapper">
           <Search size={20} className="search-input-icon" />
           <input
             ref={inputRef}
             type="text"
             className="search-input"
+            aria-label="Search documents"
             placeholder={mode === 'text' ? 'Search across all documents…' : 'Describe what you\'re looking for…'}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
