@@ -56,6 +56,9 @@ describe('CommandPalette guest mode', () => {
     expect(texts.find((t) => t.includes('Go to · Beta'))).toContain('✓ open');
     // Local workspace commands don't apply to a guest's shared view.
     expect(texts.some((t) => t.includes('Workspace ·'))).toBe(false);
+    // File browser and AI chat browse local workspaces — not offered to guests.
+    expect(texts.some((t) => t.includes('Browse all workspaces'))).toBe(false);
+    expect(texts.some((t) => t.includes('Open AI chat'))).toBe(false);
 
     const alpha = itemEls.find((n) => n.textContent?.includes('Go to · Alpha'))!;
     await act(async () => { alpha.click(); });
