@@ -1,14 +1,25 @@
 
 import { useEffect } from 'react';
 import { useWorkspaceStore } from '@/stores/workspace-store';
+import { useCollabStore } from '@/stores/collab-store';
 import { useThemeStore } from '@/stores/theme-store';
 
 export function useKeyboardNav() {
-  const files = useWorkspaceStore((s) => s.files);
-  const activeFileId = useWorkspaceStore((s) => s.activeFileId);
+  const localFiles = useWorkspaceStore((s) => s.files);
+  const localActiveFileId = useWorkspaceStore((s) => s.activeFileId);
   const setActiveFile = useWorkspaceStore((s) => s.setActiveFile);
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const switchWorkspace = useWorkspaceStore((s) => s.switchWorkspace);
+  // Guests read the shared doc: arrow keys step through the synced files
+  // and local workspace digit-switching doesn't apply to their view.
+  const collabActive = useCollabStore((s) => s.isActive);
+  const collabHost = useCollabStore((s) => s.isHost);
+  const syncedFiles = useCollabStore((s) => s.syncedFiles);
+  const syncedActiveFileId = useCollabStore((s) => s.syncedActiveFileId);
+  const setSyncedActiveFile = useCollabStore((s) => s.setSyncedActiveFile);
+  const isGuest = collabActive && !collabHost;
+  const files = isGuest ? syncedFiles : localFiles;
+  const activeFileId = isGuest ? syncedActiveFileId : localActiveFileId;
   const toggleFocusMode = useThemeStore((s) => s.toggleFocusMode);
   const increaseFontSize = useThemeStore((s) => s.increaseFontSize);
   const decreaseFontSize = useThemeStore((s) => s.decreaseFontSize);
@@ -67,13 +78,16 @@ export function useKeyboardNav() {
 
         if (nextIdx !== currentIdx) {
           e.preventDefault();
-          setActiveFile(files[nextIdx].id);
+          const nextId = files[nextIdx].id;
+          if (isGuest) setSyncedActiveFile(nextId);
+          else setActiveFile(nextId);
         }
         return;
       }
 
-      // 1-9 to switch workspaces
-      if (e.key >= '1' && e.key <= '9' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      // 1-9 to switch workspaces — local workspaces only; a guest's view is
+      // the shared doc, so digit keys must not churn their local workspace.
+      if (!isGuest && e.key >= '1' && e.key <= '9' && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const idx = parseInt(e.key) - 1;
         if (idx < workspaces.length) {
           e.preventDefault();
@@ -85,5 +99,5 @@ export function useKeyboardNav() {
 
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [files, activeFileId, setActiveFile, workspaces, switchWorkspace, toggleFocusMode, increaseFontSize, decreaseFontSize, resetFontSize]);
+  }, [files, activeFileId, isGuest, setActiveFile, setSyncedActiveFile, workspaces, switchWorkspace, toggleFocusMode, increaseFontSize, decreaseFontSize, resetFontSize]);
 }

@@ -79,6 +79,13 @@ test.describe('collab guest editing', () => {
     await guest.locator('.sidebar-item', { hasText: 'intro' }).click();
     await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 15_000 });
 
+    // Arrow keys step through the SHARED file list for a guest — local
+    // workspace navigation would leave the shared view unchanged.
+    await guest.keyboard.press('ArrowDown');
+    await expect(guest.locator('.markdown-content').first()).toContainText('Second shared file.', { timeout: 15_000 });
+    await guest.keyboard.press('ArrowUp');
+    await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 15_000 });
+
     // Follow-host: the host is on notes.md, but the guest stays on its
     // manual pick until "Follow host" is enabled from the ShareStatus card.
     // Enabling jumps to the host's current file, then tracks the host's
