@@ -190,6 +190,26 @@ describe('collab store host live sync', () => {
     expect(s.destroy).toHaveBeenCalled();
   });
 
+  it('re-applies live shared content when the host switches to a file with unflushed edits', async () => {
+    const s = makeSession();
+    h.createProvider.mockReturnValue(s.session);
+    await useCollabStore.getState().shareWorkspace('ws1');
+
+    // A guest edit lands in f2's Y.Text while the host's IndexedDB row
+    // still holds the stale pre-edit snapshot (mirror-to-db flush is
+    // debounced 800ms).
+    (s.ydoc.getMap('contents').get('f2') as Y.Text).insert(3, ' LIVE');
+
+    // Host switches to f2: setActiveFile commits the stale db snapshot...
+    h.ws.activeFileId = 'f2';
+    h.ws.activeFileContent = 'two';
+    // ...and the workspace-store subscriber fires for the active-file change.
+    for (const cb of h.wsListeners) cb(h.ws, { activeFileId: 'f1', activeFileContent: 'one' });
+
+    expect(h.ws.activeFileContent).toBe('two LIVE');
+    useCollabStore.getState().leaveSession();
+  });
+
   it('announces when guests join, rename, and leave the session', async () => {
     const s = makeAwarenessSession();
     h.createProvider.mockReturnValue(s.session);
