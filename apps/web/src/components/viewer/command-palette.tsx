@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useThemeStore, type Atmosphere } from '@/stores/theme-store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import { useFocusReturn } from '@/hooks/use-focus-return';
+import { useFocusTrap } from '@/hooks/use-focus-trap';
 
 interface Command {
   id: string;
@@ -24,6 +25,7 @@ interface Command {
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   useFocusReturn(open);
+  const dialogRef = useFocusTrap<HTMLDivElement>(open);
   const [query, setQuery] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -156,7 +158,7 @@ export function CommandPalette() {
       className="mv-palette-overlay"
       onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}
     >
-      <div className="mv-palette" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div className="mv-palette" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Command palette">
         <input
           ref={inputRef}
           className="mv-palette-input"
