@@ -70,11 +70,27 @@ test.describe('collab guest editing', () => {
     await page.locator('.sidebar-item', { hasText: 'intro' }).click();
     await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 15_000 });
 
-    // Escape collapses the guest's card (focus returns to the pill); the
-    // guest then opens the editor (E) on intro and types — the edit streams
-    // to the host.
+    // Escape collapses the guest's card (focus returns to the pill).
     await guest.keyboard.press('Escape');
     await expect(guest.locator('.collab-status-card')).toHaveCount(0, { timeout: 10_000 });
+
+    // Host adds a file mid-session: the guest's sidebar picks it up live
+    // (reconcileHostWorkspace seeds its Y.Text) and the guest can open it.
+    await page.locator('input[type="file"]').first().setInputFiles({
+      name: 'extra.md',
+      mimeType: 'text/markdown',
+      buffer: Buffer.from('# Extra\n\nAdded mid-session.'),
+    });
+    await revealSidebar(guest);
+    await expect(guest.locator('.sidebar-nav')).toContainText('extra', { timeout: 15_000 });
+    await guest.locator('.sidebar-item', { hasText: 'extra' }).click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Added mid-session.', { timeout: 15_000 });
+    // Back to intro (where the host is) before the editor leg.
+    await guest.locator('.sidebar-item', { hasText: 'intro' }).click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 15_000 });
+
+    // The guest opens the editor (E) on intro and types — the edit streams
+    // to the host.
     await guest.keyboard.press('e');
     await expect(guest.locator('.editor-overlay')).toBeVisible({ timeout: 30_000 });
 
@@ -146,6 +162,10 @@ test.describe('collab guest editing', () => {
     // "intro" workspace is already present locally — the guest's save
     // takes the unique copy suffix instead of duplicating the title.
     await expect(guest.locator('.sidebar-title')).toHaveText('intro (copy)');
+    // The saved copy includes the mid-session file too — sorted first, so
+    // the guest lands on it; switch to intro to confirm the edit survived.
+    await expect(guest.locator('.markdown-content').first()).toContainText('Added mid-session.', { timeout: 15_000 });
+    await guest.locator('.sidebar-item', { hasText: 'intro' }).click();
     await expect(guest.locator('.markdown-content').first()).toContainText('GUEST-EDIT-TOKEN', { timeout: 15_000 });
 
     await guest.close();
