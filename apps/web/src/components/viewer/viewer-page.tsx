@@ -278,7 +278,7 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
     handleHeadingsChange,
     handleHtmlRendered,
     handleEditorSave,
-  } = useViewerState();
+  } = useViewerState(collabIsActive && !collabIsHost ? syncedActiveFileId : undefined);
 
   // Keyboard shortcuts
   useKeyboardNav();

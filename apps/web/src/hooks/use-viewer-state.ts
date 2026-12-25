@@ -7,7 +7,7 @@ import type { TocHeading } from '@/lib/markdown/pipeline';
  * Encapsulates all overlay/panel visibility state and their handlers.
  * Extracted from page.tsx to keep that file focused on routing/initialization.
  */
-export function useViewerState() {
+export function useViewerState(contentKey?: string | null) {
   const activeFileId = useWorkspaceStore((s) => s.activeFileId);
 
   // ── Overlay toggles ────────────────────────────────────────────────
@@ -23,9 +23,12 @@ export function useViewerState() {
 
   // Presentation mode builds its deck from `renderedHtml`. Clear it on file
   // switch so a deck can never be assembled from the *previous* file's HTML
-  // while the new file is still rendering; MarkdownRenderer repopulates it on
-  // the next tick.
-  useEffect(() => { setRenderedHtml(''); }, [activeFileId]);
+  // while the new file is still rendering; MarkdownRenderer repopulates it
+  // on the next tick. Collab guests switch files through the shared doc
+  // (syncedActiveFileId), not the local workspace store, so they pass that
+  // id as `contentKey`.
+  const renderedKey = contentKey ?? activeFileId;
+  useEffect(() => { setRenderedHtml(''); }, [renderedKey]);
 
   // ── Stable callbacks ────────────────────────────────────────────────
   const handleHeadingsChange = useCallback((h: TocHeading[]) => {
