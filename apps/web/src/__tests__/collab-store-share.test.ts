@@ -85,6 +85,27 @@ function makeSession() {
   return { ydoc, provider, destroy, session: { ydoc, provider, destroy, roomId: 'mkv-test' } };
 }
 
+function makeLocalAwarenessSession() {
+  const ydoc = new Y.Doc();
+  let local: unknown = null;
+  const awareness = {
+    clientID: 1,
+    getStates: () => new Map<number, unknown>(),
+    getLocalState: () => local,
+    setLocalStateField: (field: string, value: unknown) => {
+      local = { ...(local as Record<string, unknown> | null), [field]: value };
+    },
+    on: vi.fn(),
+    off: vi.fn(),
+  };
+  const provider = { awareness };
+  const destroy = vi.fn(() => { ydoc.destroy(); });
+  return {
+    getLocalState: () => local as { user?: { name?: string; activeFileId?: string | null; host?: boolean } } | null,
+    session: { ydoc, provider, destroy, roomId: 'mkv-test' },
+  };
+}
+
 function makeAwarenessSession() {
   const ydoc = new Y.Doc();
   const states = new Map<number, unknown>();
@@ -188,6 +209,26 @@ describe('collab store host live sync', () => {
 
     useCollabStore.getState().leaveSession();
     expect(s.destroy).toHaveBeenCalled();
+  });
+
+  it('keeps the host’s active file in awareness when the host renames themselves', async () => {
+    const s = makeLocalAwarenessSession();
+    h.createProvider.mockReturnValue(s.session);
+    h.ws.activeFileId = 'f2';
+    await useCollabStore.getState().shareWorkspace('ws1');
+
+    let user = s.getLocalState()?.user;
+    expect(user?.activeFileId).toBe('f2');
+    expect(user?.host).toBe(true);
+
+    useCollabStore.getState().setLocalUserName('Hosty');
+    user = s.getLocalState()?.user;
+    expect(user?.name).toBe('Hosty');
+    expect(user?.host).toBe(true);
+    // Old code re-broadcast the guest-only syncedActiveFileId (null).
+    expect(user?.activeFileId).toBe('f2');
+
+    useCollabStore.getState().leaveSession();
   });
 
   it('re-applies live shared content when the host switches to a file with unflushed edits', async () => {

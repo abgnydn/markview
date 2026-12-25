@@ -734,7 +734,14 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     // peer's UI re-labels the cursor + avatar tag.
     const { _session, syncedActiveFileId, isHost } = get();
     if (_session) {
-      setLocalUser(_session.provider, trimmed, syncedActiveFileId, isHost);
+      // Hosts broadcast their active file from the local workspace store
+      // (syncedActiveFileId is guest-only and always null for a host) — a
+      // rename must not clear the host's activeFileId from awareness, or
+      // guests' Follow-host loses its target until the host next switches.
+      const activeFileId = isHost
+        ? useWorkspaceStore.getState().activeFileId
+        : syncedActiveFileId;
+      setLocalUser(_session.provider, trimmed, activeFileId, isHost);
     }
   },
 }));
