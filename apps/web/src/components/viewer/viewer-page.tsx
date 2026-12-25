@@ -577,10 +577,10 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
                 </button>
               </div>
             )}
-            {activeFileId && (
+            {!isGuestMode && activeFileId && (
               <AnnotationToolbar fileId={activeFileId} containerRef={contentRef} />
             )}
-            {activeFileId && (
+            {!isGuestMode && activeFileId && (
               <AnnotationPanel fileId={activeFileId} />
             )}
           </div>
@@ -588,13 +588,20 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
         {!focusMode && (
           <div className="viewer-right-rail">
             <TableOfContents headings={headings} scrollContainerRef={contentRef} />
-            <MiniMap refreshKey={activeFileId ?? ''} />
-            <BacklinksPanel fileId={activeFileId} workspaceId={activeWorkspaceId} />
-            <RelatedNotes
-              content={activeFileContent}
-              fileId={activeFileId}
-              workspaceId={activeWorkspaceId}
-            />
+            <MiniMap refreshKey={(isGuestMode ? syncedActiveFileId : activeFileId) ?? ''} />
+            {/* Backlinks + related notes are computed from the LOCAL workspace
+                (IndexedDB rows + embeddings). Guests are reading the shared
+                doc, so local-only panels would describe the wrong file. */}
+            {!isGuestMode && (
+              <>
+                <BacklinksPanel fileId={activeFileId} workspaceId={activeWorkspaceId} />
+                <RelatedNotes
+                  content={activeFileContent}
+                  fileId={activeFileId}
+                  workspaceId={activeWorkspaceId}
+                />
+              </>
+            )}
           </div>
         )}
         {showSplitView && activeFileId && (
