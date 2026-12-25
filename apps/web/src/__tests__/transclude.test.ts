@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { expandTransclusions, extractSection, hasTransclusion } from '@/lib/markdown/transclude';
+import {
+  expandTransclusions,
+  extractSection,
+  findTransclusionTarget,
+  hasTransclusion,
+  resolveTransclusionFromFiles,
+} from '@/lib/markdown/transclude';
 
 const NOTES: Record<string, string> = {
   intro: '# Intro\nWelcome.\n\n## Details\nThe details.\n\n## Other\nElse.',
@@ -47,5 +53,48 @@ describe('transclusion', () => {
   it('flags a missing note', async () => {
     const out = await expandTransclusions('![[nope]]', resolve);
     expect(out).toContain('Embedded note not found: nope');
+  });
+});
+
+describe('shared-file transclusion resolution (collab guests)', () => {
+  const files = [
+    { id: 'f1', filename: 'intro.md', displayName: 'Intro', content: 'STALE db copy' },
+    { id: 'f2', filename: 'b.md', displayName: 'Beta', content: 'Beta body' },
+  ];
+  const live: Record<string, string | undefined> = {
+    f1: '# Intro\nWelcome.\n\n## Details\nThe live shared details.',
+    f2: 'Beta body',
+  };
+  const read = (id: string) => live[id];
+
+  it('matches by display name, filename, or name.md (case-insensitive)', () => {
+    expect(findTransclusionTarget(files, 'Intro')?.id).toBe('f1');
+    expect(findTransclusionTarget(files, 'INTRO.MD')?.id).toBe('f1');
+    expect(findTransclusionTarget(files, 'b')?.id).toBe('f2');
+    expect(findTransclusionTarget(files, 'beta')?.id).toBe('f2');
+    expect(findTransclusionTarget(files, 'missing')).toBeUndefined();
+  });
+
+  it('resolves content from the shared reader, not the local file row', () => {
+    const out = resolveTransclusionFromFiles(files, read, 'intro');
+    expect(out).toContain('The live shared details.');
+    expect(out).not.toContain('STALE db copy');
+  });
+
+  it('extracts a #heading section from the shared content', () => {
+    const out = resolveTransclusionFromFiles(files, read, 'intro', 'Details');
+    expect(out).toContain('## Details');
+    expect(out).toContain('The live shared details.');
+    expect(out).not.toContain('Welcome.');
+  });
+
+  it('returns null for an unknown note and empty for an unseeded Y.Text', () => {
+    expect(resolveTransclusionFromFiles(files, read, 'nope')).toBeNull();
+    const empty = resolveTransclusionFromFiles(
+      [{ id: 'f3', filename: 'c.md', displayName: 'Gamma' }],
+      () => undefined,
+      'gamma',
+    );
+    expect(empty).toBe('');
   });
 });
