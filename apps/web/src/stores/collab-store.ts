@@ -193,9 +193,23 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     // do this via setSyncedActiveFile.
     const hostActiveId = useWorkspaceStore.getState().activeFileId;
     if (hostActiveId) setLocalActiveFile(session.provider, hostActiveId);
+    // Switching files reloads the reader from IndexedDB (setActiveFile),
+    // where the host's own collab edits lag behind the Y.Text — the
+    // mirror-to-db flush is debounced 800ms. Re-apply the live shared
+    // content right after the switch commits so the host never lands on a
+    // stale snapshot (clicking the already-open file hits this too).
+    const hostContents = session.ydoc.getMap('contents');
     const unsubHostActive = useWorkspaceStore.subscribe((state, prev) => {
       if (state.activeFileId && state.activeFileId !== prev.activeFileId) {
         setLocalActiveFile(session.provider, state.activeFileId);
+        const yText = hostContents.get(state.activeFileId) as Y.Text | undefined;
+        if (yText) {
+          const live = yText.toString();
+          const current = useWorkspaceStore.getState();
+          if (current.activeFileId === state.activeFileId && current.activeFileContent !== live) {
+            useWorkspaceStore.setState({ activeFileContent: live });
+          }
+        }
       }
     });
 
