@@ -203,14 +203,18 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     // leaves — the pill count changing by itself is easy to miss while
     // reading. Peers are tracked by id so a guest renaming themselves only
     // updates the stored name (no re-announce); reconnects legitimately
-    // announce leave + join.
+    // announce leave + join. Events in the same awareness tick are
+    // coalesced into one toast: the whisper shows a single message, so
+    // separate toasts would just replace each other instantly.
     const knownPeers = new Map<number, string>();
     const unsubAwareness = onAwarenessChange(session.provider, (peers) => {
+      const joined: string[] = [];
+      const left: string[] = [];
       for (const peer of peers) {
         const known = knownPeers.get(peer.id);
         if (known === undefined) {
           knownPeers.set(peer.id, peer.name);
-          announceToast(`${peer.name} joined the session.`);
+          joined.push(peer.name);
         } else if (known !== peer.name) {
           knownPeers.set(peer.id, peer.name);
         }
@@ -218,9 +222,13 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       for (const [id, name] of [...knownPeers]) {
         if (!peers.some((peer) => peer.id === id)) {
           knownPeers.delete(id);
-          announceToast(`${name} left the session.`);
+          left.push(name);
         }
       }
+      const parts: string[] = [];
+      if (joined.length > 0) parts.push(`${joined.join(', ')} joined the session.`);
+      if (left.length > 0) parts.push(`${left.join(', ')} left the session.`);
+      if (parts.length > 0) announceToast(parts.join(' '));
       set({ peers });
     });
 

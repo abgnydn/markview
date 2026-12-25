@@ -224,9 +224,45 @@ describe('collab store host live sync', () => {
       expect(toasts).toEqual([
         'Ada joined the session.',
         'Grace joined the session.',
-        'Ada L. left the session.',
-        'Grace left the session.',
+        'Ada L., Grace left the session.',
       ]);
+
+      useCollabStore.getState().leaveSession();
+    } finally {
+      window.removeEventListener('markview:toast', onToast);
+    }
+  });
+
+  it('coalesces simultaneous joins and leaves into one toast', async () => {
+    const s = makeAwarenessSession();
+    h.createProvider.mockReturnValue(s.session);
+    const toasts: string[] = [];
+    const onToast = (e: Event) => {
+      const message = (e as CustomEvent<{ message?: string }>).detail?.message;
+      if (message) toasts.push(message);
+    };
+    window.addEventListener('markview:toast', onToast);
+    try {
+      await useCollabStore.getState().shareWorkspace('ws1');
+
+      // Two guests arrive in the same awareness tick → one combined toast.
+      s.states.set(2, { user: { name: 'Ada', color: '#818cf8', activeFileId: 'f1' } });
+      s.states.set(3, { user: { name: 'Grace', color: '#34d399', activeFileId: 'f1' } });
+      s.emitAwareness();
+      expect(toasts).toEqual(['Ada, Grace joined the session.']);
+
+      // Ada leaves while Lin joins in the same tick → one message, both facts.
+      s.states.delete(2);
+      s.states.set(4, { user: { name: 'Lin', color: '#fbbf24', activeFileId: 'f2' } });
+      s.emitAwareness();
+      expect(toasts[1]).toBe('Lin joined the session. Ada left the session.');
+
+      // Grace and Lin leave together.
+      s.states.delete(3);
+      s.states.delete(4);
+      s.emitAwareness();
+      expect(toasts[2]).toBe('Grace, Lin left the session.');
+      expect(toasts).toHaveLength(3);
 
       useCollabStore.getState().leaveSession();
     } finally {
