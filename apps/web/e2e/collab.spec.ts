@@ -77,6 +77,27 @@ test.describe('collab guest editing', () => {
     await expect(guest.locator('.collab-status-card')).toHaveCount(0, { timeout: 10_000 });
     await guest.keyboard.press('e');
     await expect(guest.locator('.editor-overlay')).toBeVisible({ timeout: 30_000 });
+
+    // While editing, the collab pill + toast sink must stack above the
+    // editor overlay — otherwise a guest editing never sees the host
+    // disconnect toast or the Save a copy card.
+    const layers = await guest.evaluate(() => {
+      const z = (sel: string) => Number(getComputedStyle(document.querySelector(sel)!).zIndex);
+      return { editor: z('.editor-overlay'), status: z('.collab-status'), whisper: z('.mv-saved-whisper') };
+    });
+    expect(layers.status).toBeGreaterThan(layers.editor);
+    expect(layers.whisper).toBeGreaterThan(layers.editor);
+    const pillBox = await guest.locator('.collab-status-pill').boundingBox();
+    expect(pillBox).not.toBeNull();
+    const pillOnTop = await guest.evaluate(
+      ({ x, y }) => {
+        const el = document.elementFromPoint(x, y);
+        return !!el && !!el.closest('.collab-status');
+      },
+      { x: pillBox!.x + pillBox!.width / 2, y: pillBox!.y + pillBox!.height / 2 },
+    );
+    expect(pillOnTop).toBe(true);
+
     const cm = guest.locator('.cm-content');
     await expect(cm).toContainText('Host original text.', { timeout: 30_000 });
     await cm.click();

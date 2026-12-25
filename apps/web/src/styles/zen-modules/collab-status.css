@@ -11,7 +11,10 @@
   position: fixed;
   right: 20px;
   bottom: 20px;
-  z-index: 60;
+  /* Above the editor overlay (z:200) so a guest editing still sees the
+     pill, the host-disconnect card and Save a copy; below modals and the
+     sidebar backdrop (z:999–1000). */
+  z-index: 320;
   font-family: var(--zen-mono);
   /* Safe-area awareness for iPhone home indicator. */
   padding-right: env(safe-area-inset-right, 0px);
