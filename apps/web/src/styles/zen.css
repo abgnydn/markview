@@ -3859,7 +3859,10 @@ html.light[data-time-phase='day']   { background-color: #fbf8f3 !important; }
   position: fixed;
   right: calc(env(safe-area-inset-right, 0px) + 22px);
   bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
-  z-index: 5;
+  /* Above the editor overlay (z:200) so toasts (host disconnected, save
+     failed, saved · just now) stay visible while editing; below the collab
+     pill (z:320) and modals (z:999+). */
+  z-index: 310;
   font-family: var(--zen-mono, ui-monospace, monospace);
   font-size: 10.5px;
   letter-spacing: 0.14em;
