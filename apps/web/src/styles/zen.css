@@ -4489,7 +4489,9 @@ html.mv-vertical .markdown-content table {
   position: fixed;
   right: calc(env(safe-area-inset-right, 0px) + 20px);
   bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
-  z-index: 4;
+  /* Above the editor overlay (z:200) like the collab pill and toast sink,
+     below the pill (320) and modals (999+). */
+  z-index: 300;
   display: flex;
   align-items: center;
   gap: 6px;

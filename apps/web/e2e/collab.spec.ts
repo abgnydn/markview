@@ -83,10 +83,16 @@ test.describe('collab guest editing', () => {
     // disconnect toast or the Save a copy card.
     const layers = await guest.evaluate(() => {
       const z = (sel: string) => Number(getComputedStyle(document.querySelector(sel)!).zIndex);
-      return { editor: z('.editor-overlay'), status: z('.collab-status'), whisper: z('.mv-saved-whisper') };
+      return {
+        editor: z('.editor-overlay'),
+        status: z('.collab-status'),
+        whisper: z('.mv-saved-whisper'),
+        cluster: z('.mv-presence-cluster'),
+      };
     });
     expect(layers.status).toBeGreaterThan(layers.editor);
     expect(layers.whisper).toBeGreaterThan(layers.editor);
+    expect(layers.cluster).toBeGreaterThan(layers.editor);
     const pillBox = await guest.locator('.collab-status-pill').boundingBox();
     expect(pillBox).not.toBeNull();
     const pillOnTop = await guest.evaluate(
