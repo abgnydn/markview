@@ -60,6 +60,26 @@ test.describe('collab guest editing', () => {
     // files, not the shared doc on screen.
     await expect(guest.locator('.viewer-right-rail')).toHaveCount(1);
     await expect(guest.locator('.viewer-right-rail .related-notes')).toHaveCount(0);
+
+    // A guest dropping a .md file gets no "add to workspace" overlay and
+    // no silent local-workspace import — the host owns the shared files.
+    await guest.evaluate(() => {
+      const dt = new DataTransfer();
+      dt.items.add(new File(['# Dropped'], 'dropped.md', { type: 'text/markdown' }));
+      document.querySelector('.app')!.dispatchEvent(
+        new DragEvent('dragenter', { dataTransfer: dt, bubbles: true, cancelable: true }),
+      );
+    });
+    await expect(guest.locator('.viewer-drop-overlay')).toHaveCount(0);
+    await guest.evaluate(() => {
+      const dt = new DataTransfer();
+      dt.items.add(new File(['# Dropped'], 'dropped.md', { type: 'text/markdown' }));
+      document.querySelector('.app')!.dispatchEvent(
+        new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }),
+      );
+    });
+    await expect(guest.locator('.mv-saved-whisper')).toContainText('shared session', { timeout: 10_000 });
+    await expect(guest.locator('.sidebar-nav')).not.toContainText('dropped');
     await revealSidebar(guest);
     await expect(guest.locator('.sidebar-title')).toHaveText('intro');
     await expect(guest.locator('.sidebar-nav')).toContainText('notes');

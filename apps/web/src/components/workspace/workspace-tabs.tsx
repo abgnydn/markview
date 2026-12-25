@@ -2,10 +2,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Pencil } from 'lucide-react';
 import { useWorkspaceStore } from '@/stores/workspace-store';
+import { useCollabStore } from '@/stores/collab-store';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 export function WorkspaceTabs() {
   const workspaces = useWorkspaceStore((s) => s.workspaces);
+  const collabActive = useCollabStore((s) => s.isActive);
+  const collabHost = useCollabStore((s) => s.isHost);
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const switchWorkspace = useWorkspaceStore((s) => s.switchWorkspace);
   const deleteWorkspace = useWorkspaceStore((s) => s.deleteWorkspace);
@@ -56,6 +59,9 @@ export function WorkspaceTabs() {
     };
   }, []);
 
+  // Guests view the shared workspace only — local workspace tabs (switch /
+  // rename / delete local workspaces) don't apply to their session.
+  if (collabActive && !collabHost) return null;
   if (workspaces.length <= 1) return null;
 
   const handleStartRename = (id: string, currentTitle: string, e: React.MouseEvent) => {

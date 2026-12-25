@@ -226,11 +226,14 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   const handleDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    // Guests can't add files to the shared workspace — never show the
+    // local-workspace drop overlay for them.
+    if (isGuestMode) return;
     dragCounter.current++;
     if (e.dataTransfer.types.includes('Files')) {
       setIsDragging(true);
     }
-  }, []);
+  }, [isGuestMode]);
 
   const handleDragLeave = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -255,6 +258,15 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
     const droppedFiles = e.dataTransfer.files;
     if (!droppedFiles || droppedFiles.length === 0) return;
 
+    if (isGuestMode) {
+      // The host owns the shared workspace: a guest drop can't add to it,
+      // and it must not silently seed their local workspace either.
+      window.dispatchEvent(new CustomEvent('markview:toast', {
+        detail: { message: 'Files can’t be added to a shared session — ask the host to add them.' },
+      }));
+      return;
+    }
+
     const results: { filename: string; content: string }[] = [];
     for (const file of Array.from(droppedFiles)) {
       if (file.name.match(/\.(md|markdown)$/i)) {
@@ -271,7 +283,7 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
         detail: { message: 'Only markdown files (.md, .markdown) can be opened.' },
       }));
     }
-  }, [addFiles]);
+  }, [addFiles, isGuestMode]);
 
   // All overlay/panel state from the hook
   const {
@@ -456,7 +468,10 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
       )}
       <ShareStatus />
       <PresenceAvatars />
-      <AnnotationsLayer fileId={activeFileId} refreshKey={activeFileId ?? ''} />
+      <AnnotationsLayer
+        fileId={isGuestMode ? null : activeFileId}
+        refreshKey={(isGuestMode ? syncedActiveFileId : activeFileId) ?? ''}
+      />
       <AutosaveWhisper />
       <CommandPalette />
       <AtmosphereDots />
@@ -502,6 +517,12 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
         onChange={async (e) => {
           const picked = e.target.files;
           if (!picked || picked.length === 0) return;
+          if (isGuestMode) {
+            // Guests can't add to the shared workspace — never seed the
+            // local workspace behind the shared view.
+            e.target.value = '';
+            return;
+          }
           const incoming: { filename: string; content: string }[] = [];
           for (const f of Array.from(picked)) {
             try {
@@ -585,14 +606,18 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
               <div className="viewer-empty-state" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', minHeight: '60vh', userSelect: 'none' }}>
                 <img src="/icon-512.png" alt="" style={{ width: 96, height: 96, opacity: 0.25, filter: 'grayscale(100%) drop-shadow(0 0 40px rgba(255,255,255,0.1))' }} />
                 <h3 style={{ marginTop: 20, fontSize: 24, fontWeight: 700, letterSpacing: '-0.03em', opacity: 0.5 }}>No document open</h3>
-                <p style={{ marginTop: 6, fontSize: 14, opacity: 0.45 }}>Drop a .md file anywhere, or</p>
-                <button
-                  className="viewer-empty-add-btn"
-                  onClick={() => addFilesInputRef.current?.click()}
-                  style={{ marginTop: 14, padding: '10px 22px', borderRadius: 10, border: '1px solid var(--border-muted, #333)', background: 'transparent', color: 'inherit', fontSize: 14, cursor: 'pointer' }}
-                >
-                  Add markdown files…
-                </button>
+                <p style={{ marginTop: 6, fontSize: 14, opacity: 0.45 }}>
+                  {isGuestMode ? 'The shared workspace has no files yet.' : 'Drop a .md file anywhere, or'}
+                </p>
+                {!isGuestMode && (
+                  <button
+                    className="viewer-empty-add-btn"
+                    onClick={() => addFilesInputRef.current?.click()}
+                    style={{ marginTop: 14, padding: '10px 22px', borderRadius: 10, border: '1px solid var(--border-muted, #333)', background: 'transparent', color: 'inherit', fontSize: 14, cursor: 'pointer' }}
+                  >
+                    Add markdown files…
+                  </button>
+                )}
               </div>
             )}
             {!isGuestMode && activeFileId && (
