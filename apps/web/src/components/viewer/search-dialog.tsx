@@ -3,6 +3,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Search, FileText, Sparkles, Type } from 'lucide-react';
 import { searchFiles, type SearchResult } from '@/lib/markdown/pipeline';
 import { useWorkspaceStore } from '@/stores/workspace-store';
+import { useCollabStore } from '@/stores/collab-store';
 import { db } from '@/lib/storage/db';
 import { embedQuery, searchEmbeddings, backfillWorkspace, onModelStatus, type ModelStatus, type SimilarityHit } from '@/lib/embeddings';
 import { EMBEDDINGS_OPT_IN_EVENT, isEmbeddingsOptedIn, setEmbeddingsOptedIn } from '@/lib/ai-consent';
@@ -38,6 +39,21 @@ export function SearchDialog() {
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const setActiveFile = useWorkspaceStore((s) => s.setActiveFile);
   const files = useWorkspaceStore((s) => s.files);
+
+  // Guests search the shared workspace (the Y.Texts in the collab doc), not
+  // their (usually empty) local workspace: local text grep over synced
+  // files, no local-AI semantic mode (that index is per local workspace).
+  const collabActive = useCollabStore((s) => s.isActive);
+  const collabHost = useCollabStore((s) => s.isHost);
+  const syncedFiles = useCollabStore((s) => s.syncedFiles);
+  const setSyncedActiveFile = useCollabStore((s) => s.setSyncedActiveFile);
+  const getYText = useCollabStore((s) => s.getYText);
+  const isGuest = collabActive && !collabHost;
+
+  // The semantic ("meaning") mode only exists for local workspaces.
+  useEffect(() => {
+    if (isGuest) setMode('text');
+  }, [isGuest]);
 
   // ⌘K / Ctrl+K — open
   useEffect(() => {
@@ -83,12 +99,28 @@ export function SearchDialog() {
 
   // Text search — fast, debounced, in-memory grep across all files.
   useEffect(() => {
-    if (mode !== 'text' || !activeWorkspaceId || !query) {
+    if (mode !== 'text' || !query) {
       setTextResults([]);
       return;
     }
     let cancelled = false;
     const doSearch = async () => {
+      if (isGuest) {
+        // Guests have no local rows: grep the shared doc's Y.Texts.
+        const searchable = syncedFiles.map((f) => ({
+          id: f.id,
+          filename: f.filename,
+          content: getYText(f.id)?.toString() ?? '',
+        }));
+        if (cancelled) return;
+        setTextResults(searchFiles(searchable, query));
+        setSelectedIndex(0);
+        return;
+      }
+      if (!activeWorkspaceId) {
+        if (!cancelled) setTextResults([]);
+        return;
+      }
       const dbFiles = await db.files.where('workspaceId').equals(activeWorkspaceId).toArray();
       if (cancelled) return;
       const searchable = dbFiles.map((f) => ({ id: f.id, filename: f.filename, content: f.content }));
@@ -98,12 +130,12 @@ export function SearchDialog() {
     };
     const timer = setTimeout(doSearch, 150);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [query, activeWorkspaceId, mode]);
+  }, [query, activeWorkspaceId, mode, isGuest, syncedFiles, getYText]);
 
   // Semantic search — debounced longer (embedding takes longer than grep).
   // Requires explicit opt-in: no model download happens until the user asks.
   useEffect(() => {
-    if (mode !== 'meaning' || !activeWorkspaceId || !query.trim() || !optedIn) {
+    if (isGuest || mode !== 'meaning' || !activeWorkspaceId || !query.trim() || !optedIn) {
       setSemResults([]);
       setSemLoading(false);
       return;
@@ -125,21 +157,24 @@ export function SearchDialog() {
       }
     }, 250);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [query, activeWorkspaceId, mode, optedIn]);
+  }, [query, activeWorkspaceId, mode, optedIn, isGuest]);
+
+  const findFile = (fileId: string) =>
+    isGuest ? syncedFiles.find((f) => f.id === fileId) : files.find((f) => f.id === fileId);
 
   const rows: DisplayRow[] = mode === 'text'
     ? textResults.map((r) => ({
         fileId: r.fileId,
         filename: r.filename,
-        label: files.find((f) => f.id === r.fileId)?.displayName || r.filename,
+        label: findFile(r.fileId)?.displayName || r.filename,
         line: r.line,
         lineNumber: r.lineNumber,
         mode: 'text',
       }))
     : semResults.map((h) => ({
         fileId: h.fileId,
-        filename: files.find((f) => f.id === h.fileId)?.filename || '',
-        label: files.find((f) => f.id === h.fileId)?.displayName || 'untitled',
+        filename: findFile(h.fileId)?.filename || '',
+        label: findFile(h.fileId)?.displayName || 'untitled',
         line: h.preview,
         score: h.score,
         mode: 'meaning',
@@ -147,10 +182,14 @@ export function SearchDialog() {
 
   const handleSelect = useCallback(
     (row: DisplayRow) => {
-      setActiveFile(row.fileId);
+      if (isGuest) {
+        setSyncedActiveFile(row.fileId);
+      } else {
+        setActiveFile(row.fileId);
+      }
       setIsOpen(false);
     },
-    [setActiveFile]
+    [isGuest, setActiveFile, setSyncedActiveFile]
   );
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -163,6 +202,8 @@ export function SearchDialog() {
     } else if (e.key === 'Enter' && rows[selectedIndex]) {
       handleSelect(rows[selectedIndex]);
     } else if (e.key === 'Tab') {
+      // Semantic search is local-workspace only; guests keep plain grep.
+      if (isGuest) return;
       e.preventDefault();
       setMode((m) => (m === 'text' ? 'meaning' : 'text'));
     }
@@ -193,27 +234,35 @@ export function SearchDialog() {
             type="text"
             className="search-input"
             aria-label="Search documents"
-            placeholder={mode === 'text' ? 'Search across all documents…' : 'Describe what you\'re looking for…'}
+            placeholder={
+              isGuest
+                ? 'Search shared files…'
+                : mode === 'text'
+                  ? 'Search across all documents…'
+                  : 'Describe what you\'re looking for…'
+            }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
           />
-          <div className="search-mode-toggle" role="tablist" title="Tab to switch">
-            <button
-              className={`search-mode-btn${mode === 'text' ? ' is-active' : ''}`}
-              onClick={() => setMode('text')}
-              title="Literal text match (fast)"
-            >
-              <Type size={11} /> text
-            </button>
-            <button
-              className={`search-mode-btn${mode === 'meaning' ? ' is-active' : ''}`}
-              onClick={() => setMode('meaning')}
-              title="Semantic search via local embeddings"
-            >
-              <Sparkles size={11} /> meaning
-            </button>
-          </div>
+          {!isGuest && (
+            <div className="search-mode-toggle" role="tablist" title="Tab to switch">
+              <button
+                className={`search-mode-btn${mode === 'text' ? ' is-active' : ''}`}
+                onClick={() => setMode('text')}
+                title="Literal text match (fast)"
+              >
+                <Type size={11} /> text
+              </button>
+              <button
+                className={`search-mode-btn${mode === 'meaning' ? ' is-active' : ''}`}
+                onClick={() => setMode('meaning')}
+                title="Semantic search via local embeddings"
+              >
+                <Sparkles size={11} /> meaning
+              </button>
+            </div>
+          )}
           <kbd className="search-kbd">ESC</kbd>
         </div>
 
@@ -272,7 +321,9 @@ export function SearchDialog() {
           <div className="search-empty">
             <p>
               {mode === 'text'
-                ? <>No literal match for &quot;{query}&quot;. Press <kbd>Tab</kbd> to search by meaning.</>
+                ? isGuest
+                  ? <>No literal match for &quot;{query}&quot; in the shared files.</>
+                  : <>No literal match for &quot;{query}&quot;. Press <kbd>Tab</kbd> to search by meaning.</>
                 : <>No semantically similar paragraphs yet. Save files at least once to build their embeddings.</>}
             </p>
           </div>
@@ -287,7 +338,11 @@ export function SearchDialog() {
             file browser) with no cross-signposting — one quiet footer
             line makes the split learnable. */}
         <div className="search-dialog-footer">
-          <kbd>Tab</kbd> exact ↔ meaning · <kbd>⌘P</kbd> commands &amp; file jump
+          {isGuest ? (
+            <><kbd>⌘P</kbd> commands &amp; file jump</>
+          ) : (
+            <><kbd>Tab</kbd> exact ↔ meaning · <kbd>⌘P</kbd> commands &amp; file jump</>
+          )}
         </div>
       </div>
     </div>
