@@ -106,6 +106,30 @@ test.describe('collab guest editing', () => {
     await guest.keyboard.press('ArrowUp');
     await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 15_000 });
 
+    // Guest presentation mode renders the shared doc, and its deck follows
+    // the guest's shared file — switching files must not leave a stale
+    // previous-file deck (regression guard for the guest content-key fix).
+    await guest.hover('.zen-zone-top');
+    await guest.locator('button[title="Presentation mode (P)"]').click();
+    await expect(guest.locator('.presentation-overlay')).toBeVisible({ timeout: 15_000 });
+    await expect(guest.locator('.presentation-stage .presentation-slide').first()).toContainText('Host original text.', { timeout: 15_000 });
+    await guest.keyboard.press('Escape');
+    await expect(guest.locator('.presentation-overlay')).toHaveCount(0, { timeout: 10_000 });
+
+    await revealSidebar(guest);
+    await guest.locator('.sidebar-item', { hasText: 'notes' }).click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Second shared file.', { timeout: 15_000 });
+    await guest.hover('.zen-zone-top');
+    await guest.locator('button[title="Presentation mode (P)"]').click();
+    await expect(guest.locator('.presentation-overlay')).toBeVisible({ timeout: 15_000 });
+    await expect(guest.locator('.presentation-stage .presentation-slide').first()).toContainText('Second shared file.', { timeout: 15_000 });
+    await expect(guest.locator('.presentation-stage .presentation-slide').first()).not.toContainText('Host original text.');
+    await guest.keyboard.press('Escape');
+    await expect(guest.locator('.presentation-overlay')).toHaveCount(0, { timeout: 10_000 });
+    await revealSidebar(guest);
+    await guest.locator('.sidebar-item', { hasText: 'intro' }).click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 15_000 });
+
     // Follow-host: the host is on notes.md, but the guest stays on its
     // manual pick until "Follow host" is enabled from the ShareStatus card.
     // Enabling jumps to the host's current file, then tracks the host's

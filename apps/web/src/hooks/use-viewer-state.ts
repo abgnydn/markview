@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import type { TocHeading } from '@/lib/markdown/pipeline';
 
@@ -27,8 +27,20 @@ export function useViewerState(contentKey?: string | null) {
   // on the next tick. Collab guests switch files through the shared doc
   // (syncedActiveFileId), not the local workspace store, so they pass that
   // id as `contentKey`.
+  //
+  // MarkdownRenderer reports HTML from its own effect, which runs BEFORE
+  // this hook's effect. A render-cache hit (switching back to a previously
+  // viewed file) reports synchronously in that child effect — so remember
+  // which key the last report belonged to and skip the clear when the new
+  // key already has fresh HTML. Async renders still clear first, then fill.
   const renderedKey = contentKey ?? activeFileId;
-  useEffect(() => { setRenderedHtml(''); }, [renderedKey]);
+  const renderedKeyRef = useRef(renderedKey);
+  renderedKeyRef.current = renderedKey;
+  const reportedKeyRef = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (reportedKeyRef.current === renderedKey) return;
+    setRenderedHtml('');
+  }, [renderedKey]);
 
   // ── Stable callbacks ────────────────────────────────────────────────
   const handleHeadingsChange = useCallback((h: TocHeading[]) => {
@@ -36,6 +48,7 @@ export function useViewerState(contentKey?: string | null) {
   }, []);
 
   const handleHtmlRendered = useCallback((html: string) => {
+    reportedKeyRef.current = renderedKeyRef.current;
     setRenderedHtml(html);
   }, []);
 
