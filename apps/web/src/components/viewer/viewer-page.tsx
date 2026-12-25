@@ -162,17 +162,21 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   const syncedFiles = useCollabStore((s) => s.syncedFiles);
   const syncedActiveFileId = useCollabStore((s) => s.syncedActiveFileId);
   const syncedActiveFileContent = useCollabStore((s) => s.syncedActiveFileContent);
+  // Guest mode: collab co-editor — no local workspace, everything comes
+  // from the shared Y.Doc.
+  const isGuestMode = collabIsActive && !collabIsHost;
 
   // ── Drag-and-drop state ──────────────────────────────────────────
   const [isDragging, setIsDragging] = useState(false);
   const dragCounter = useRef(0);
 
   // Overlay state + their keyboard shortcuts (⌘J for chat, Esc closes
-  // whichever is open). One hook owns the whole stack.
+  // whichever is open). One hook owns the whole stack. Both overlays browse
+  // local workspaces, so guests (shared view only) can't open them.
   const {
     fileBrowserOpen, setFileBrowserOpen,
     aiChatOpen, setAiChatOpen,
-  } = useViewerOverlays();
+  } = useViewerOverlays(!isGuestMode);
 
   // Bumps when the atmosphere painting should re-pick — handles both
   // the sidebar cycle/shuffle buttons AND timed rotation (hourly, 5m).
@@ -278,7 +282,7 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
     handleHeadingsChange,
     handleHtmlRendered,
     handleEditorSave,
-  } = useViewerState(collabIsActive && !collabIsHost ? syncedActiveFileId : undefined);
+  } = useViewerState(isGuestMode ? syncedActiveFileId : undefined);
 
   // Keyboard shortcuts
   useKeyboardNav();
@@ -335,8 +339,7 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   }, [showPresentation, showEditor, setShowEditor]);
 
   // Guest mode: collab co-editor — no local workspace, everything comes
-  // from the shared Y.Doc.
-  const isGuestMode = collabIsActive && !collabIsHost;
+  // from the shared Y.Doc (isGuestMode defined with the collab selectors).
   const activeFile = files.find((f) => f.id === activeFileId);
   const effectiveActiveFile = isGuestMode
     ? syncedFiles.find((f) => f.id === syncedActiveFileId)
@@ -498,14 +501,14 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
         }}
       />
 
-      {fileBrowserOpen && (
+      {fileBrowserOpen && !isGuestMode && (
         <Suspense fallback={null}>
           <FileBrowser onClose={() => setFileBrowserOpen(false)} />
         </Suspense>
       )}
 
 
-      {aiChatOpen && (
+      {aiChatOpen && !isGuestMode && (
         <Suspense fallback={null}>
           <AiChat onClose={() => setAiChatOpen(false)} />
         </Suspense>

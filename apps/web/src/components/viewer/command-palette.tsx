@@ -111,17 +111,23 @@ export function CommandPalette() {
         hint: '⌘K',
         run: () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true })),
       },
-      {
-        id: 'browse-files',
-        label: 'Browse all workspaces & files',
-        run: () => window.dispatchEvent(new CustomEvent('markview:open-file-browser')),
-      },
-      {
-        id: 'toggle-ai',
-        label: 'Open AI chat',
-        hint: '⌘J',
-        run: () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', metaKey: true })),
-      },
+      // File browser and AI chat browse LOCAL workspaces — not offered to
+      // collab guests, whose view is the shared doc.
+      ...(isGuest
+        ? []
+        : [
+            {
+              id: 'browse-files',
+              label: 'Browse all workspaces & files',
+              run: () => window.dispatchEvent(new CustomEvent('markview:open-file-browser')),
+            },
+            {
+              id: 'toggle-ai',
+              label: 'Open AI chat',
+              hint: '⌘J',
+              run: () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', metaKey: true })),
+            },
+          ] as Command[]),
       {
         id: 'toggle-vertical',
         label: document.documentElement.classList.contains('mv-vertical')

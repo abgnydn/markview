@@ -11,19 +11,23 @@ import { useEffect, useState } from 'react';
  *
  *  Esc closes whichever overlay is open.
  */
-export function useViewerOverlays() {
+export function useViewerOverlays(enabled = true) {
   const [fileBrowserOpen, setFileBrowserOpen] = useState(false);
   const [aiChatOpen, setAiChatOpen] = useState(false);
 
   // The command palette's "Browse all workspaces & files" entry — the
   // browser was previously reachable only through the ⋮ overflow menu.
+  // Both overlays browse the LOCAL workspaces, so collab guests (who have
+  // no local rows in view) disable them via `enabled = false`.
   useEffect(() => {
+    if (!enabled) return;
     const open = () => setFileBrowserOpen(true);
     window.addEventListener('markview:open-file-browser', open);
     return () => window.removeEventListener('markview:open-file-browser', open);
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
+    if (!enabled) return;
     const onKey = (e: KeyboardEvent): void => {
       const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
       const isTyping =
@@ -42,7 +46,7 @@ export function useViewerOverlays() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [aiChatOpen, fileBrowserOpen]);
+  }, [enabled, aiChatOpen, fileBrowserOpen]);
 
   return {
     fileBrowserOpen, setFileBrowserOpen,
