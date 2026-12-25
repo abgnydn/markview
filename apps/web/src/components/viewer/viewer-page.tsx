@@ -162,6 +162,7 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   const syncedFiles = useCollabStore((s) => s.syncedFiles);
   const syncedActiveFileId = useCollabStore((s) => s.syncedActiveFileId);
   const syncedActiveFileContent = useCollabStore((s) => s.syncedActiveFileContent);
+  const setSyncedActiveFile = useCollabStore((s) => s.setSyncedActiveFile);
   // Guest mode: collab co-editor — no local workspace, everything comes
   // from the shared Y.Doc.
   const isGuestMode = collabIsActive && !collabIsHost;
@@ -368,10 +369,25 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
     return parseFrontmatter(effectiveContent);
   }, [effectiveContent]);
 
+  // Inter-document link targets + validation: guests resolve names against
+  // the shared doc's synced files, not their local workspace.
   const workspaceFileNames = useMemo(
-    () => files.map((f) => f.filename.split('/').pop() || f.filename),
-    [files]
+    () => (isGuestMode ? syncedFiles : files).map((f) => f.filename.split('/').pop() || f.filename),
+    [isGuestMode, syncedFiles, files]
   );
+
+  // Clicking an internal .md link inside the rendered doc: guests jump
+  // through the shared doc; local users keep the route's workspace handler.
+  const handleNavigateToFile = useCallback((filename: string) => {
+    if (!isGuestMode) {
+      onNavigateToFile(filename);
+      return;
+    }
+    const target = syncedFiles.find(
+      (f) => f.filename === filename || f.filename === `${filename}.md`,
+    );
+    if (target) setSyncedActiveFile(target.id);
+  }, [isGuestMode, onNavigateToFile, syncedFiles, setSyncedActiveFile]);
 
   const readingStats = useMemo(() => {
     if (!effectiveContent) return null;
@@ -555,7 +571,7 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
                 content={frontmatterResult ? frontmatterResult.content : effectiveContent}
                 onHeadingsChange={handleHeadingsChange}
                 onHtmlRendered={handleHtmlRendered}
-                onNavigateToFile={onNavigateToFile}
+                onNavigateToFile={handleNavigateToFile}
                 workspaceFiles={workspaceFileNames}
                 onToggleTask={handleToggleTask}
                 resolveTransclusion={resolveTransclusion}
