@@ -196,4 +196,60 @@ test.describe('collab guest editing', () => {
 
     await guest.close();
   });
+
+  test('host renames and deletes a shared file mid-session; the guest follows both live', async ({ context, page }) => {
+    test.setTimeout(180_000);
+
+    await openWithFiles(page, [
+      { name: 'intro.md', content: '# Intro\n\nHost original text.' },
+      { name: 'notes.md', content: '# Notes\n\nSecond shared file.' },
+    ]);
+
+    // Host shares while viewing notes.md so the guest lands there.
+    await revealSidebar(page);
+    await page.locator('.sidebar-item', { hasText: 'notes' }).click();
+    await expect(page.locator('.markdown-content').first()).toContainText('Second shared file.', { timeout: 15_000 });
+    await page.locator('.collab-share-btn').click();
+    await page.locator('.collab-btn-primary').click();
+    const urlBox = page.locator('.collab-share-url');
+    await expect(urlBox).toBeVisible({ timeout: 20_000 });
+    const shareUrl = (await urlBox.textContent())!.trim();
+    await page.keyboard.press('Escape');
+
+    const guest = await context.newPage();
+    await guest.goto(shareUrl);
+    await expect(guest.locator('.collab-dialog')).toBeVisible({ timeout: 20_000 });
+    await guest.locator('.collab-input').fill('Guest');
+    await guest.locator('.collab-btn-primary').click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Second shared file.', { timeout: 30_000 });
+    await revealSidebar(guest);
+    await expect(guest.locator('.sidebar-nav')).toContainText('notes');
+
+    // Host renames notes.md (sidebar double-click): the new filename +
+    // display name reach the guest's shared file list live.
+    await revealSidebar(page);
+    await page.locator('.sidebar-item', { hasText: 'notes' }).locator('.sidebar-item-name').dblclick();
+    const renameInput = page.locator('.sidebar-rename-input');
+    await renameInput.fill('Meeting Notes');
+    await renameInput.press('Enter');
+    await revealSidebar(guest);
+    await expect(guest.locator('.sidebar-nav')).toContainText('Meeting Notes', { timeout: 15_000 });
+
+    // Host deletes the shared file the guest is reading → the guest falls
+    // back to the remaining shared file instead of a blank pane, and the
+    // deleted file leaves both sidebars.
+    await revealSidebar(page);
+    await page.locator('.sidebar-item', { hasText: 'Meeting Notes' }).locator('.sidebar-item-remove').click();
+    await expect(page.locator('.mv-confirm-card')).toBeVisible({ timeout: 10_000 });
+    await page.locator('.mv-confirm-confirm').click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 20_000 });
+    await revealSidebar(guest);
+    await expect(guest.locator('.sidebar-nav')).not.toContainText('Meeting Notes');
+    await expect(guest.locator('.sidebar-nav')).toContainText('intro');
+    // Host's own sidebar dropped the deleted file as well.
+    await revealSidebar(page);
+    await expect(page.locator('.sidebar-nav')).not.toContainText('Meeting Notes');
+
+    await guest.close();
+  });
 });
