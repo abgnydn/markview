@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useThemeStore, type Atmosphere } from '@/stores/theme-store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
+import { useCollabStore } from '@/stores/collab-store';
 import { useFocusReturn } from '@/hooks/use-focus-return';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 
@@ -60,6 +61,10 @@ export function CommandPalette() {
   const commands = useMemo<Command[]>(() => {
     const themeStore = useThemeStore.getState();
     const wsStore = useWorkspaceStore.getState();
+    const collabStore = useCollabStore.getState();
+    // Guests have no local rows in view: "Go to" jumps through the shared
+    // doc instead, and local workspace switching doesn't apply to them.
+    const isGuest = collabStore.isActive && !collabStore.isHost;
 
     const atmospheres: Atmosphere[] = ['none', 'fuji', 'wave', 'snow', 'fields', 'rain'];
     const atmCmds: Command[] = atmospheres.map((a) => ({
@@ -76,20 +81,28 @@ export function CommandPalette() {
       run: () => themeStore.setMode(m),
     }));
 
-    const wsCmds: Command[] = wsStore.workspaces.map((ws) => ({
+    const wsCmds: Command[] = isGuest ? [] : wsStore.workspaces.map((ws) => ({
       id: `ws-${ws.id}`,
       label: `Workspace · ${ws.title}`,
       hint: wsStore.activeWorkspaceId === ws.id ? '✓ active' : '',
       run: () => wsStore.switchWorkspace(ws.id),
     }));
 
-    // Jump to any file in the active workspace — type its name to navigate.
-    const fileCmds: Command[] = wsStore.files.map((f) => ({
-      id: `file-${f.id}`,
-      label: `Go to · ${f.displayName || f.filename}`,
-      hint: wsStore.activeFileId === f.id ? '✓ open' : '',
-      run: () => void wsStore.setActiveFile(f.id),
-    }));
+    // Jump to any file in view — type its name to navigate. Guests navigate
+    // the shared workspace's synced files instead of local workspace rows.
+    const fileCmds: Command[] = isGuest
+      ? collabStore.syncedFiles.map((f) => ({
+          id: `file-${f.id}`,
+          label: `Go to · ${f.displayName || f.filename}`,
+          hint: collabStore.syncedActiveFileId === f.id ? '✓ open' : '',
+          run: () => collabStore.setSyncedActiveFile(f.id),
+        }))
+      : wsStore.files.map((f) => ({
+          id: `file-${f.id}`,
+          label: `Go to · ${f.displayName || f.filename}`,
+          hint: wsStore.activeFileId === f.id ? '✓ open' : '',
+          run: () => void wsStore.setActiveFile(f.id),
+        }));
 
     const misc: Command[] = [
       {
