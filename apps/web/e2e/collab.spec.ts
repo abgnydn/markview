@@ -15,8 +15,8 @@ test.describe('collab guest editing', () => {
     test.setTimeout(180_000);
 
     await openWithFiles(page, [
-      { name: 'intro.md', content: '# Intro\n\nHost original text.' },
-      { name: 'notes.md', content: '# Notes\n\nSecond shared file.' },
+      { name: 'intro.md', content: '# Intro\n\nHost original text.\n\nSee [[notes]].' },
+      { name: 'notes.md', content: '# Notes\n\nSecond shared file.\n\nSee [[intro]].' },
     ]);
 
     // Host switches to notes.md before sharing — the guest should land on
@@ -24,6 +24,10 @@ test.describe('collab guest editing', () => {
     await revealSidebar(page);
     await page.locator('.sidebar-item', { hasText: 'notes' }).click();
     await expect(page.locator('.markdown-content').first()).toContainText('Second shared file.', { timeout: 15_000 });
+    // The host's local right rail resolves backlinks from its local files —
+    // intro links to [[notes]]. (Guests must NOT get this local-only panel;
+    // see the guest assertion below.)
+    await expect(page.locator('.viewer-right-rail .related-notes-header', { hasText: 'Linked from' })).toContainText('Linked from (1)', { timeout: 15_000 });
 
     // Host starts sharing from the sidebar Share button.
     await page.locator('.collab-share-btn').click();
@@ -49,6 +53,13 @@ test.describe('collab guest editing', () => {
     // title + file list in the sidebar.
     await expect(guest.locator('.viewer-layout')).toBeVisible({ timeout: 30_000 });
     await expect(guest.locator('.markdown-content').first()).toContainText('Second shared file.', { timeout: 30_000 });
+    // The guest page shares this context's IndexedDB, so its local workspace
+    // is the host's intro/notes set (notes.md links [[intro]] → the local
+    // right rail would show "Linked from (1)" for the local intro.md). In
+    // guest mode the local-only panels must stay hidden: they describe local
+    // files, not the shared doc on screen.
+    await expect(guest.locator('.viewer-right-rail')).toHaveCount(1);
+    await expect(guest.locator('.viewer-right-rail .related-notes')).toHaveCount(0);
     await revealSidebar(guest);
     await expect(guest.locator('.sidebar-title')).toHaveText('intro');
     await expect(guest.locator('.sidebar-nav')).toContainText('notes');
