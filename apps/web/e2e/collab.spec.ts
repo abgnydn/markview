@@ -15,8 +15,8 @@ test.describe('collab guest editing', () => {
     test.setTimeout(180_000);
 
     await openWithFiles(page, [
-      { name: 'intro.md', content: '# Intro\n\nHost original text.\n\nSee [[notes]].' },
-      { name: 'notes.md', content: '# Notes\n\nSecond shared file.\n\nSee [[intro]].' },
+      { name: 'intro.md', content: '# Intro\n\nHost original text.\n\nSee [[notes]].\n\nOr [open notes](notes.md).' },
+      { name: 'notes.md', content: '# Notes\n\nSecond shared file.\n\nSee [[intro]].\n\nOr [open intro](intro.md).' },
     ]);
 
     // Host switches to notes.md before sharing — the guest should land on
@@ -64,8 +64,18 @@ test.describe('collab guest editing', () => {
     await expect(guest.locator('.sidebar-title')).toHaveText('intro');
     await expect(guest.locator('.sidebar-nav')).toContainText('notes');
 
-    // Guest switches to the first shared file (the guest sidebar used to
-    // be invisible without a local workspace).
+    // Internal markdown link inside the shared doc ([open intro](intro.md)):
+    // must navigate the shared viewer — the local workspace handler would
+    // call the guest's local setActiveFile and leave the shared view on
+    // notes.md unchanged.
+    await guest.locator('.markdown-content a', { hasText: 'open intro' }).click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 15_000 });
+
+    // Guest switches back to notes via the sidebar, then to intro again
+    // (the guest sidebar used to be invisible without a local workspace).
+    await revealSidebar(guest);
+    await guest.locator('.sidebar-item', { hasText: 'notes' }).click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Second shared file.', { timeout: 15_000 });
     await guest.locator('.sidebar-item', { hasText: 'intro' }).click();
     await expect(guest.locator('.markdown-content').first()).toContainText('Host original text.', { timeout: 15_000 });
 
