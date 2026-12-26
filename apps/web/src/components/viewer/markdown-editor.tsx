@@ -406,15 +406,22 @@ function buildExtensions(
         // 0. Image on the clipboard → persist as a local asset.
         const imageFile = imageFromTransfer(cd);
         if (imageFile) {
-          event.preventDefault();
-          if (!workspaceId) {
+          if (workspaceId) {
+            event.preventDefault();
+            void insertImageAsset(view, imageFile, workspaceId);
+            return true;
+          }
+          const hasText = Boolean((cd.getData('text/plain') ?? '').trim() || (cd.getData('text/html') ?? '').trim());
+          if (!hasText) {
+            // Image-only paste with no local workspace (e.g. guest session):
+            // handle explicitly so we don't fall through to a broken default.
+            event.preventDefault();
             window.dispatchEvent(new CustomEvent('markview:toast', {
               detail: { message: 'Images need a local workspace. Save a local copy to add images.' },
             }));
             return true;
           }
-          void insertImageAsset(view, imageFile, workspaceId);
-          return true;
+          // Mixed image+text payload: preserve normal text/table/URL handling.
         }
 
         const text = cd.getData('text/plain') ?? '';
