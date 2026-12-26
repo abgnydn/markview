@@ -250,10 +250,15 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   }, []);
 
   const handleDrop = useCallback(async (e: React.DragEvent) => {
+    const childHandled = e.defaultPrevented;
     e.preventDefault();
     e.stopPropagation();
     dragCounter.current = 0;
     setIsDragging(false);
+
+    // An editor-handled drop still clears the workspace overlay, but must
+    // not also be interpreted as a request to import files into the viewer.
+    if (childHandled) return;
 
     const droppedFiles = e.dataTransfer.files;
     if (!droppedFiles || droppedFiles.length === 0) return;

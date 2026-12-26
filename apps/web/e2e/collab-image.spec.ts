@@ -104,6 +104,7 @@ test('guest gets one visible image rejection per drop or paste, and can still pa
     await expect(editor).toContainText(expected);
   }
 
+  await guest.locator('.editor-close-btn').click();
   const outer = guest.locator('.app');
   await transfer(outer, { kind: 'dragenter', file: note });
   await expect(guest.locator('.viewer-drop-overlay')).toHaveCount(0);
