@@ -1,7 +1,9 @@
 # Quality gates for every PR and push to main. The deploy workflow
-# (deploy.yml) intentionally stays build-only; this is where correctness
-# lives. The e2e suite boots the vite dev server itself via playwright's
-# webServer config.
+# (deploy.yml) stays build-only; this is where correctness lives.
+#
+# Two parallel jobs so e2e (the long pole) starts immediately instead of
+# waiting behind typecheck/lint/unit/build (~45s). E2E runs the production
+# build through `vite preview` with 4 workers.
 
 name: ci
 
@@ -18,13 +20,18 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.13
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-1.3.13-${{ runner.os }}-${{ hashFiles('bun.lock') }}
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -42,20 +49,54 @@ jobs:
       - name: Production build
         run: bun run build
 
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.13
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-1.3.13-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
       - name: Resolve Playwright version
         id: pw
         run: echo "version=$(bun pm ls 2>/dev/null | grep -o '@playwright/test@[0-9.]*' | head -1 | cut -d@ -f3)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
+        id: pw-cache
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
 
-      - name: Install Playwright chromium
+      - name: Ensure Playwright chromium
         working-directory: apps/web
-        run: bunx playwright install --with-deps chromium
+        run: |
+          # On a cache hit the browser is already unpacked; only the system
+          # deps check (`--with-deps`) needs apt, and the ubuntu runner image
+          # already ships everything Chromium needs.
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            bunx playwright install chromium
+          else
+            bunx playwright install --with-deps chromium
+          fi
 
-      - name: E2E tests
+      - name: Build web for e2e (preview server)
         working-directory: apps/web
+        run: bun run build
+
+      - name: E2E tests (production preview)
+        working-directory: apps/web
+        env:
+          PW_PREVIEW: '1'
+          PLAYWRIGHT_WORKERS: '4'
         run: bunx playwright test
