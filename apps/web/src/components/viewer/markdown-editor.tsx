@@ -405,10 +405,23 @@ function buildExtensions(
 
         // 0. Image on the clipboard → persist as a local asset.
         const imageFile = imageFromTransfer(cd);
-        if (imageFile && workspaceId) {
-          event.preventDefault();
-          void insertImageAsset(view, imageFile, workspaceId);
-          return true;
+        if (imageFile) {
+          if (workspaceId) {
+            event.preventDefault();
+            void insertImageAsset(view, imageFile, workspaceId);
+            return true;
+          }
+          const hasText = Boolean((cd.getData('text/plain') ?? '').trim() || (cd.getData('text/html') ?? '').trim());
+          if (!hasText) {
+            // Image-only paste with no local workspace (e.g. guest session):
+            // handle explicitly so we don't fall through to a broken default.
+            event.preventDefault();
+            window.dispatchEvent(new CustomEvent('markview:toast', {
+              detail: { message: 'Images need a local workspace. Save a local copy to add images.' },
+            }));
+            return true;
+          }
+          // Mixed image+text payload: preserve normal text/table/URL handling.
         }
 
         const text = cd.getData('text/plain') ?? '';
@@ -454,8 +467,14 @@ function buildExtensions(
       },
       drop(event, view) {
         const files = Array.from(event.dataTransfer?.files ?? []).filter((f) => /^image\//.test(f.type));
-        if (files.length === 0 || !workspaceId) return false;
+        if (files.length === 0) return false;
         event.preventDefault();
+        if (!workspaceId) {
+          window.dispatchEvent(new CustomEvent('markview:toast', {
+            detail: { message: 'Images need a local workspace. Save a local copy to add images.' },
+          }));
+          return true;
+        }
         const pos = view.posAtCoords({ x: event.clientX, y: event.clientY }) ?? view.state.selection.main.head;
         void (async () => {
           let at = pos;
