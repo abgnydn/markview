@@ -405,8 +405,14 @@ function buildExtensions(
 
         // 0. Image on the clipboard → persist as a local asset.
         const imageFile = imageFromTransfer(cd);
-        if (imageFile && workspaceId) {
+        if (imageFile) {
           event.preventDefault();
+          if (!workspaceId) {
+            window.dispatchEvent(new CustomEvent('markview:toast', {
+              detail: { message: 'Images need a local workspace. Save a local copy to add images.' },
+            }));
+            return true;
+          }
           void insertImageAsset(view, imageFile, workspaceId);
           return true;
         }
@@ -454,8 +460,14 @@ function buildExtensions(
       },
       drop(event, view) {
         const files = Array.from(event.dataTransfer?.files ?? []).filter((f) => /^image\//.test(f.type));
-        if (files.length === 0 || !workspaceId) return false;
+        if (files.length === 0) return false;
         event.preventDefault();
+        if (!workspaceId) {
+          window.dispatchEvent(new CustomEvent('markview:toast', {
+            detail: { message: 'Images need a local workspace. Save a local copy to add images.' },
+          }));
+          return true;
+        }
         const pos = view.posAtCoords({ x: event.clientX, y: event.clientY }) ?? view.state.selection.main.head;
         void (async () => {
           let at = pos;
