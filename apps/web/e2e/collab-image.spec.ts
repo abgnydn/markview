@@ -55,6 +55,7 @@ test.describe('collab image handling', () => {
     expect(dropResult.prevented).toBe(true);
     expect(dropResult.dispatchResult).toBe(false);
     expect(dropResult.toast).toContain('Images need a local workspace.');
+    await expect(guest.getByText('Images need a local workspace.')).toBeVisible({ timeout: 10_000 });
     await expect(guest.locator('.editor-overlay')).toBeVisible();
     expect(guest.url()).toBe(beforeUrl);
 
