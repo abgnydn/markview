@@ -366,7 +366,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   // zen.css makes .viewer-main overflow: visible, so the WINDOW is the
   // scroller — .viewer-main.scrollTop is pinned at 0 and useless here.
   setActiveFile: async (fileId) => {
-    const outgoingId = get().activeFileId;
+    const { activeFileId: outgoingId, activeFileContent: outgoingContent } = get();
     if (outgoingId && typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
       try { localStorage.setItem(`mv-scroll-${outgoingId}`, String(window.scrollY)); } catch { /* ignore */ }
     }
@@ -374,11 +374,16 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     const dbFile = await db.files.get(fileId);
     if (token !== fileSwitchToken) return; // superseded by a newer file switch
     const commit = () => {
-      set({
+      set((state) => ({
         activeFileId: fileId,
-        activeFileContent: dbFile?.content ?? null,
+        // Reselecting the open file can queue a stale IndexedDB snapshot.
+        // Keep any live edit that arrived before that snapshot was committed.
+        activeFileContent: outgoingId === fileId && state.activeFileId === fileId
+          && state.activeFileContent !== outgoingContent
+          ? state.activeFileContent
+          : dbFile?.content ?? null,
         isContentLoading: false,
-      });
+      }));
     };
     const d = typeof document !== 'undefined' ? document as Document & {
       startViewTransition?: (cb: () => void) => unknown;
