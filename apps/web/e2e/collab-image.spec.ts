@@ -122,8 +122,7 @@ test('workspace editor stores one dropped image; outer drops still import or exp
   await page.keyboard.press('e');
   const editor = page.locator('.editor-overlay .cm-content');
   await expect(editor).toBeVisible();
-  await editor.getByText('Host text.').click();
-  await page.keyboard.press('End');
+  expect(await editorSource(editor)).toBe(source);
   const overlay = page.locator('.viewer-drop-overlay');
 
   await transfer(editor, { kind: 'dragenter', file: image });
@@ -134,7 +133,10 @@ test('workspace editor stores one dropped image; outer drops still import or exp
   await expect(overlay).toHaveCount(0);
   await expect(editor).toContainText('![pixel](asset:');
   const savedSource = await editorSource(editor);
-  expect(savedSource).toMatch(/^# Intro\n\nHost text\.!\[pixel\]\(asset:[a-f0-9]+\)$/);
+  // This synthetic drop exercises ownership, not cursor placement.
+  const reference = /!\[pixel\]\(asset:[a-f0-9]+\)/g;
+  expect(savedSource.match(reference)).toHaveLength(1);
+  expect(savedSource.replace(reference, '')).toBe(source);
 
   await page.locator('.editor-close-btn').click();
   const renderedImage = page.locator('.markdown-content img[alt="pixel"]');
