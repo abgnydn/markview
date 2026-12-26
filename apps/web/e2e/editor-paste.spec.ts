@@ -1,14 +1,15 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { uploadFile } from './helpers';
 
 const TSV = 'name\tcount\nAda\t2';
 
-async function pasteText(page: import('@playwright/test').Page, text: string) {
-  await page.locator('.cm-content').evaluate((el, value) => {
-    const dt = new DataTransfer();
-    dt.setData('text/plain', value);
-    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+async function pasteText(page: Page, text: string) {
+  await page.evaluate(async (value) => {
+    await navigator.clipboard.writeText(value);
   }, text);
+  const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
+  await page.keyboard.press(`${mod}+v`);
 }
 
 async function openEditor(page: import('@playwright/test').Page) {
@@ -40,7 +41,7 @@ test.describe('Editor smart paste', () => {
     const editor = page.locator('.cm-content');
     const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
 
-    // Inside fenced code: TSV paste must stay literal (no markdown table).
+    // Inside fenced code (nested JS language): TSV paste must stay literal.
     await editor.getByText('const seed = 1;').click();
     await page.keyboard.press('End');
     await page.keyboard.press('Enter');
@@ -53,25 +54,33 @@ test.describe('Editor smart paste', () => {
     // Undo removes the pasted TSV but keeps code intact.
     await page.keyboard.press(`${mod}+z`);
     await expect(editor).toContainText('const seed = 1;');
-    await expect(editor).not.toContainText('Ada\t2');
+    await expect(editor).not.toContainText('name\tcount');
+    await expect(editor).not.toContainText('| name | count |');
 
-    // Outside code (prose): same TSV becomes a markdown table (control).
-    await editor.getByText('PROSE').click();
-    await page.keyboard.press('End');
-    await page.keyboard.press('Enter');
+    // Re-paste after undo: still literal inside code.
     await pasteText(page, TSV);
-    await expect(editor).toContainText('| name | count |');
-    await expect(editor).toContainText('| Ada | 2 |');
+    await expect(editor).toContainText('name\tcount');
+    await expect(editor).toContainText('Ada\t2');
+    await expect(editor).not.toContainText('| name | count |');
 
-    // Save and reopen: prose table persists; code block remains literal.
+    // Save and reopen: literal TSV remains in code (no table corruption).
     await page.keyboard.press(`${mod}+s`);
     await page.keyboard.press('Escape');
     await expect(page.locator('.editor-overlay')).toHaveCount(0);
 
     await openEditor(page);
     const reopened = page.locator('.cm-content');
+    await expect(reopened).toContainText('const seed = 1;');
+    await expect(reopened).toContainText('name\tcount');
+    await expect(reopened).toContainText('Ada\t2');
+    await expect(reopened).not.toContainText('| name | count |');
+
+    // Outside code (prose): same TSV becomes a markdown table (control).
+    await reopened.getByText('PROSE').click();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await pasteText(page, TSV);
     await expect(reopened).toContainText('| name | count |');
     await expect(reopened).toContainText('| Ada | 2 |');
-    await expect(reopened).toContainText('const seed = 1;');
   });
 });
