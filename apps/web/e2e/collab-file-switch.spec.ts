@@ -3,8 +3,7 @@
 import { test, expect } from './fixtures';
 import { openWithFiles, revealSidebar } from './helpers';
 
-// Characterization for the investigation branch, not a test to merge as-is.
-test('diagnostic: a queued host file switch can hide a synced guest edit until the file is reopened', async ({ context, page }) => {
+test('a queued host file switch preserves an edit already synced to its reader', async ({ context, page }) => {
   test.setTimeout(75_000);
   await page.addInitScript(() => localStorage.setItem('markview-atmosphere', 'none'));
   await page.goto('/');
@@ -14,6 +13,8 @@ test('diagnostic: a queued host file switch can hide a synced guest edit until t
   ]);
   const hostReader = page.locator('.markdown-content').first();
   await expect(hostReader).toContainText('Original host paragraph.');
+  const wordCount = page.locator('.toolbar-reading-stats .toolbar-stat').last();
+  const originalWords = await wordCount.textContent();
   await revealSidebar(page);
   await page.locator('.collab-share-btn').click();
   await page.locator('.collab-btn-primary').click();
@@ -62,9 +63,17 @@ test('diagnostic: a queued host file switch can hide a synced guest edit until t
   // Wait for the real collaborative flush and Markdown render to finish;
   // seeing the edit here rules out missing input or missing delivery.
   await expect(hostReader).toContainText(token, { timeout: 15_000 });
+  await expect(wordCount).not.toHaveText(originalWords!);
+  const syncedWords = await wordCount.textContent();
 
-  await page.evaluate(() => document.dispatchEvent(new Event('markview:e2e-resume-file-switch')));
-  await expect(hostReader).not.toContainText(token);
+  await page.evaluate(async () => {
+    document.dispatchEvent(new Event('markview:e2e-resume-file-switch'));
+    // Let the host render the resumed commit. The toolbar count is derived
+    // directly from viewer source, not delayed by async Markdown rendering.
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
+  await expect(wordCount).toHaveText(syncedWords!);
+  await expect(hostReader).toContainText(token);
   await expect(hostReader).toContainText('Original host paragraph.');
   await expect(guestEditor).toContainText(token);
 
