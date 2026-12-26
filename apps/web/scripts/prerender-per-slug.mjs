@@ -17,12 +17,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { applyPageHead, escapeHtml as esc, ORIGIN } from "./seo-head.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const webRoot = path.resolve(__dirname, "..");
-const portfolioJsonPath = path.resolve(webRoot, "out/portfolio/index.json");
-const builtIndexPath = path.resolve(webRoot, "out/index.html");
-const ORIGIN = "https://markview.ai";
+const outRoot = process.env.MARKVIEW_OUT_DIR ? path.resolve(process.env.MARKVIEW_OUT_DIR) : path.resolve(webRoot, "out");
+const portfolioJsonPath = path.join(outRoot, "portfolio/index.json");
+const builtIndexPath = path.join(outRoot, "index.html");
 
 if (!fs.existsSync(builtIndexPath)) {
   console.error(`✗ ${builtIndexPath} missing — run vite build first`);
@@ -35,8 +36,6 @@ if (!fs.existsSync(portfolioJsonPath)) {
 
 const data = JSON.parse(fs.readFileSync(portfolioJsonPath, "utf-8"));
 const indexHtml = fs.readFileSync(builtIndexPath, "utf-8");
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const categories = data.categories ?? {};
 function tagLabel(t) { return categories[t]?.label ?? t; }
@@ -110,10 +109,12 @@ const urls = [
   // The product page is what markview.ai is ABOUT — it outranks the
   // portfolio section for search engines. Privacy is a first-class page
   // for a product whose entire pitch is privacy.
-  { loc: `${ORIGIN}/`,         priority: "1.0" },
-  { loc: `${ORIGIN}/privacy`,  priority: "0.5" },
-  { loc: `${ORIGIN}/terms`,    priority: "0.3" },
-  { loc: `${ORIGIN}/projects`, priority: "0.7" },
+  // Cloudflare Pages serves directory-index pages with a trailing slash
+  // (308 from /privacy -> /privacy/), so canonicals and sitemap use it too.
+  { loc: `${ORIGIN}/`,          priority: "1.0" },
+  { loc: `${ORIGIN}/privacy/`,  priority: "0.5" },
+  { loc: `${ORIGIN}/terms/`,    priority: "0.3" },
+  { loc: `${ORIGIN}/projects/`, priority: "0.7" },
 ];
 
 for (const p of data.projects) {
@@ -123,31 +124,32 @@ for (const p of data.projects) {
   // description out of it.
   const ogDesc  = ((p.lede && p.lede.length > 40 ? p.lede : p.tagline) || "").trim();
   const ogImage = `${ORIGIN}/og/${p.slug}.png`;
-  const canonical = `${ORIGIN}/p/${p.slug}`;
+  const canonical = `${ORIGIN}/p/${p.slug}/`;
+  const projectLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    name: p.name,
+    description: ogDesc,
+    url: canonical,
+    codeRepository: p.repo_url,
+    ...(p.language ? { programmingLanguage: p.language } : {}),
+    author: { "@type": "Person", name: "Ahmet Barış Günaydın", url: "https://github.com/abgnydn" },
+  };
 
-  const metaTags = `
-    <meta property="og:title" content="${esc(ogTitle)}" />
-    <meta property="og:description" content="${esc(ogDesc)}" />
-    <meta property="og:image" content="${esc(ogImage)}" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:type" content="article" />
-    <meta property="og:url" content="${esc(canonical)}" />
-    <meta property="og:site_name" content="MarkView" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${esc(ogTitle)}" />
-    <meta name="twitter:description" content="${esc(ogDesc)}" />
-    <meta name="twitter:image" content="${esc(ogImage)}" />
-    <link rel="canonical" href="${esc(canonical)}" />
-    <meta name="robots" content="index, follow" />`;
-
-  const html = indexHtml
-    .replace(/<title>.*?<\/title>/, `<title>${esc(ogTitle)}</title>`)
-    .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, `<meta name="description" content="${esc(ogDesc)}" />`)
-    .replace("</head>", `${metaTags}${inlineStyles}\n  </head>`)
+  // Rewrite the homepage shell's head in place — never append a second block.
+  const html = applyPageHead(indexHtml, {
+    title: ogTitle,
+    description: ogDesc,
+    canonical,
+    ogType: "article",
+    ogImage,
+    robots: "index, follow",
+    jsonLd: projectLd,
+  })
+    .replace("</head>", `${inlineStyles}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${renderProjectSnapshot(p)}</div>`);
 
-  const slugDir = path.resolve(webRoot, "out/p", p.slug);
+  const slugDir = path.join(outRoot, "p", p.slug);
   fs.mkdirSync(slugDir, { recursive: true });
   fs.writeFileSync(path.join(slugDir, "index.html"), html);
   okCount++;
@@ -166,7 +168,7 @@ ${urls.map((u) => `  <url>
   </url>`).join("\n")}
 </urlset>
 `;
-fs.writeFileSync(path.resolve(webRoot, "out/sitemap.xml"), sitemap);
+fs.writeFileSync(path.join(outRoot, "sitemap.xml"), sitemap);
 
 // Robots.txt (overwrite to include the sitemap pointer).
 const robots = `User-agent: *
@@ -174,7 +176,7 @@ Allow: /
 
 Sitemap: ${ORIGIN}/sitemap.xml
 `;
-fs.writeFileSync(path.resolve(webRoot, "out/robots.txt"), robots);
+fs.writeFileSync(path.join(outRoot, "robots.txt"), robots);
 
 console.log(`✓ Per-slug pages: ${okCount} → out/p/<slug>/index.html`);
 console.log(`✓ Sitemap: ${urls.length} URLs → out/sitemap.xml`);

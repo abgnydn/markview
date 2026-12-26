@@ -17,13 +17,16 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { applyPageHead, escapeHtml as esc, ORIGIN } from "./seo-head.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const webRoot = path.resolve(__dirname, "..");
-const portfolioJsonPath = path.resolve(webRoot, "out/portfolio/index.json");
-const builtIndexPath = path.resolve(webRoot, "out/index.html");
-const outDir = path.resolve(webRoot, "out/projects");
-const outPath = path.resolve(outDir, "index.html");
+// The regression test points this at an isolated fixture; real builds use out.
+const outRoot = process.env.MARKVIEW_OUT_DIR ? path.resolve(process.env.MARKVIEW_OUT_DIR) : path.resolve(webRoot, "out");
+const portfolioJsonPath = path.join(outRoot, "portfolio/index.json");
+const builtIndexPath = path.join(outRoot, "index.html");
+const outDir = path.join(outRoot, "projects");
+const outPath = path.join(outDir, "index.html");
 
 if (!fs.existsSync(builtIndexPath)) {
   console.error(`✗ built index missing at ${builtIndexPath}; run 'vite build' first`);
@@ -36,8 +39,6 @@ if (!fs.existsSync(portfolioJsonPath)) {
 
 const data = JSON.parse(fs.readFileSync(portfolioJsonPath, "utf-8"));
 const indexHtml = fs.readFileSync(builtIndexPath, "utf-8");
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // Sort projects: featured first (in declared `order`), then by recent push.
 const sorted = [...data.projects].sort((a, b) => {
@@ -295,24 +296,27 @@ const inlineStyles = `
     }
   </style>`;
 
-const ogMetaTags = `
-    <meta property="og:title" content="${esc(ogTitle)}" />
-    <meta property="og:description" content="${esc(ogDesc)}" />
-    <meta property="og:image" content="https://markview.ai/og-image.png" />
-    <meta property="og:type" content="profile" />
-    <meta property="og:url" content="https://markview.ai/projects" />
-    <meta property="og:site_name" content="MarkView" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${esc(ogTitle)}" />
-    <meta name="twitter:description" content="${esc(ogDesc)}" />
-    <meta name="twitter:image" content="https://markview.ai/og-image.png" />
-    <link rel="canonical" href="https://markview.ai/projects" />
-    <meta name="robots" content="index, follow" />`;
+// Rewrite the homepage shell's head in place — never append a second block.
+const canonical = `${ORIGIN}/projects/`;
+const projectListLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: ogTitle,
+  description: ogDesc,
+  url: canonical,
+  isPartOf: { "@type": "WebSite", name: "MarkView", url: `${ORIGIN}/` },
+};
 
-let newHtml = indexHtml
-  .replace(/<title>.*?<\/title>/, `<title>${esc(ogTitle)}</title>`)
-  .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, `<meta name="description" content="${esc(ogDesc)}" />`)
-  .replace("</head>", `${ogMetaTags}${inlineStyles}\n  </head>`)
+let newHtml = applyPageHead(indexHtml, {
+  title: ogTitle,
+  description: ogDesc,
+  canonical,
+  ogType: "profile",
+  ogImage: `${ORIGIN}/og-image.png`,
+  robots: "index, follow",
+  jsonLd: projectListLd,
+})
+  .replace("</head>", `${inlineStyles}\n  </head>`)
   .replace('<div id="root"></div>', `<div id="root">${projectListHTML}</div>`);
 
 fs.mkdirSync(outDir, { recursive: true });
