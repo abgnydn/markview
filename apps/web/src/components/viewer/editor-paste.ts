@@ -75,7 +75,7 @@ function nodeIsCodeName(name: string): boolean {
  *  parser nodes inside fenced code are still detected. */
 function posInCode(state: EditorState, pos: number): boolean {
   const check = (side: -1 | 1): boolean => {
-    let node: ReturnType<typeof syntaxTree> extends { resolveInner: (...a: any[]) => infer N } ? N | null : any = syntaxTree(state).resolveInner(pos, side);
+    const node: ReturnType<typeof syntaxTree> extends { resolveInner: (...a: any[]) => infer N } ? N | null : any = syntaxTree(state).resolveInner(pos, side);
     for (let cur: any = node; cur; cur = cur.parent) {
       if (nodeIsCodeName(cur.type.name)) return true;
     }
