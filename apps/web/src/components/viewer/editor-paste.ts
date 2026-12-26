@@ -73,16 +73,19 @@ function nodeIsCodeName(name: string): boolean {
 /** True when a document position is inside a code block or inline code.
  *  Walks ancestor nodes (not just the innermost node) so nested language
  *  parser nodes inside fenced code are still detected. */
-function posInCode(state: EditorState, pos: number): boolean {
-  const check = (side: -1 | 1): boolean => {
-    const node: ReturnType<typeof syntaxTree> extends { resolveInner: (...a: any[]) => infer N } ? N | null : any = syntaxTree(state).resolveInner(pos, side);
-    for (let cur: any = node; cur; cur = cur.parent) {
-      if (nodeIsCodeName(cur.type.name)) return true;
+function posInCode(state: EditorState, pos: number, side: -1 | 1): boolean {
+  const node: ReturnType<typeof syntaxTree> extends { resolveInner: (...a: any[]) => infer N } ? N | null : any = syntaxTree(state).resolveInner(pos, side);
+  for (let cur: any = node; cur; cur = cur.parent) {
+    if (!nodeIsCodeName(cur.type.name)) continue;
+    const name = cur.type.name;
+    // A collapsed cursor at the outer boundary of inline/code-mark nodes is
+    // outside the code content (e.g. after closing backtick in `foo`|bar).
+    if (name === 'InlineCode' || name === 'CodeMark') {
+      if (side === -1 && pos === cur.to) continue;
+      if (side === 1 && pos === cur.from) continue;
     }
-    return false;
-  };
-  if (check(-1)) return true;
-  if (pos < state.doc.length && check(1)) return true;
+    return true;
+  }
   // Empty-line positions inside fenced code can resolve to the block node.
   const line = state.doc.lineAt(pos);
   if (line.from === line.to) {
@@ -91,11 +94,10 @@ function posInCode(state: EditorState, pos: number): boolean {
     tree.iterate({
       from: line.from,
       to: line.to,
-      enter(node) {
-        if (nodeIsCodeName(node.type.name)) found = true;
+      enter(n) {
+        if (nodeIsCodeName(n.type.name)) found = true;
       },
     });
-    // Also inspect enclosing nodes at line start/end for block context.
     if (!found) {
       for (let cur: any = tree.resolveInner(line.from, 1); cur; cur = cur.parent) {
         if (nodeIsCodeName(cur.type.name)) { found = true; break; }
@@ -109,7 +111,11 @@ function posInCode(state: EditorState, pos: number): boolean {
 /** True when the selection touches code (fenced block or inline code).
  *  Used to suppress smart-paste transforms that would corrupt literal code. */
 export function isInCodeContext(state: EditorState, from: number, to: number): boolean {
-  if (posInCode(state, from)) return true;
-  if (to !== from && posInCode(state, to)) return true;
+  if (posInCode(state, from, -1)) return true;
+  if (posInCode(state, from, 1)) return true;
+  if (to !== from) {
+    if (posInCode(state, to, -1)) return true;
+    if (posInCode(state, to, 1)) return true;
+  }
   return false;
 }

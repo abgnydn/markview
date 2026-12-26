@@ -22,13 +22,15 @@ describe('smart-paste code-context guard', () => {
     expect(isInCodeContext(s, outside, outside)).toBe(false);
   });
 
-  it('detects inline code context', () => {
-    const doc = 'Use `npm test` please';
+  it('detects inline code context but not the boundary after closing backtick', () => {
+    const doc = 'Use `foo`bar please';
     const s = state(doc);
-    const inside = doc.indexOf('npm');
-    const outside = doc.indexOf('please');
+    const inside = doc.indexOf('foo');
+    const afterClosingBacktick = doc.indexOf('bar'); // immediately after closing `
+    const prose = doc.indexOf('please');
     expect(isInCodeContext(s, inside, inside)).toBe(true);
-    expect(isInCodeContext(s, outside, outside)).toBe(false);
+    expect(isInCodeContext(s, afterClosingBacktick, afterClosingBacktick)).toBe(false);
+    expect(isInCodeContext(s, prose, prose)).toBe(false);
   });
 
   it('keeps TSV -> table conversion outside code (control)', () => {

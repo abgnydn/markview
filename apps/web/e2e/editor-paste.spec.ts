@@ -12,7 +12,7 @@ async function pasteText(page: Page, text: string) {
   await page.keyboard.press(`${mod}+v`);
 }
 
-async function openEditor(page: import('@playwright/test').Page) {
+async function openEditor(page: Page) {
   await page.hover('.zen-zone-top');
   await page.keyboard.press('e');
   await expect(page.locator('.editor-overlay')).toBeVisible();
