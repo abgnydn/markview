@@ -26,7 +26,7 @@ import type { Awareness } from 'y-protocols/awareness';
 import { MarkdownRenderer } from './markdown-renderer';
 import { markviewCompletions, invalidateCompletionCache } from './editor-completions';
 import { slashCommands } from './editor-slash';
-import { clipboardToTable } from './editor-paste';
+import { clipboardToTable, isInCodeContext } from './editor-paste';
 import { smartTypography } from './editor-typography';
 import { createFormatBubble } from './editor-bubble';
 import { useFocusReturn } from '@/hooks/use-focus-return';
@@ -415,6 +415,10 @@ function buildExtensions(
         const html = cd.getData('text/html') ?? '';
         const { state } = view;
         const sel = state.selection.main;
+        // Inside code fences / inline code, keep pastes literal (never convert
+        // to tables or rewrite URLs). This preserves code content verbatim.
+        if (isInCodeContext(state, sel.from, sel.to)) return false;
+
         const urlMatch = text.trim().match(/^(https?:\/\/[^\s]+)$/i);
 
         // 1. URL over a non-empty selection → wrap it as a link.
