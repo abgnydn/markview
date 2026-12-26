@@ -35,32 +35,53 @@ test.describe('collab image handling', () => {
     const beforeUrl = guest.url();
 
     // Image-only drop (no workspace): handled explicitly, no navigation.
-    const dropPrevented = await guest.locator('.cm-content').evaluate((el) => {
-      const dt = new DataTransfer();
-      dt.items.add(new File([new Uint8Array([137, 80, 78, 71])], 'pic.png', { type: 'image/png' }));
-      const ev = new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true });
-      const dispatchResult = el.dispatchEvent(ev);
-      return { prevented: ev.defaultPrevented, dispatchResult };
+    const dropResult = await guest.locator('.cm-content').evaluate((el) => {
+      return new Promise<{ prevented: boolean; dispatchResult: boolean; toast: string | null }>((resolve) => {
+        let toast: string | null = null;
+        const onToast = (e: Event) => {
+          toast = (e as CustomEvent<{ message?: string }>).detail?.message ?? null;
+        };
+        window.addEventListener('markview:toast', onToast as EventListener, { once: true });
+        const dt = new DataTransfer();
+        dt.items.add(new File([new Uint8Array([137, 80, 78, 71])], 'pic.png', { type: 'image/png' }));
+        const ev = new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true });
+        const dispatchResult = el.dispatchEvent(ev);
+        setTimeout(() => {
+          window.removeEventListener('markview:toast', onToast as EventListener);
+          resolve({ prevented: ev.defaultPrevented, dispatchResult, toast });
+        }, 300);
+      });
     });
-    expect(dropPrevented.prevented).toBe(true);
-    expect(dropPrevented.dispatchResult).toBe(false);
+    expect(dropResult.prevented).toBe(true);
+    expect(dropResult.dispatchResult).toBe(false);
+    expect(dropResult.toast).toContain('Images need a local workspace.');
     await expect(guest.locator('.editor-overlay')).toBeVisible();
-    await expect(guest.getByText('Images need a local workspace.')).toBeVisible({ timeout: 10_000 });
     expect(guest.url()).toBe(beforeUrl);
 
     // Image-only paste (no workspace): handled explicitly, document unchanged.
     await guest.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    const pastePrevented = await guest.locator('.cm-content').evaluate((el) => {
-      const dt = new DataTransfer();
-      dt.items.add(new File([new Uint8Array([137, 80, 78, 71])], 'pic.png', { type: 'image/png' }));
-      const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
-      const dispatchResult = el.dispatchEvent(ev);
-      return { prevented: ev.defaultPrevented, dispatchResult, text: el.textContent || '' };
+    const pasteResult = await guest.locator('.cm-content').evaluate((el) => {
+      return new Promise<{ prevented: boolean; dispatchResult: boolean; toast: string | null; text: string }>((resolve) => {
+        let toast: string | null = null;
+        const onToast = (e: Event) => {
+          toast = (e as CustomEvent<{ message?: string }>).detail?.message ?? null;
+        };
+        window.addEventListener('markview:toast', onToast as EventListener, { once: true });
+        const dt = new DataTransfer();
+        dt.items.add(new File([new Uint8Array([137, 80, 78, 71])], 'pic.png', { type: 'image/png' }));
+        const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+        const dispatchResult = el.dispatchEvent(ev);
+        setTimeout(() => {
+          window.removeEventListener('markview:toast', onToast as EventListener);
+          resolve({ prevented: ev.defaultPrevented, dispatchResult, toast, text: el.textContent || '' });
+        }, 300);
+      });
     });
-    expect(pastePrevented.prevented).toBe(true);
-    expect(pastePrevented.dispatchResult).toBe(false);
-    expect(pastePrevented.text).toContain('Host text.');
-    expect(pastePrevented.text).not.toContain('data:image');
+    expect(pasteResult.prevented).toBe(true);
+    expect(pasteResult.dispatchResult).toBe(false);
+    expect(pasteResult.toast).toContain('Images need a local workspace.');
+    expect(pasteResult.text).toContain('Host text.');
+    expect(pasteResult.text).not.toContain('data:image');
 
     // Mixed image+text payload: text must still be inserted (not swallowed).
     await guest.locator('.cm-content').getByText('Host text.').click();
