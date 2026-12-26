@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Project-level portable OpenCode settings for MarkView.
+  // Global profile (~/.config/opencode) remains the source of shared
+  // model/agent/shell/permission policy; this file only pins project-safe
+  // compaction behavior.
+  "compaction": {
+    "auto": true,
+    "background": false,
+    "buffer": "30%",
+    "keep": {
+      "tokens": 15000
+    }
+  }
+}
