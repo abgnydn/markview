@@ -55,9 +55,29 @@ jobs:
         with:
           bun-version: 1.3.13
 
+      - name: Cache bun install
+        if: steps.revision.outputs.current == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-1.3.13-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+
       - name: Install dependencies
         if: steps.revision.outputs.current == 'true'
         run: bun install --frozen-lockfile
+
+      - name: Resolve Playwright version
+        if: steps.revision.outputs.current == 'true'
+        id: pw
+        run: echo "version=$(bun pm ls 2>/dev/null | grep -o '@playwright/test@[0-9.]*' | head -1 | cut -d@ -f3)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        if: steps.revision.outputs.current == 'true'
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
 
       - name: Build (runs prebuild → prerender-projects + vite build)
         if: steps.revision.outputs.current == 'true'
@@ -180,6 +200,16 @@ jobs:
           streak=0
           attempt=0
           while [ "$(date +%s)" -lt "$deadline" ]; do
+            # A newer commit on main supersedes this deploy — don't sit in the
+            # gate for a revision that is no longer current.
+            if git fetch -q origin main --depth=1 2>/dev/null; then
+              main_now="$(git rev-parse FETCH_HEAD)"
+              if [ "$main_now" != "$expected" ]; then
+                echo "Superseded by newer main commit $main_now — stopping gate for $expected"
+                echo "Superseded deploy of $expected (main is now $main_now)" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
             attempt=$((attempt + 1))
             if consistent; then
               streak=$((streak + 1))
@@ -201,7 +231,14 @@ jobs:
       - name: Install smoke-test browser
         if: steps.release.outputs.current == 'true'
         working-directory: apps/web
-        run: bunx playwright install --with-deps chromium
+        run: |
+          # On a cache hit the browser is already unpacked; the ubuntu runner
+          # image ships the system libs Chromium needs, so skip apt there.
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            bunx playwright install chromium
+          else
+            bunx playwright install --with-deps chromium
+          fi
 
       - name: Production browser smoke test
         if: steps.release.outputs.current == 'true'
