@@ -409,6 +409,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       let saved: number = 0;
       try { saved = parseInt(localStorage.getItem(`mv-scroll-${fileId}`) || '0', 10) || 0; } catch { /* ignore */ }
       requestAnimationFrame(() => requestAnimationFrame(() => {
+        // A newer selection can begin before these frames run.
+        if (token !== fileSwitchToken) return;
         window.scrollTo({ top: saved, behavior: 'instant' });
       }));
     }
