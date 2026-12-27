@@ -48,14 +48,20 @@ export async function downloadAsStaticSite(
   // Build each page
   for (const page of pages) {
     const sidebar = buildSidebar(pages, page.htmlFilename);
-    const fullHtml = buildPageHtml(page.filename.replace(/\.md$/i, ''), page.content, sidebar, title);
+    const fullHtml = buildPageHtml(
+      page.filename.replace(/\.md$/i, ''),
+      page.content,
+      sidebar,
+      title,
+      page.htmlFilename,
+    );
     siteFolder.file(page.htmlFilename, fullHtml);
   }
 
   // Index.html → redirect to first file (page names never collide with
   // it — 'index.html' is pre-reserved in usedNames above).
   if (pages.length > 0) {
-    const indexHtml = `<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=${encodeSitePath(pages[0].htmlFilename)}"></head><body></body></html>`;
+    const indexHtml = `<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=${relativeSiteUrl('index.html', pages[0].htmlFilename)}"></head><body></body></html>`;
     siteFolder.file('index.html', indexHtml);
   }
 
@@ -68,6 +74,24 @@ function encodeSitePath(filename: string): string {
   return filename.split('/').map((segment) => encodeURIComponent(segment)).join('/');
 }
 
+/**
+ * Resolve `toPage` (e.g. 'docs/sub/deep.html' or 'style.css') relative to
+ * `fromPage`'s folder (e.g. 'docs/sub/page.html'). Exported pages can live in
+ * nested folders, so links and the stylesheet must climb back to the site
+ * root with `../` instead of assuming every page sits beside style.css.
+ */
+function relativeSiteUrl(fromPage: string, toPage: string): string {
+  const fromDir = fromPage.split('/').slice(0, -1);
+  const toParts = toPage.split('/');
+  const toDir = toParts.slice(0, -1);
+  let common = 0;
+  while (common < fromDir.length && common < toDir.length && fromDir[common] === toDir[common]) {
+    common += 1;
+  }
+  const up = Array(fromDir.length - common).fill('..');
+  return encodeSitePath([...up, ...toParts.slice(common)].join('/'));
+}
+
 function buildSidebar(
   pages: { filename: string; htmlFilename: string }[],
   currentPage: string
@@ -76,19 +100,25 @@ function buildSidebar(
     .map((p) => {
       const isActive = p.htmlFilename === currentPage;
       const name = p.filename.replace(/\.md$/i, '');
-      return `<a href="${encodeSitePath(p.htmlFilename)}" class="nav-item${isActive ? ' active' : ''}">${escapeHtmlText(name)}</a>`;
+      return `<a href="${relativeSiteUrl(currentPage, p.htmlFilename)}" class="nav-item${isActive ? ' active' : ''}">${escapeHtmlText(name)}</a>`;
     })
     .join('\n');
 }
 
-function buildPageHtml(pageTitle: string, bodyHtml: string, sidebarHtml: string, siteTitle: string): string {
+function buildPageHtml(
+  pageTitle: string,
+  bodyHtml: string,
+  sidebarHtml: string,
+  siteTitle: string,
+  pageHtmlFilename: string
+): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${escapeHtmlText(pageTitle)} — ${escapeHtmlText(siteTitle)}</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="${relativeSiteUrl(pageHtmlFilename, 'style.css')}">
 ${katexCssLink(bodyHtml)}
 </head>
 <body>
