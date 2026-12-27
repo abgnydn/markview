@@ -37,7 +37,7 @@ export async function downloadAsStaticSite(
     // Strip YAML frontmatter like the viewer does — a leading `---` block
     // otherwise renders as a stray <hr> + garbled heading.
     const html = await renderMarkdownForExport(parseFrontmatter(file.content).content);
-    const htmlFilename = uniqueEntryName(usedNames, file.filename.replace(/\.md$/i, '.html'));
+    const htmlFilename = uniqueEntryName(usedNames, file.filename.replace(/\.(?:md|markdown)$/i, '.html'));
     pages.push({ filename: file.filename, htmlFilename, content: html });
   }
 
