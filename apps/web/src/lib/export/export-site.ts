@@ -55,12 +55,17 @@ export async function downloadAsStaticSite(
   // Index.html → redirect to first file (page names never collide with
   // it — 'index.html' is pre-reserved in usedNames above).
   if (pages.length > 0) {
-    const indexHtml = `<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=${encodeURI(pages[0].htmlFilename)}"></head><body></body></html>`;
+    const indexHtml = `<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=${encodeSitePath(pages[0].htmlFilename)}"></head><body></body></html>`;
     siteFolder.file('index.html', indexHtml);
   }
 
   const blob = await zip.generateAsync({ type: 'blob' });
   triggerDownload(blob, `${title}-site.zip`);
+}
+
+function encodeSitePath(filename: string): string {
+  // Keep folder separators, but encode URL delimiters in each filename.
+  return filename.split('/').map((segment) => encodeURIComponent(segment)).join('/');
 }
 
 function buildSidebar(
@@ -71,7 +76,7 @@ function buildSidebar(
     .map((p) => {
       const isActive = p.htmlFilename === currentPage;
       const name = p.filename.replace(/\.md$/i, '');
-      return `<a href="${encodeURI(p.htmlFilename)}" class="nav-item${isActive ? ' active' : ''}">${escapeHtmlText(name)}</a>`;
+      return `<a href="${encodeSitePath(p.htmlFilename)}" class="nav-item${isActive ? ' active' : ''}">${escapeHtmlText(name)}</a>`;
     })
     .join('\n');
 }
