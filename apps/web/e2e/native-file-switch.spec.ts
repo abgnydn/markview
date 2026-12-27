@@ -16,15 +16,17 @@ test('diagnostic: overlapping native file transitions retain the final selection
     { name: 'alpha.md', content: longDoc('Alpha') },
     { name: 'beta.md', content: longDoc('Beta') },
   ]);
-  const heading = page.locator('.markdown-content h2').first();
-  await expect(heading).toHaveText('Start 0');
+  const paragraph = page.locator('.markdown-content p').first();
+  await expect(paragraph).toContainText('has space for the scroll fixture.');
   await revealSidebar(page);
   const select = async (name: string) => {
     await page.locator('.sidebar-item', { hasText: name }).evaluate((el: HTMLElement) => el.click());
-    await expect(heading).toHaveText(`${name[0].toUpperCase()}${name.slice(1)} 0`);
+    await expect(paragraph).toContainText(`${name[0].toUpperCase()}${name.slice(1)} paragraph 0`);
     await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
   };
   const y = () => page.evaluate(() => Math.round(window.scrollY));
+  await select('start');
+  await expect.poll(y).toBe(0);
   for (const [file, top] of [['alpha', 600], ['beta', 1400]] as const) {
     await select(file);
     await expect.poll(y).toBe(0);
@@ -94,11 +96,15 @@ test('diagnostic: overlapping native file transitions retain the final selection
     alpha.click();
   });
 
-  await expect(page.locator('html')).toHaveAttribute('data-native-switch-settled', '2');
-  const trace = await page.locator('html').getAttribute('data-native-switch-trace');
-  console.log(`Native file switch trace: ${trace}`);
-  expect(trace).toContain('"start:2"');
-  expect(trace).not.toContain('"reject:');
-  await expect(heading).toHaveText('Beta 0');
-  await expect.poll(y).toBe(1400);
+  try {
+    await expect(page.locator('html')).toHaveAttribute('data-native-switch-settled', '2');
+    await expect(paragraph).toContainText('Beta paragraph 0');
+    await expect.poll(y).toBe(1400);
+    const trace = await page.locator('html').getAttribute('data-native-switch-trace');
+    expect(trace).toContain('"start:2"');
+    expect(trace).not.toContain('"reject:');
+  } finally {
+    const trace = await page.locator('html').getAttribute('data-native-switch-trace');
+    console.log(`Native file switch trace: ${trace}`);
+  }
 });
