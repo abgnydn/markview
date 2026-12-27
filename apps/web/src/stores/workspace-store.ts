@@ -366,14 +366,19 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   // zen.css makes .viewer-main overflow: visible, so the WINDOW is the
   // scroller — .viewer-main.scrollTop is pinned at 0 and useless here.
   setActiveFile: async (fileId) => {
-    const { activeFileId: outgoingId, activeFileContent: outgoingContent } = get();
+    const { activeWorkspaceId: workspaceId, activeFileId: outgoingId, activeFileContent: outgoingContent } = get();
+    const workspaceToken = workspaceSwitchToken;
+    // A workspace switch supersedes file work even before its async load
+    // replaces the active workspace.
+    const stillInWorkspace = () => workspaceToken === workspaceSwitchToken && get().activeWorkspaceId === workspaceId;
     if (outgoingId && typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
       try { localStorage.setItem(`mv-scroll-${outgoingId}`, String(window.scrollY)); } catch { /* ignore */ }
     }
     const token = ++fileSwitchToken;
     const dbFile = await db.files.get(fileId);
-    if (token !== fileSwitchToken) return; // superseded by a newer file switch
+    if (token !== fileSwitchToken || !stillInWorkspace()) return;
     const commit = () => {
+      if (!stillInWorkspace()) return;
       set((state) => ({
         activeFileId: fileId,
         // Reselecting the open file can queue a stale IndexedDB snapshot.
@@ -409,8 +414,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       let saved: number = 0;
       try { saved = parseInt(localStorage.getItem(`mv-scroll-${fileId}`) || '0', 10) || 0; } catch { /* ignore */ }
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        // A newer selection can begin before these frames run.
-        if (token !== fileSwitchToken) return;
+        // A newer file or workspace selection can begin before these frames run.
+        if (token !== fileSwitchToken || !stillInWorkspace()) return;
         window.scrollTo({ top: saved, behavior: 'instant' });
       }));
     }
