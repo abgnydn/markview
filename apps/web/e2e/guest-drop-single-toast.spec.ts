@@ -14,6 +14,10 @@ import { openWithFiles, revealSidebar } from './helpers';
 const source = '# Intro\n\nHost text.';
 const image = { name: 'pixel.gif', mimeType: 'image/gif', buffer: Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64') };
 const note = { name: 'dropped.md', mimeType: 'text/markdown', buffer: Buffer.from('IyBEcm9wcGVkCg==', 'base64') };
+// Distinct from `note`: the host imports dropped.md BEFORE sharing, so the
+// shared workspace legitimately contains it — the guest control must use a
+// name the shared session never saw.
+const guestNote = { name: 'guest-note.md', mimeType: 'text/markdown', buffer: Buffer.from('# guest note\n', 'utf8') };
 const unsupported = { name: 'unsupported.txt', mimeType: 'text/plain', buffer: Buffer.from('bm90IG1hcmtkb3du', 'base64') };
 const imageNotice = 'Images need a local workspace. Save a local copy to add images.';
 const guestWarning = 'Files can’t be added to a shared session — ask the host to add them.';
@@ -113,11 +117,11 @@ test('every drop in host and guest flows emits exactly one toast', async ({ cont
   await guest.locator('.editor-close-btn').click();
   const guestApp = guest.locator('.app');
   await takeToasts(guest);
-  await guestApp.drop({ files: note });
+  await guestApp.drop({ files: guestNote });
   expect(await takeToasts(guest)).toEqual([guestWarning]);
   await expect(guestOverlay).toHaveCount(0);
   await expect(guest.locator(shownToast)).toHaveCount(1);
   await expect(guest.locator(shownToast)).toHaveText(guestWarning);
   await revealSidebar(guest);
-  await expect(guest.locator('.sidebar-nav')).not.toContainText('dropped');
+  await expect(guest.locator('.sidebar-nav')).not.toContainText('guest-note');
 });
