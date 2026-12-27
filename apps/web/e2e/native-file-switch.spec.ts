@@ -3,7 +3,7 @@
 import { test, expect } from './fixtures';
 import { openWithFiles, revealSidebar } from './helpers';
 
-test('diagnostic: overlapping native file transitions retain the final selection and scroll', async ({ page }) => {
+test('a superseded native file transition does not restore its scroll position', async ({ page }) => {
   test.setTimeout(60_000);
   await page.addInitScript(() => localStorage.setItem('markview-atmosphere', 'none'));
   await page.goto('/');
@@ -103,6 +103,10 @@ test('diagnostic: overlapping native file transitions retain the final selection
     const trace = await page.locator('html').getAttribute('data-native-switch-trace');
     expect(trace).toContain('"start:2"');
     expect(trace).not.toContain('"reject:');
+    expect(trace).toContain('"scroll:1400 on ');
+    // The second selection must own the scroll, even if the first native
+    // callback still runs. The initial non-overlapping switches are untraced.
+    expect(trace).not.toContain('"scroll:600 on ');
   } finally {
     const trace = await page.locator('html').getAttribute('data-native-switch-trace');
     console.log(`Native file switch trace: ${trace}`);
