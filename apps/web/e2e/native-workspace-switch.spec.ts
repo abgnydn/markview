@@ -3,7 +3,7 @@
 import { test, expect } from './fixtures';
 import { openWithFiles, revealSidebar } from './helpers';
 
-test('diagnostic: a workspace selected during a native file transition keeps its reader', async ({ page }) => {
+test('a workspace selected during a native file transition keeps its reader and scroll', async ({ page }) => {
   test.setTimeout(75_000);
   await page.addInitScript(() => localStorage.setItem('markview-atmosphere', 'none'));
   await page.goto('/');
@@ -12,7 +12,10 @@ test('diagnostic: a workspace selected during a native file transition keeps its
     { name: 'queued.md', content: '# Queued\n\nQueued source document.\n\n' + 'A paragraph for a saved scroll fixture.\n\n'.repeat(70) },
   ]);
   await page.goto('/?home=1');
-  await openWithFiles(page, [{ name: 'destination.md', content: '# Destination\n\nDestination workspace document.' }]);
+  await openWithFiles(page, [{
+    name: 'destination.md',
+    content: '# Destination\n\nDestination workspace document.\n\n' + 'A destination paragraph that can scroll.\n\n'.repeat(70),
+  }]);
 
   const reader = page.locator('.markdown-content').first();
   const source = page.getByRole('tab', { name: /source/i });
@@ -46,7 +49,8 @@ test('diagnostic: a workspace selected during a native file transition keeps its
     const state = () => {
       const workspace = document.querySelector('.workspace-tab-active .workspace-tab-title')?.textContent ?? '(no workspace)';
       const file = document.querySelector('.sidebar-item-active .sidebar-item-name')?.textContent ?? '(no active row)';
-      return `${workspace}/${file}@${Math.round(window.scrollY)}`;
+      const readerTitle = document.querySelector('.markdown-content h1')?.textContent ?? '(no reader heading)';
+      return `${workspace}/${file}@${Math.round(window.scrollY)} [${readerTitle}]`;
     };
     const nativeScroll = window.scrollTo;
     Object.defineProperty(window, 'scrollTo', {
@@ -88,8 +92,11 @@ test('diagnostic: a workspace selected during a native file transition keeps its
     await expect(destination).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('html')).toHaveAttribute('data-workspace-switch-settled', 'finished');
     await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
-    await expect(page.locator('.sidebar-item-active')).toContainText('destination');
-    await expect(reader).toContainText('Destination workspace document.');
+    await expect.soft(page.locator('.sidebar-item-active')).toContainText('destination');
+    await expect.soft(reader).toContainText('Destination workspace document.');
+    await expect.soft.poll(y).toBe(0);
+    const trace = await page.locator('html').getAttribute('data-workspace-switch-trace');
+    expect(trace).not.toContain('"scroll:900 on ');
   } finally {
     const trace = await page.locator('html').getAttribute('data-workspace-switch-trace');
     console.log(`Native workspace switch trace: ${trace}`);
