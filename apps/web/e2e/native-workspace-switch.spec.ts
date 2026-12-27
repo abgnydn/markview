@@ -102,3 +102,68 @@ test('a workspace selected during a native file transition keeps its reader and 
     console.log(`Native workspace switch trace: ${trace}`);
   }
 });
+
+test('a held file update cannot replace the reader after the destination workspace is active', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.addInitScript(() => localStorage.setItem('markview-atmosphere', 'none'));
+  await page.goto('/');
+  await openWithFiles(page, [
+    { name: 'base.md', content: '# Base\n\nOriginal workspace starting document.' },
+    { name: 'queued.md', content: '# Queued\n\nOld file from the departed workspace.' },
+  ]);
+  await page.goto('/?home=1');
+  await openWithFiles(page, [{ name: 'destination.md', content: '# Destination\n\nCurrent workspace document.' }]);
+
+  const destination = page.getByRole('tab', { name: /destination/i });
+  const row = page.locator('.sidebar-item-active');
+  const reader = page.locator('.markdown-content').first();
+  const root = page.locator('html');
+  await page.getByRole('tab', { name: /base/i }).evaluate((el: HTMLElement) => el.click());
+  await expect(reader).toContainText('Original workspace starting document.');
+  await revealSidebar(page);
+
+  await page.evaluate(() => {
+    const nativeStart = document.startViewTransition?.bind(document);
+    if (!nativeStart) throw new Error('Requires native view transitions');
+    const prior = Object.getOwnPropertyDescriptor(document, 'startViewTransition');
+    const root = document.documentElement;
+    let calls = 0;
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: (update: () => void) => {
+        if (prior) Object.defineProperty(document, 'startViewTransition', prior);
+        else Reflect.deleteProperty(document, 'startViewTransition');
+        // Deliberately hold the real application update inside Chromium's
+        // native callback. This tests a controlled order, not its frequency.
+        const transition = nativeStart(() => new Promise<void>((resolve) => {
+          document.addEventListener('markview:e2e-release-workspace-update', () => {
+            root.dataset.heldWorkspaceUpdateCalls = String(++calls);
+            update();
+            resolve();
+          }, { once: true });
+          root.dataset.heldWorkspaceUpdate = 'waiting';
+        }));
+        void transition.finished.then(
+          () => { root.dataset.heldWorkspaceUpdate = 'finished'; },
+          () => { root.dataset.heldWorkspaceUpdate = 'rejected'; },
+        );
+        return transition;
+      },
+    });
+  });
+
+  await page.locator('.sidebar-item', { hasText: 'queued' }).evaluate((el: HTMLElement) => el.click());
+  await expect(root).toHaveAttribute('data-held-workspace-update', 'waiting');
+  await destination.evaluate((el: HTMLElement) => el.click());
+  await expect(destination).toHaveAttribute('aria-selected', 'true');
+  await expect(row).toContainText('destination');
+  await expect(reader).toContainText('Current workspace document.');
+
+  await page.evaluate(() => document.dispatchEvent(new Event('markview:e2e-release-workspace-update')));
+  await expect(root).toHaveAttribute('data-held-workspace-update-calls', '1');
+  await expect(root).toHaveAttribute('data-held-workspace-update', 'finished');
+  await expect(destination).toHaveAttribute('aria-selected', 'true');
+  await expect.soft(row).toContainText('destination');
+  await expect.soft(reader).toContainText('Current workspace document.');
+  await expect(reader).not.toContainText('Old file from the departed workspace.');
+});
