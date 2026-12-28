@@ -674,8 +674,11 @@ export const useCollabStore = create<CollabState>((set, get) => ({
 
   // ---------- Guest: Switch File ----------
   setSyncedActiveFile: (fileId: string) => {
-    const { _session } = get();
+    const { _session, syncedFiles } = get();
     if (!_session || !yp) return;
+    // Ignore stale/foreign file ids (e.g. a peer advertising a file from a
+    // different workspace) instead of blanking the shared view.
+    if (!syncedFiles.some((f) => f.id === fileId)) return;
 
     const content = yp.readFileContent(_session.ydoc, fileId);
     set({

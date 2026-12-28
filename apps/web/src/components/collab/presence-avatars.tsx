@@ -15,7 +15,9 @@ export function PresenceAvatars() {
   const isActive = useCollabStore((s) => s.isActive);
   const isHost = useCollabStore((s) => s.isHost);
   const peers = useCollabStore((s) => s.peers);
+  const syncedFiles = useCollabStore((s) => s.syncedFiles);
   const setSyncedActiveFile = useCollabStore((s) => s.setSyncedActiveFile);
+  const localFiles = useWorkspaceStore((s) => s.files);
   const setActiveFile = useWorkspaceStore((s) => s.setActiveFile);
 
   if (!isActive || peers.length === 0) return null;
@@ -31,11 +33,15 @@ export function PresenceAvatars() {
     if (isHost) void setActiveFile(fileId);
     else setSyncedActiveFile(fileId);
   };
+  // Only offer a jump when the peer's advertised file exists in the view
+  // we're looking at (shared doc for guests, active workspace for host).
+  const visibleIds = new Set((isHost ? localFiles : syncedFiles).map((f) => f.id));
 
   return (
     <div className="mv-presence-cluster" role="group" aria-label="Connected peers">
       {others.slice(0, 6).map((p) => {
         const initial = (p.name || '?').trim().charAt(0).toUpperCase() || '?';
+        const canFollow = !!p.activeFileId && visibleIds.has(p.activeFileId);
         return (
           <button
             key={p.id}
@@ -46,8 +52,8 @@ export function PresenceAvatars() {
               borderColor: p.color,
               color: p.color,
             }}
-            title={`${p.name}${p.activeFileId ? ' — click to follow' : ''}`}
-            onClick={() => { if (p.activeFileId) follow(p.activeFileId); }}
+            title={`${p.name}${canFollow ? ' — click to follow' : ''}`}
+            onClick={() => { if (canFollow && p.activeFileId) follow(p.activeFileId); }}
           >
             {initial}
           </button>
