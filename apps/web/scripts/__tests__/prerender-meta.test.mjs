@@ -199,6 +199,8 @@ describe("prerendered pages replace homepage head metadata", () => {
     expect(p.html).toContain("Mermaid diagrams");
     expect(p.html).toContain("KaTeX math");
     expect(p.html).toContain("Privacy and offline use");
+    expect(p.html).toContain("Need the source or want to contribute?");
+    expect(p.html).toContain("View source");
     expect(p.html).not.toContain('<div id="root"></div>');
   });
 

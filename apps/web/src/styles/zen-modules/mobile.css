@@ -338,7 +338,7 @@
   }
   .ed-nav { padding: 18px 0 14px; }
   .ed-nav-link--github { display: none; }     /* GitHub link hidden on mobile — footer has it */
-  .ed-nav-link--docs { min-height: 44px; display: inline-flex; align-items: center; }
+  .ed-nav-link--docs { min-height: 44px; display: inline-flex; align-items: center; color: var(--zen-fg-soft); }
   .ed-nav-name { font-size: 15px; }
   .ed-nav-cta {
     min-height: 44px;
