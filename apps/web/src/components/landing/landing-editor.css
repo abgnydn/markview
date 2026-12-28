@@ -180,6 +180,14 @@
   margin-bottom: 26px;
   flex-wrap: wrap;
 }
+
+.ed-hero-trust {
+  margin: -8px 0 22px;
+  font-size: 12px;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+  color: var(--zen-fg-soft);
+}
 .ed-cta-primary {
   background: var(--zen-accent);
   color: #fff;

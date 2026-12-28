@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// Give /privacy, /terms, and /docs their own crawlable head metadata.
+// Give /privacy and /terms their own crawlable head metadata.
 //
 // The SPA client-routes these pages, so a crawler hitting them used to get
 // the homepage shell with the homepage title. This copies the built
 // index.html and REWRITES the page-specific head fields in place (one
 // canonical, matching OG/Twitter cards, page-appropriate JSON-LD). The body
 // still hydrates client-side; the head is what crawlers and unfurls read.
+// /docs is handled by prerender-docs.mjs (head + static body snapshot).
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
@@ -28,12 +29,6 @@ const PAGES = [
     title: "Terms of Service — MarkView",
     description:
       "Terms of service for MarkView, the open-source local-first markdown editor (Apache-2.0).",
-  },
-  {
-    route: "docs",
-    title: "Getting started — MarkView",
-    description:
-      "Learn how to use MarkView: open local Markdown files, import from GitHub, render Mermaid and math, export to PDF and more, and understand local-first privacy boundaries.",
   },
 ];
 
