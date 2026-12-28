@@ -18,7 +18,9 @@ test('HTML export uses .html filename and clean title for .markdown input', asyn
   const html = await readFile(await download.path(), 'utf8');
   expect(html).toContain('<!DOCTYPE html>');
   expect(html).toContain('Long extension body.');
-  expect(html).not.toMatch(/\.markdown/i);
+  const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
+  expect(title).toBe('guide — MarkView');
+  expect(title).not.toMatch(/\.markdown/i);
 });
 
 test('HTML export keeps .html filename and clean title for .md input', async ({ page }) => {
