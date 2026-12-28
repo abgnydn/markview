@@ -141,6 +141,7 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   // Collab
   const collabIsActive = useCollabStore((s) => s.isActive);
   const collabIsHost = useCollabStore((s) => s.isHost);
+  const collabHostDisconnected = useCollabStore((s) => s.hostDisconnected);
   const syncedFiles = useCollabStore((s) => s.syncedFiles);
   const syncedActiveFileId = useCollabStore((s) => s.syncedActiveFileId);
   const syncedActiveFileContent = useCollabStore((s) => s.syncedActiveFileContent);
@@ -721,6 +722,12 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
                 onClose={() => setShowEditor(false)}
                 yText={yText}
                 awareness={awareness}
+                collabMode={collabIsActive ? (isGuestMode ? 'guest' : 'host') : undefined}
+                hostDisconnected={collabHostDisconnected}
+                onSaveCopy={isGuestMode ? async () => {
+                  const ok = await useCollabStore.getState().saveSessionCopy();
+                  if (!ok) throw new Error('copy failed');
+                } : undefined}
               />
             </Suspense>
           </ErrorBoundary>

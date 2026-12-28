@@ -2335,6 +2335,30 @@ html[data-atmosphere]:not([data-atmosphere='none']) .viewer-content {
 .editor-close-btn:hover {
   color: var(--zen-fg) !important;
 }
+.editor-collab-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--zen-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--zen-fg-faint);
+  padding: 6px 2px;
+  white-space: nowrap;
+}
+.editor-collab-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #7fb58a;
+  box-shadow: 0 0 0 4px rgba(127,181,138,0.12);
+  flex: 0 0 auto;
+}
+.editor-collab-status.is-disconnected .editor-collab-status-dot {
+  background: #d08a7a;
+  box-shadow: 0 0 0 4px rgba(208,138,122,0.12);
+}
 .editor-format-bar {
   border-bottom: 1px solid var(--zen-paper-line) !important;
   padding: 6px 22px !important;
