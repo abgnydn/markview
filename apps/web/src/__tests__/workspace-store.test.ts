@@ -107,6 +107,19 @@ describe('workspace-store', () => {
     expect(s.files.length).toBe(2);
   });
 
+  it('refuses to switch to a file belonging to another workspace', async () => {
+    await useWorkspaceStore.getState().createWorkspace('A', [{ filename: 'a.md', content: 'alpha' }]);
+    const aFile = useWorkspaceStore.getState().files[0];
+    await useWorkspaceStore.getState().createWorkspace('B', [{ filename: 'b.md', content: 'beta' }]);
+    const bFile = useWorkspaceStore.getState().files[0];
+    expect(useWorkspaceStore.getState().activeWorkspaceId).toBeTruthy();
+    expect(bFile).toBeTruthy();
+
+    await useWorkspaceStore.getState().setActiveFile(aFile.id);
+    expect(useWorkspaceStore.getState().activeFileId).toBe(bFile.id);
+    expect(useWorkspaceStore.getState().activeFileContent).toBe('beta');
+  });
+
   it('reorderFiles swaps positions in place', async () => {
     await useWorkspaceStore.getState().createWorkspace('R', [
       { filename: '1.md', content: '1' },

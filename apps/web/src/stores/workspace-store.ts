@@ -377,6 +377,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     const token = ++fileSwitchToken;
     const dbFile = await db.files.get(fileId);
     if (token !== fileSwitchToken || !stillInWorkspace()) return;
+    // Never let a stale/foreign file id (e.g. presence avatar from another
+    // workspace) hijack activeFileId inside the current workspace.
+    if (!dbFile || dbFile.workspaceId !== workspaceId) return;
     const commit = () => {
       if (!stillInWorkspace()) return;
       set((state) => ({

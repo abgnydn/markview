@@ -390,6 +390,27 @@ describe('collab store joinRoom', () => {
     }
   });
 
+  it('ignores setSyncedActiveFile for a file id not in the shared list', async () => {
+    const s = makeSession();
+    h.createProvider.mockReturnValue(s.session);
+    const files = [
+      { id: 'f1', filename: 'a.md', displayName: 'a', order: 0 },
+      { id: 'f2', filename: 'b.md', displayName: 'b', order: 1 },
+    ];
+    h.readFilesFromYDoc.mockReturnValue(files);
+    h.readFileContent.mockImplementation((_doc: unknown, id: string) => (id === 'f1' ? 'one' : 'two'));
+    await useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+
+    useCollabStore.getState().setSyncedActiveFile('missing');
+    expect(useCollabStore.getState().syncedActiveFileId).toBe('f1');
+    expect(useCollabStore.getState().syncedActiveFileContent).toBe('one');
+
+    useCollabStore.getState().setSyncedActiveFile('f2');
+    expect(useCollabStore.getState().syncedActiveFileId).toBe('f2');
+    expect(useCollabStore.getState().syncedActiveFileContent).toBe('two');
+    useCollabStore.getState().leaveSession();
+  });
+
   it('saves every shared file with its live content into a local workspace', async () => {
     const s = makeSession();
     h.createProvider.mockReturnValue(s.session);
