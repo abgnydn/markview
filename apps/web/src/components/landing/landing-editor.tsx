@@ -114,7 +114,7 @@ const FEATURES: Array<{ label: string; title: string; body: string }> = [
   {
     label: 'Privacy',
     title: 'Stays on your machine',
-    body: 'No accounts. No telemetry. Documents live in your browser and are never uploaded — only an explicit live-share link sends anything. Full PWA, plus native desktop builds for Mac, Windows, Linux.',
+    body: 'No accounts. No telemetry. Documents live in your browser. Network is used only for explicit actions you choose: live peer collaboration, public share links, or GitHub import. Full PWA, plus native desktop builds for Mac, Windows, Linux.',
   },
 ];
 
@@ -208,6 +208,7 @@ export function LandingEditor({ onStart, onImportGithub, onDropFiles }: LandingE
           <span className="ed-nav-name">Markview</span>
         </div>
         <nav className="ed-nav-links">
+          <Link to="/docs" className="ed-nav-link">Docs</Link>
           <a
             href="https://github.com/abgnydn/markview"
             target="_blank"
@@ -318,6 +319,8 @@ export function LandingEditor({ onStart, onImportGithub, onDropFiles }: LandingE
       <footer className="ed-foot">
         <div className="ed-foot-row">
           <span className="ed-foot-mark">markview · 2026</span>
+          <span className="ed-foot-sep">·</span>
+          <Link to="/docs" className="ed-foot-link">Docs</Link>
           <span className="ed-foot-sep">·</span>
           <Link to="/privacy" className="ed-foot-link">Privacy</Link>
           <span className="ed-foot-sep">·</span>

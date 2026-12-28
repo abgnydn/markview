@@ -4,7 +4,7 @@
 
 **A local-first markdown editor that reads like a painting.**
 
-Write, render, and share GitHub-flavored markdown entirely on your machine — then drop into an *atmosphere*: a public-domain painting behind the page and an antique paper scroll to read on. Web app + native desktop. Zero accounts, zero cloud, zero telemetry.
+Write, render, and share GitHub-flavored markdown locally in your browser — then drop into an *atmosphere*: a public-domain painting behind the page and an antique paper scroll to read on. Web app + native desktop. Local-first, no accounts, no telemetry.
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-6366f1.svg)](LICENSE)
 [![Deploy](https://github.com/abgnydn/markview/actions/workflows/deploy.yml/badge.svg)](https://github.com/abgnydn/markview/actions/workflows/deploy.yml)
@@ -29,10 +29,11 @@ whole thing in an optional, gorgeous **atmosphere** reading mode.
 
 - **Local-first** — documents live in your browser's IndexedDB, on-device.
 - **Two surfaces, one codebase** — the web app and a Tauri desktop mirror of it.
-- **Private by default** — no accounts, no telemetry. The only outbound
-  features are opt-in: peer-to-peer collaboration and explicit share links.
+- **Private by default** — no accounts, no telemetry. Network is used only for
+  explicit actions you choose: live peer collaboration, public share links, or
+  GitHub import.
 
-Try it at **[markview.ai](https://markview.ai)** — no install — or install the
+**[Try it now in your browser →](https://markview.ai)** (no install, opens with a sample workspace), or install the
 desktop app:
 
 ```sh
@@ -94,7 +95,7 @@ rotate on a tempo you choose (every visit, hourly, daily, or pinned).
 | **Export** | PDF, Word, PowerPoint, PNG, SVG, HTML, Markdown, RST, AsciiDoc, static site |
 | **Themes** | 6 curated presets — GitHub, Dracula, Nord, Monokai, Solarized, Rosé Pine — plus light/dark and atmospheres |
 | **Sharing** | One-click public share links (rendered read-only by a Cloudflare Worker) |
-| **Privacy** | Zero accounts, zero cloud, zero telemetry. Works offline. |
+| **Privacy** | Local-first. No accounts, no telemetry. Optional network only for explicit share/collab/import actions. Works offline. |
 
 ---
 

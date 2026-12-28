@@ -112,6 +112,7 @@ const urls = [
   // Cloudflare Pages serves directory-index pages with a trailing slash
   // (308 from /privacy -> /privacy/), so canonicals and sitemap use it too.
   { loc: `${ORIGIN}/`,          priority: "1.0" },
+  { loc: `${ORIGIN}/docs/`,     priority: "0.8" },
   { loc: `${ORIGIN}/privacy/`,  priority: "0.5" },
   { loc: `${ORIGIN}/terms/`,    priority: "0.3" },
   { loc: `${ORIGIN}/projects/`, priority: "0.7" },

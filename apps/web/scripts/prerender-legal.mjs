@@ -29,6 +29,12 @@ const PAGES = [
     description:
       "Terms of service for MarkView, the open-source local-first markdown editor (Apache-2.0).",
   },
+  {
+    route: "docs",
+    title: "Getting started — MarkView",
+    description:
+      "Learn how to use MarkView: open local Markdown files, import from GitHub, render Mermaid and math, export to PDF and more, and understand local-first privacy boundaries.",
+  },
 ];
 
 const shell = readFileSync(path.join(outDir, "index.html"), "utf8");
