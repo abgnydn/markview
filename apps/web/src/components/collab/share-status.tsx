@@ -40,8 +40,10 @@ export function ShareStatus() {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const pillRef = useRef<HTMLButtonElement | null>(null);
+  const nameButtonRef = useRef<HTMLButtonElement | null>(null);
   const returnFocusRef = useRef(false);
   const focusPanelRef = useRef(false);
+  const restoreNameFocusRef = useRef(false);
   const saveResetRef = useRef<number | null>(null);
 
   // Reset the draft whenever the store name changes (e.g. user renamed
@@ -146,6 +148,15 @@ export function ShareStatus() {
       pillRef.current?.focus();
     }
   }, [expanded]);
+
+  // Keyboard commit/cancel of the inline name edit unmounts the input; return
+  // focus to its display button instead of dropping to <body>.
+  useEffect(() => {
+    if (!editingName && restoreNameFocusRef.current) {
+      restoreNameFocusRef.current = false;
+      nameButtonRef.current?.focus();
+    }
+  }, [editingName]);
 
   const collapse = () => {
     returnFocusRef.current = true;
@@ -291,18 +302,22 @@ export function ShareStatus() {
                 value={nameDraft}
                 onChange={(e) => setNameDraft(e.target.value)}
                 onBlur={() => {
+                  // Blur usually means the user clicked elsewhere; don't
+                  // yank focus back, only remember the committed value.
                   setLocalUserName(nameDraft);
                   setEditingName(false);
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     setLocalUserName(nameDraft);
+                    restoreNameFocusRef.current = true;
                     setEditingName(false);
                   } else if (e.key === 'Escape') {
                     // Cancel the edit only — don't let the card's Escape
                     // handler collapse the whole panel.
                     e.stopPropagation();
                     setNameDraft(localUserName);
+                    restoreNameFocusRef.current = true;
                     setEditingName(false);
                   }
                 }}
@@ -311,6 +326,7 @@ export function ShareStatus() {
             ) : (
               <button
                 className="collab-status-name-display"
+                ref={nameButtonRef}
                 onClick={() => setEditingName(true)}
                 title="Edit your name"
                 aria-label={`Your name: ${localUserName}. Edit.`}
