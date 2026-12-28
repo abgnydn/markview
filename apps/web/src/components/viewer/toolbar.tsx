@@ -251,18 +251,18 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
                       <Edit3 size={16} /> Edit file
                     </button>
                   )}
-                  {showLocalWorkspaceActions && onToggleSplitView && (
+                  {!isGuest && showLocalWorkspaceActions && onToggleSplitView && (
                     <button className="toolbar-overflow-item" onClick={() => { onToggleSplitView(); setShowOverflow(false); }}>
                       <Columns2 size={16} /> Split view
                     </button>
                   )}
-                  {showLocalWorkspaceActions && onToggleDiffView && (
+                  {!isGuest && showLocalWorkspaceActions && onToggleDiffView && (
                     <button className="toolbar-overflow-item" onClick={() => { onToggleDiffView(); setShowOverflow(false); }}>
                       <FileCode2 size={16} /> Compare diff
                     </button>
                   )}
-                  {showLocalWorkspaceActions && <ExportMenu variant="menu-item" />}
-                  {showLocalWorkspaceActions && onOpenFileBrowser && (
+                  {!isGuest && showLocalWorkspaceActions && <ExportMenu variant="menu-item" />}
+                  {!isGuest && showLocalWorkspaceActions && onOpenFileBrowser && (
                     <button className="toolbar-overflow-item" onClick={() => { onOpenFileBrowser(); setShowOverflow(false); }}>
                       <FolderOpen size={16} /> Browse files
                     </button>
@@ -280,7 +280,7 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
                       <RefreshCw size={16} /> Check for updates
                     </button>
                   )}
-                  {showLocalWorkspaceActions && (
+                  {!isGuest && showLocalWorkspaceActions && (
                     <>
                       <hr className="toolbar-overflow-sep" />
                       <button className="toolbar-overflow-item toolbar-overflow-item-danger" onClick={() => { handleClearAll(); setShowOverflow(false); }}>
