@@ -1,4 +1,4 @@
-import { renderMarkdownForExport } from './export-utils';
+import { renderMarkdownForExport, stripMarkdownExtension } from './export-utils';
 
 /**
  * Export the active markdown as a PDF file.
@@ -13,7 +13,7 @@ export async function downloadAsPdf(
 ): Promise<void> {
   const html2pdf = (await import('html2pdf.js')).default;
   const html = await renderMarkdownForExport(content);
-  const title = filename.replace(/\.md$/i, '');
+  const title = stripMarkdownExtension(filename);
 
   const isDark = theme === 'dark';
   const bg = isDark ? '#0d1117' : '#ffffff';

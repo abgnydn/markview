@@ -1,4 +1,5 @@
 import { renderMarkdown } from '@/lib/markdown/pipeline';
+import { stripMarkdownExtension } from './export-utils';
 
 /**
  * Export markdown as a PowerPoint (.pptx) file.
@@ -14,7 +15,7 @@ export async function downloadAsPptx(
   // <div class="code-block-wrapper"> and the generic text branch mushes
   // the language label onto the code instead of hitting the <pre> branch.
   const html = await renderMarkdown(content, { codeBlockToolbar: false });
-  const title = filename.replace(/\.md$/i, '');
+  const title = stripMarkdownExtension(filename);
 
   const isDark = theme === 'dark';
   const bgColor = isDark ? '0d1117' : 'ffffff';

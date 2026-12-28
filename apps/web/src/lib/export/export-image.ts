@@ -1,3 +1,5 @@
+import { stripMarkdownExtension } from './export-utils';
+
 /**
  * Export the rendered markdown view as an image (PNG or SVG).
  * Uses html-to-image to capture the rendered DOM node.
@@ -7,7 +9,7 @@ export async function downloadAsImage(
   format: 'png' | 'svg'
 ): Promise<void> {
   const htmlToImage = await import('html-to-image');
-  const title = filename.replace(/\.md$/i, '');
+  const title = stripMarkdownExtension(filename);
 
   // Find the rendered markdown container
   const target = document.querySelector('.markdown-content') as HTMLElement;
