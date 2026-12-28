@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 
 const ROOM_URL = '/?room=mkv-css-probe';
 
-async function expectCenteredInViewport(page: import('@playwright/test').Page, selector: string) {
+async function expectCenteredInViewport(page: Page, selector: string) {
   const box = await page.locator(selector).boundingBox();
   const viewport = page.viewportSize();
   expect(box, `${selector} bounding box`).not.toBeNull();
