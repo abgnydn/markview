@@ -51,6 +51,34 @@ describe('ShareStatus guest actions', () => {
     document.body.innerHTML = '';
   });
 
+  it('moves focus into the session card when opened from the pill', async () => {
+    await act(async () => { root.render(<ShareStatus />); });
+    const pill = container.querySelector<HTMLButtonElement>('.collab-status-pill')!;
+    pill.focus();
+    expect(document.activeElement).toBe(pill);
+
+    await act(async () => { pill.click(); });
+    const card = container.querySelector<HTMLDivElement>('.collab-status-card')!;
+    expect(document.activeElement).toBe(card);
+
+    // Escape collapses and returns focus to the pill (existing contract).
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    });
+    expect(document.activeElement).toBe(container.querySelector('.collab-status-pill'));
+  });
+
+  it('does not steal focus when the card auto-opens for a host disconnect', async () => {
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    outside.focus();
+    useCollabStore.setState({ hostDisconnected: true });
+    await act(async () => { root.render(<ShareStatus />); });
+    expect(container.querySelector('.collab-status-card')).not.toBeNull();
+    expect(document.activeElement).toBe(outside);
+    outside.remove();
+  });
+
   it('offers a guest "Save a copy" next to "Leave session" and saves on click', async () => {
     await act(async () => { root.render(<ShareStatus />); });
     await act(async () => {

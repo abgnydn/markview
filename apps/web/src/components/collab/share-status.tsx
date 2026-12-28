@@ -38,8 +38,10 @@ export function ShareStatus() {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [reconnecting, setReconnecting] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const pillRef = useRef<HTMLButtonElement | null>(null);
   const returnFocusRef = useRef(false);
+  const focusPanelRef = useRef(false);
   const saveResetRef = useRef<number | null>(null);
 
   // Reset the draft whenever the store name changes (e.g. user renamed
@@ -120,6 +122,16 @@ export function ShareStatus() {
     };
   }, [expanded]);
 
+  // Focus the panel after a pill-initiated expand (the pill unmounts, so
+  // focus would otherwise fall to <body>); auto-open on disconnect leaves
+  // focus where the user was.
+  useEffect(() => {
+    if (expanded && focusPanelRef.current) {
+      focusPanelRef.current = false;
+      panelRef.current?.focus();
+    }
+  }, [expanded]);
+
   // Focus the pill once it has re-mounted after a keyboard collapse.
   useEffect(() => {
     if (!expanded && returnFocusRef.current) {
@@ -160,7 +172,10 @@ export function ShareStatus() {
         <button
           ref={pillRef}
           className="collab-status-pill"
-          onClick={() => setExpanded(true)}
+          onClick={() => {
+            focusPanelRef.current = true;
+            setExpanded(true);
+          }}
           title={`${isHost ? 'Sharing' : 'Joined'}${followingHost ? ' — following the host’s file' : ''} — click to manage`}
           aria-label={`${isHost ? 'Sharing' : 'Joined'}${followingHost ? ' — following the host’s file' : ''} — ${peopleCount} ${peopleCount === 1 ? 'person' : 'people'} in session. Open session menu.`}
         >
@@ -180,7 +195,7 @@ export function ShareStatus() {
           <span className="collab-status-count">{peopleCount}</span>
         </button>
       ) : (
-        <div className="collab-status-card" role="group" aria-label="Collaboration session">
+        <div className="collab-status-card" role="group" aria-label="Collaboration session" ref={panelRef} tabIndex={-1}>
           <div className="collab-status-card-header">
             <span className="collab-status-dot" />
             <span className="collab-status-card-title">

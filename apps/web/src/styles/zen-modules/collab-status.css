@@ -84,6 +84,10 @@
   gap: 12px;
   animation: collab-status-rise 220ms var(--zen-ease);
 }
+.collab-status-card:focus-visible {
+  outline: 2px solid var(--zen-accent);
+  outline-offset: 2px;
+}
 @keyframes collab-status-rise {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -307,3 +311,39 @@
   .collab-status-card { width: calc(100vw - 24px); max-width: 360px; }
 }
 
+
+/* Phone / touch ergonomics for the guest session widget: 44px targets and a
+   16px name input so iOS Safari doesn't zoom the viewport on focus. */
+@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+  .collab-status-pill {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+  .collab-status-card {
+    max-width: calc(100vw - 24px);
+  }
+  .collab-status-collapse,
+  .collab-status-copy {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .collab-status-save,
+  .collab-status-reconnect,
+  .collab-status-follow,
+  .collab-status-stop {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+  .collab-status-name-display {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .collab-status-name-input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+}
