@@ -44,4 +44,53 @@ test.describe('collab guest transclusion', () => {
 
     await guest.close();
   });
+
+  test('guest reading an outer note sees live edits to the embedded note', async ({ context, page }) => {
+    test.setTimeout(180_000);
+
+    await openWithFiles(page, [
+      { name: 'inner.md', content: '# Inner\n\nOriginal embedded body.' },
+      { name: 'outer.md', content: '# Outer\n\n![[inner]]' },
+    ]);
+
+    await revealSidebar(page);
+    await page.locator('.sidebar-item', { hasText: 'outer' }).click();
+    await expect(page.locator('.markdown-content').first()).toContainText('Original embedded body.', { timeout: 15_000 });
+
+    await page.locator('.collab-share-btn').click();
+    await page.locator('.collab-btn-primary').click();
+    const urlBox = page.locator('.collab-share-url');
+    await expect(urlBox).toBeVisible({ timeout: 20_000 });
+    const shareUrl = (await urlBox.textContent())!.trim();
+    await page.keyboard.press('Escape');
+
+    const guest = await context.newPage();
+    await guest.goto(shareUrl);
+    await expect(guest.locator('.collab-dialog')).toBeVisible({ timeout: 20_000 });
+    await guest.locator('.collab-input').fill('Guest');
+    await guest.locator('.collab-btn-primary').click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Original embedded body.', { timeout: 30_000 });
+
+    // Pin the guest to outer.md so the host's file switch can't auto-follow.
+    await revealSidebar(guest);
+    await guest.locator('.sidebar-item', { hasText: 'outer' }).click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Outer', { timeout: 15_000 });
+
+    // Host opens inner.md and edits the embedded note.
+    await revealSidebar(page);
+    await page.locator('.sidebar-item', { hasText: 'inner' }).click();
+    await expect(page.locator('.markdown-content').first()).toContainText('Original embedded body.', { timeout: 15_000 });
+    await page.keyboard.press('e');
+    await expect(page.locator('.editor-overlay')).toBeVisible({ timeout: 30_000 });
+    const cm = page.locator('.cm-content');
+    await expect(cm).toContainText('Original embedded body.', { timeout: 30_000 });
+    await cm.click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type(' LIVE-INNER-EDIT');
+
+    // The guest is still on outer.md, whose transclusion must refresh live.
+    await expect(guest.locator('.markdown-content').first()).toContainText('LIVE-INNER-EDIT', { timeout: 15_000 });
+
+    await guest.close();
+  });
 });
