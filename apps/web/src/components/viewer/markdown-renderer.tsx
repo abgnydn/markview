@@ -540,9 +540,7 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
       // Handle internal .md links
       if (href.match(/\.md(#.*)?$/i) && !href.startsWith('http')) {
         e.preventDefault();
-        const raw = href.split('/').pop()?.split('#')[0] || '';
-        let basename = raw;
-        try { basename = decodeURIComponent(raw); } catch { /* malformed percent-encoding */ }
+        const basename = href.split('/').pop()?.split('#')[0] || '';
         if (onNavigateToFile) {
           onNavigateToFile(basename);
         }
