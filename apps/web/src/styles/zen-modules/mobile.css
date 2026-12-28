@@ -337,7 +337,8 @@
       max(20px, env(safe-area-inset-left, 0px));
   }
   .ed-nav { padding: 18px 0 14px; }
-  .ed-nav-link { display: none; }     /* GitHub link hidden — the footer link is enough */
+  .ed-nav-link--github { display: none; }     /* GitHub link hidden on mobile — footer has it */
+  .ed-nav-link--docs { min-height: 44px; display: inline-flex; align-items: center; }
   .ed-nav-name { font-size: 15px; }
   .ed-nav-cta {
     min-height: 44px;
@@ -362,6 +363,7 @@
     min-height: 48px;
     font-size: 12px;
   }
+  .ed-hero-trust { font-size: 11px; margin: -2px 0 18px; text-align: center; }
   .ed-hero-meta { font-size: 10.5px; line-height: 1.8; }
   .ed-github-import { margin-top: 30px; }
   .ed-github-import-label { font-size: 9px; }

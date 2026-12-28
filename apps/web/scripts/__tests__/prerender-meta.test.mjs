@@ -119,7 +119,7 @@ beforeAll(() => {
   );
 
   const env = { ...process.env, MARKVIEW_OUT_DIR: tmpOut };
-  for (const script of ["prerender-projects.mjs", "prerender-per-slug.mjs", "prerender-legal.mjs"]) {
+  for (const script of ["prerender-projects.mjs", "prerender-per-slug.mjs", "prerender-legal.mjs", "prerender-docs.mjs"]) {
     execFileSync(process.execPath, [path.join(scriptsDir, script)], { env, stdio: "pipe" });
   }
 
@@ -192,6 +192,14 @@ describe("prerendered pages replace homepage head metadata", () => {
     expect(p.ld[0]["@type"]).toBe("WebPage");
     expect(p.ld[0].url).toBe(`${ORIGIN}/docs/`);
     expect(p.head).not.toContain("Markdown editor that stays on your machine");
+    // Crawlable static body (not head-only SPA shell)
+    expect(p.html).toContain("Getting started with MarkView");
+    expect(p.html).toContain("Try it now");
+    expect(p.html).toContain("GitHub import");
+    expect(p.html).toContain("Mermaid diagrams");
+    expect(p.html).toContain("KaTeX math");
+    expect(p.html).toContain("Privacy and offline use");
+    expect(p.html).not.toContain('<div id="root"></div>');
   });
 
   it("sitemap uses the same trailing-slash URLs as the canonical tags", () => {

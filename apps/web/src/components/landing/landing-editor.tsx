@@ -208,12 +208,12 @@ export function LandingEditor({ onStart, onImportGithub, onDropFiles }: LandingE
           <span className="ed-nav-name">Markview</span>
         </div>
         <nav className="ed-nav-links">
-          <Link to="/docs" className="ed-nav-link">Docs</Link>
+          <Link to="/docs" className="ed-nav-link ed-nav-link--docs">Docs</Link>
           <a
             href="https://github.com/abgnydn/markview"
             target="_blank"
             rel="noopener noreferrer"
-            className="ed-nav-link"
+            className="ed-nav-link ed-nav-link--github"
           >
             GitHub
           </a>
@@ -248,6 +248,7 @@ export function LandingEditor({ onStart, onImportGithub, onDropFiles }: LandingE
             {download.label}
           </a>
         </div>
+        <p className="ed-hero-trust">No account · Local-first in your browser · Sample workspace on first launch</p>
         {/* The desktop builds are not code-signed (no Apple Developer
             account), so macOS blocks the first launch outright — and since
             macOS 15 the old right-click → Open bypass is gone. Without this
