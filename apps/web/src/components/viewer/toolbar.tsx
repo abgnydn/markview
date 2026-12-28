@@ -41,13 +41,16 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
   const collabIsHost = useCollabStore((s) => s.isHost);
   const syncedTitle = useCollabStore((s) => s.syncedTitle);
 
+  const isGuest = collabIsActive && !collabIsHost;
   const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
-  // A guest has no local workspace, but its shared workspace still has a
-  // title and the actions that work on the shared doc (edit, present,
-  // text size) should be reachable.
-  const displayTitle = activeWorkspace?.title
-    ?? (collabIsActive && !collabIsHost ? syncedTitle : null);
-  const hasGuestActions = !activeWorkspace && (onToggleEditor != null || onTogglePresentation != null);
+  // Guests keep shared-session actions even if they also have an unrelated
+  // local workspace (e.g. after "Save a copy"). Local-workspace actions stay
+  // hidden in guest mode to avoid mutating/exposing the wrong workspace.
+  const showLocalWorkspaceActions = !!activeWorkspace && !isGuest;
+  const displayTitle = isGuest
+    ? syncedTitle
+    : (activeWorkspace?.title ?? null);
+  const hasGuestActions = isGuest && (onToggleEditor != null || onTogglePresentation != null);
 
   const [showOverflow, setShowOverflow] = useState(false);
   const [showThemePicker, setShowThemePicker] = useState(false);
@@ -135,10 +138,10 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
       </div>
 
       <div className="toolbar-right">
-        {(activeWorkspace || hasGuestActions) && (
+        {(showLocalWorkspaceActions || hasGuestActions) && (
           <>
             {/* Primary actions — always visible */}
-            {activeWorkspace && (
+            {(showLocalWorkspaceActions || isGuest) && (
               <button
                 className="toolbar-btn"
                 onClick={() => {
@@ -158,7 +161,7 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
             >
               <Presentation size={18} />
             </button>
-            {activeWorkspace && (
+            {showLocalWorkspaceActions && (
               <div className="toolbar-theme-picker-container toolbar-desktop-only" ref={addMenuRef}>
                 <button
                   className="toolbar-btn"
@@ -188,7 +191,7 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
                 )}
               </div>
             )}
-            {activeWorkspace && onOpenAiChat && (
+            {showLocalWorkspaceActions && onOpenAiChat && (
               <button
                 className="toolbar-btn toolbar-ai-btn"
                 onClick={onOpenAiChat}
@@ -258,8 +261,8 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
                       <FileCode2 size={16} /> Compare diff
                     </button>
                   )}
-                  {activeWorkspace && <ExportMenu variant="menu-item" />}
-                  {onOpenFileBrowser && (
+                  {showLocalWorkspaceActions && <ExportMenu variant="menu-item" />}
+                  {showLocalWorkspaceActions && onOpenFileBrowser && (
                     <button className="toolbar-overflow-item" onClick={() => { onOpenFileBrowser(); setShowOverflow(false); }}>
                       <FolderOpen size={16} /> Browse files
                     </button>
@@ -277,7 +280,7 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
                       <RefreshCw size={16} /> Check for updates
                     </button>
                   )}
-                  {activeWorkspace && (
+                  {showLocalWorkspaceActions && (
                     <>
                       <hr className="toolbar-overflow-sep" />
                       <button className="toolbar-overflow-item toolbar-overflow-item-danger" onClick={() => { handleClearAll(); setShowOverflow(false); }}>

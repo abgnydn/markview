@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Save, X, Edit3, Bold, Italic, Strikethrough, Highlighter, Code, Link2,
   Heading1, Heading2, Heading3, List, ListOrdered, Quote, Minus, Clock,
+  Download, Check, AlertCircle,
 } from 'lucide-react';
 import { createSnapshot } from '@/lib/snapshots';
 import { HistoryPanel } from './history-panel';
@@ -48,6 +49,10 @@ interface MarkdownEditorProps {
    */
   yText?: Y.Text;
   awareness?: Awareness;
+  /** Collaborative editor status (shown instead of Save when yText is set). */
+  collabMode?: 'host' | 'guest';
+  hostDisconnected?: boolean;
+  onSaveCopy?: () => Promise<void> | void;
 }
 
 // Format-button kinds the toolbar dispatches.
@@ -513,6 +518,9 @@ export function MarkdownEditor({
   onClose,
   yText,
   awareness,
+  collabMode,
+  hostDisconnected = false,
+  onSaveCopy,
 }: MarkdownEditorProps) {
   useFocusReturn(true);
   // When collab is on, the Y.Text is the source of truth — seed local state
@@ -556,6 +564,22 @@ export function MarkdownEditor({
   // In collab mode "modified vs saved" is meaningless (the host's local
   // disk-save flow doesn't apply); we hide the unsaved dot.
   const hasChanges = yText ? false : text !== content;
+  const [copyState, setCopyState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const copyResetRef = useRef<number | null>(null);
+  useEffect(() => () => { if (copyResetRef.current !== null) window.clearTimeout(copyResetRef.current); }, []);
+
+  const handleSaveCopy = useCallback(async () => {
+    if (!onSaveCopy || copyState === 'saving') return;
+    setCopyState('saving');
+    try {
+      await onSaveCopy();
+      setCopyState('saved');
+      if (copyResetRef.current !== null) window.clearTimeout(copyResetRef.current);
+      copyResetRef.current = window.setTimeout(() => setCopyState('idle'), 2200);
+    } catch {
+      setCopyState('error');
+    }
+  }, [onSaveCopy, copyState]);
 
   const hostRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -805,20 +829,49 @@ export function MarkdownEditor({
                 History
               </button>
             )}
-            <button
-              className="editor-save-btn"
-              title="⌘S — save + drop a restore point in History. Closing also autosaves; nothing is lost on Esc."
-              onClick={() => {
-                onSave(text);
-                if (fileId && workspaceId) {
-                  void createSnapshot(fileId, workspaceId, text, 'save');
-                }
-              }}
-              disabled={!hasChanges}
-            >
-              <Save size={14} />
-              Save
-            </button>
+            {yText ? (
+              <>
+                <span
+                  className={`editor-collab-status ${hostDisconnected ? 'is-disconnected' : 'is-live'}`}
+                  role="status"
+                  aria-live="polite"
+                  title={hostDisconnected
+                    ? 'Host disconnected — you are viewing the last synced copy'
+                    : 'Live editing — changes sync with people in this session'}
+                >
+                  <span className="editor-collab-status-dot" aria-hidden="true" />
+                  {hostDisconnected ? 'Disconnected' : 'Live editing'}
+                </span>
+                {collabMode === 'guest' && onSaveCopy && (
+                  <button
+                    className="editor-save-btn"
+                    onClick={() => void handleSaveCopy()}
+                    disabled={copyState === 'saving'}
+                    title={copyState === 'error'
+                      ? 'Could not save a local copy. Try again.'
+                      : 'Save a local copy of this shared workspace'}
+                  >
+                    {copyState === 'saved' ? <Check size={14} /> : copyState === 'error' ? <AlertCircle size={14} /> : <Download size={14} />}
+                    {copyState === 'saved' ? 'Saved copy' : copyState === 'saving' ? 'Saving copy…' : copyState === 'error' ? 'Retry copy' : 'Save a copy'}
+                  </button>
+                )}
+              </>
+            ) : (
+              <button
+                className="editor-save-btn"
+                title="⌘S — save + drop a restore point in History. Closing also autosaves; nothing is lost on Esc."
+                onClick={() => {
+                  onSave(text);
+                  if (fileId && workspaceId) {
+                    void createSnapshot(fileId, workspaceId, text, 'save');
+                  }
+                }}
+                disabled={!hasChanges}
+              >
+                <Save size={14} />
+                Save
+              </button>
+            )}
             <button className="editor-close-btn" onClick={closeWithFlush} title="Close (Esc)">
               <X size={16} />
             </button>
