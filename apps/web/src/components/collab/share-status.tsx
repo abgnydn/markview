@@ -59,8 +59,15 @@ export function ShareStatus() {
   }, [roomId]);
 
   // When the host drops, open the card so "Save a copy" is one click away.
+  // If the pill currently holds keyboard focus, carry it into the card as
+  // the pill unmounts; otherwise leave focus where the user was.
   useEffect(() => {
-    if (hostDisconnected && !isHost) setExpanded(true);
+    if (hostDisconnected && !isHost) {
+      if (pillRef.current && document.activeElement === pillRef.current) {
+        focusPanelRef.current = true;
+      }
+      setExpanded(true);
+    }
   }, [hostDisconnected, isHost]);
 
   useEffect(() => () => {

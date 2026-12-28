@@ -319,9 +319,6 @@
     min-height: 44px;
     padding: 10px 16px;
   }
-  .collab-status-card {
-    max-width: calc(100vw - 24px);
-  }
   .collab-status-collapse,
   .collab-status-copy {
     min-width: 44px;

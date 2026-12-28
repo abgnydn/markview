@@ -68,6 +68,18 @@ describe('ShareStatus guest actions', () => {
     expect(document.activeElement).toBe(container.querySelector('.collab-status-pill'));
   });
 
+  it('moves focus to the card when auto-open happens while the pill is focused', async () => {
+    await act(async () => { root.render(<ShareStatus />); });
+    const pill = container.querySelector<HTMLButtonElement>('.collab-status-pill')!;
+    pill.focus();
+    expect(document.activeElement).toBe(pill);
+
+    await act(async () => { useCollabStore.setState({ hostDisconnected: true }); });
+    const card = container.querySelector<HTMLDivElement>('.collab-status-card')!;
+    expect(card).not.toBeNull();
+    expect(document.activeElement).toBe(card);
+  });
+
   it('does not steal focus when the card auto-opens for a host disconnect', async () => {
     const outside = document.createElement('button');
     document.body.appendChild(outside);
