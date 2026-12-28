@@ -129,6 +129,7 @@ beforeAll(() => {
     alpha: parsePage(fs.readFileSync(path.join(tmpOut, "p", "alpha", "index.html"), "utf8")),
     privacy: parsePage(fs.readFileSync(path.join(tmpOut, "privacy", "index.html"), "utf8")),
     terms: parsePage(fs.readFileSync(path.join(tmpOut, "terms", "index.html"), "utf8")),
+    docs: parsePage(fs.readFileSync(path.join(tmpOut, "docs", "index.html"), "utf8")),
     sitemap: fs.readFileSync(path.join(tmpOut, "sitemap.xml"), "utf8"),
   };
 });
@@ -181,11 +182,24 @@ describe("prerendered pages replace homepage head metadata", () => {
     }
   });
 
+  it("docs getting-started page has one self-referencing canonical and WebPage JSON-LD", () => {
+    const p = pages.docs;
+    expectSingleHead(p);
+    expect(p.canonicals[0]).toBe(`${ORIGIN}/docs/`);
+    expect(p.head).toContain(`<meta property="og:url" content="${ORIGIN}/docs/" />`);
+    expect(p.head).toContain("Getting started");
+    expect(p.head).toContain("Mermaid");
+    expect(p.ld[0]["@type"]).toBe("WebPage");
+    expect(p.ld[0].url).toBe(`${ORIGIN}/docs/`);
+    expect(p.head).not.toContain("Markdown editor that stays on your machine");
+  });
+
   it("sitemap uses the same trailing-slash URLs as the canonical tags", () => {
     const locs = [...pages.sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
     expect(locs.sort()).toEqual(
       [
         `${ORIGIN}/`,
+        `${ORIGIN}/docs/`,
         `${ORIGIN}/privacy/`,
         `${ORIGIN}/terms/`,
         `${ORIGIN}/projects/`,

@@ -14,6 +14,7 @@ import { ErrorBoundary } from "./components/error-boundary";
 import Home from "./routes/Home";
 const Privacy = lazyWithRetry(() => import("./routes/Privacy"));
 const Terms = lazyWithRetry(() => import("./routes/Terms"));
+const Docs = lazyWithRetry(() => import("./routes/Docs"));
 const Projects = lazyWithRetry(() => import("./routes/Projects"));
 const Project = lazyWithRetry(() => import("./routes/Project"));
 const ProjectsConstellation = lazyWithRetry(() => import("./routes/ProjectsConstellation"));
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/docs" element={<Docs />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/projects/3d" element={<ProjectsConstellation />} />
           <Route path="/p/:slug" element={<Project />} />
