@@ -158,6 +158,12 @@ Owner:
             MarkView is open source (Apache-2.0). Read the source, report issues, or contribute on{" "}
             <a href="https://github.com/abgnydn/markview" target="_blank" rel="noopener noreferrer" style={{ color: "#a5b4fc" }}>
               GitHub
+            </a>. Good starting points: {" "}
+            <a href="https://github.com/abgnydn/markview/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22" target="_blank" rel="noopener noreferrer" style={{ color: "#a5b4fc" }}>
+              good first issues
+            </a>{" "}and the{" "}
+            <a href="https://github.com/abgnydn/markview/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" style={{ color: "#a5b4fc" }}>
+              contributing guide
             </a>.
           </p>
 

@@ -10,6 +10,7 @@ Write, render, and share GitHub-flavored markdown locally in your browser — th
 [![Deploy](https://github.com/abgnydn/markview/actions/workflows/deploy.yml/badge.svg)](https://github.com/abgnydn/markview/actions/workflows/deploy.yml)
 [![Desktop](https://img.shields.io/badge/Desktop-macOS_·_Windows_·_Linux-111)](https://github.com/abgnydn/markview/releases)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-▶-ff6b6b)](https://markview.ai)
+[![Docs](https://img.shields.io/badge/Docs-Getting_started-0ea5e9)](https://markview.ai/docs/)
 
 <br />
 
@@ -163,8 +164,13 @@ Public share links require deploying `apps/share-worker` to Cloudflare.
 
 ## 🤝 Contributing
 
-PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Fork, branch, run the
-checks, open a PR.
+PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Good starting points:
+
+- [Getting started docs](https://markview.ai/docs/)
+- [Good first issues](https://github.com/abgnydn/markview/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+- [Open issues](https://github.com/abgnydn/markview/issues)
+
+Fork, branch, run the checks, open a PR.
 
 ---
 

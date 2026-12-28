@@ -12,6 +12,13 @@ Thanks for considering a contribution to MarkView! 🎉
 - [Reporting bugs](#reporting-bugs)
 - [Suggesting features](#suggesting-features)
 
+## Good first contributions
+
+- Browse [good first issues](https://github.com/abgnydn/markview/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [help wanted](https://github.com/abgnydn/markview/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
+- Try MarkView locally and read the [getting started docs](https://markview.ai/docs/).
+- Small, focused fixes are welcome: docs clarity, accessibility, tests, and scoped bug fixes.
+- For larger features, open an issue first so the approach is aligned.
+
 ## Code of Conduct
 
 This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md).

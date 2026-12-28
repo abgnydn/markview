@@ -28,5 +28,6 @@ describe("Docs getting-started page", () => {
     expect(html).toContain("Start from a template");
     expect(html).toContain("Meeting notes");
     expect(html).toContain("RFC");
+    expect(html).toContain("good first issues");
   });
 });

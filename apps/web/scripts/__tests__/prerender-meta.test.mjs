@@ -223,6 +223,7 @@ describe("prerendered pages replace homepage head metadata", () => {
       "Research note",
       "Daily journal",
       "Need the source or want to contribute?",
+      "good first issues",
       "View source",
       "Open editor",
     ];
