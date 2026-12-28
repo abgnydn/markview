@@ -22,15 +22,15 @@ const page = {
 
 const staticBody = `
 <main style="padding:40px 20px 80px;max-width:860px;margin:0 auto;width:100%;color:var(--zen-fg,#e4e4e7);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
-  <p style="color:var(--zen-fg-muted,#71717a);font-size:13px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Documentation</p>
-  <h1 style="font-size:2.5rem;line-height:1.1;margin:0 0 16px;color:var(--zen-fg-strong,#fafafa);">Getting started with MarkView</h1>
+  <p style="color:var(--zen-muted,#a1a1aa);font-size:13px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Documentation</p>
+  <h1 style="font-size:2.5rem;line-height:1.1;margin:0 0 16px;color:var(--zen-fg,#fafafa);">Getting started with MarkView</h1>
   <p style="color:var(--zen-fg-soft,#a1a1aa);font-size:17px;line-height:1.75;margin-bottom:40px;max-width:720px;">MarkView is a local-first markdown editor and viewer. Your notes live in your browser by default. You can open it, write, import a repo, render diagrams, and export — without creating an account.</p>
 
-  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg-strong,#fafafa);">1. Try it now</h2>
+  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">1. Try it now</h2>
   <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">Open <a href="/" style="color:var(--zen-accent,#a5b4fc);">the editor</a> in your browser. On first launch MarkView creates a local sample workspace so you can see real Markdown, code, math, tables, callouts, diagrams, and media right away. Your documents are stored locally in your browser (IndexedDB).</p>
   <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">You can also install the desktop app for macOS, Windows, or Linux from the <a href="https://github.com/abgnydn/markview/releases/latest" style="color:var(--zen-accent,#a5b4fc);">releases page</a>. The desktop app works with local files on your machine.</p>
 
-  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg-strong,#fafafa);">2. Create or open notes</h2>
+  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">2. Create or open notes</h2>
   <ul style="color:var(--zen-fg-soft,#a1a1aa);line-height:2;padding-left:20px;margin:0 0 12px;">
     <li><strong>New workspace:</strong> use <em>Open editor</em> and create or open files in the workspace.</li>
     <li><strong>Drag and drop:</strong> drop <code>.md</code> or <code>.markdown</code> files (or a folder) onto the landing page or editor to open them.</li>
@@ -38,7 +38,7 @@ const staticBody = `
     <li><strong>GitHub import:</strong> paste a public GitHub repository URL on the landing page to import its Markdown files.</li>
   </ul>
 
-  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg-strong,#fafafa);">3. What Markdown features are supported</h2>
+  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">3. What Markdown features are supported</h2>
   <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">MarkView renders GitHub-flavored Markdown locally, including:</p>
   <ul style="color:var(--zen-fg-soft,#a1a1aa);line-height:2;padding-left:20px;margin:0 0 12px;">
     <li>Headings, lists, tasks, tables, footnotes, alerts, and blockquotes</li>
@@ -48,11 +48,11 @@ const staticBody = `
     <li>Images, links, frontmatter, and embedded media blocks</li>
   </ul>
 
-  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg-strong,#fafafa);">4. Export and share</h2>
+  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">4. Export and share</h2>
   <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">You can export documents to formats such as PDF, Word, PowerPoint, PNG, SVG, HTML, Markdown, RST, and AsciiDoc. Export runs locally in the app.</p>
   <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">Sharing is optional. MarkView supports explicit live collaboration links (peer-to-peer over WebRTC) and explicit public share links. Only when you use those features does the relevant data leave your browser. See the <a href="/privacy/" style="color:var(--zen-accent,#a5b4fc);">Privacy Policy</a> for the exact network boundaries.</p>
 
-  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg-strong,#fafafa);">5. Privacy and offline use</h2>
+  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">5. Privacy and offline use</h2>
   <ul style="color:var(--zen-fg-soft,#a1a1aa);line-height:2;padding-left:20px;margin:0 0 12px;">
     <li><strong>Local-first:</strong> documents and workspace state are stored in your browser.</li>
     <li><strong>No accounts, no telemetry:</strong> MarkView does not require sign-in and does not run analytics inside the editor.</li>
@@ -60,7 +60,7 @@ const staticBody = `
     <li><strong>Offline:</strong> the editor works offline after the app is loaded; optional network features need network access when you use them.</li>
   </ul>
 
-  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg-strong,#fafafa);">6. Useful shortcuts</h2>
+  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">6. Useful shortcuts</h2>
   <ul style="color:var(--zen-fg-soft,#a1a1aa);line-height:2;padding-left:20px;margin:0 0 12px;">
     <li><kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd> — search</li>
     <li><kbd>⌘P</kbd> / <kbd>Ctrl+P</kbd> — command palette</li>
@@ -68,7 +68,7 @@ const staticBody = `
     <li><kbd>P</kbd> — presentation mode</li>
   </ul>
 
-  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg-strong,#fafafa);">7. Need the source or want to contribute?</h2>
+  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">7. Need the source or want to contribute?</h2>
   <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">MarkView is open source (Apache-2.0). Read the source, report issues, or contribute on <a href="https://github.com/abgnydn/markview" style="color:var(--zen-accent,#a5b4fc);">GitHub</a>.</p>
 
   <div style="margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;">

@@ -186,7 +186,7 @@
   font-size: 12px;
   line-height: 1.7;
   letter-spacing: 0.01em;
-  color: rgba(148, 163, 184, 0.72);
+  color: var(--zen-fg-soft);
 }
 .ed-cta-primary {
   background: var(--zen-accent);
