@@ -77,7 +77,9 @@ export default function Home() {
       const { checkUrlForSharedContent } = await import("@/lib/sharing/url-share");
       const shared = await checkUrlForSharedContent();
       if (!shared) return;
-      const filename = (shared.title?.endsWith(".md") ? shared.title : `${shared.title ?? "shared"}.md`)
+      const rawTitle = shared.title ?? "shared";
+      const hasMdExtension = /\.(md|markdown)$/i.test(rawTitle);
+      const filename = (hasMdExtension ? rawTitle : `${rawTitle}.md`)
         .replace(/[^\w.\- ]/g, "_");
       await createWorkspace(`shared — ${shared.title ?? "untitled"}`, [
         { filename, content: shared.content },

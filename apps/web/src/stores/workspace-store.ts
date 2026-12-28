@@ -94,7 +94,7 @@ function isSystemWorkspaceTitle(title: string): boolean {
 
 function deriveDisplayName(filename: string): string {
   return filename
-    .replace(/\.md$/i, '')
+    .replace(/\.(md|markdown)$/i, '')
     .replace(/[_-]/g, ' ')
     .replace(/^\d+\s*/, '')
     .trim() || filename;
