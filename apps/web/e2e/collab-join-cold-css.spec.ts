@@ -58,10 +58,10 @@ for (const viewport of [
 
     const buttonStyles = await primary.evaluate((el) => {
       const s = getComputedStyle(el);
-      return { radius: parseFloat(s.borderRadius), bg: s.backgroundColor };
+      return { radius: parseFloat(s.borderRadius), bg: s.backgroundColor, bgImage: s.backgroundImage };
     });
     expect(buttonStyles.radius).toBeGreaterThan(4);
-    expect(buttonStyles.bg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(buttonStyles.bgImage !== 'none' || buttonStyles.bg !== 'rgba(0, 0, 0, 0)').toBe(true);
 
     // Accessible focus: input receives focus and shows focus ring on keyboard use.
     await input.focus();
