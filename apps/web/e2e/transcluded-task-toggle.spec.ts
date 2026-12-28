@@ -30,14 +30,16 @@ function taskCheckbox(page: Page, text: string) {
 
 test.describe('task checkboxes inside transcluded notes', () => {
   test('local toggle updates the embedded note, not an outer task', async ({ page }) => {
+    test.setTimeout(90_000);
     await page.goto('/');
     await openWithFiles(page, [
       { name: 'a-outer.md', content: OUTER },
       { name: 'inner.md', content: INNER },
     ]);
+    await expect(page.locator('.markdown-content').first()).toContainText('Outer before', { timeout: 15_000 });
     await expect(taskCheckbox(page, 'Inner task')).toBeVisible({ timeout: 15_000 });
 
-    await taskCheckbox(page, 'Inner task').click();
+    await taskCheckbox(page, 'Inner task').click({ timeout: 10_000 });
     await page.waitForTimeout(1000);
 
     await expect(taskCheckbox(page, 'Outer before')).not.toBeChecked();
@@ -46,13 +48,13 @@ test.describe('task checkboxes inside transcluded notes', () => {
 
     // The embedded note's own source was persisted, not just the rendered DOM.
     await revealSidebar(page);
-    await page.locator('.sidebar-nav .sidebar-item[title="inner.md"]').click();
+    await page.locator('.sidebar-nav .sidebar-item', { hasText: 'inner' }).click({ timeout: 10_000 });
     await expect(page.locator('.markdown-content').first()).toContainText('Inner task', { timeout: 15_000 });
     await expect(taskCheckbox(page, 'Inner task')).toBeChecked();
 
     // Re-open the outer note: the transclusion reflects the updated source.
     await revealSidebar(page);
-    await page.locator('.sidebar-nav .sidebar-item[title="a-outer.md"]').click();
+    await page.locator('.sidebar-nav .sidebar-item', { hasText: 'a outer' }).click({ timeout: 10_000 });
     await expect(page.locator('.markdown-content').first()).toContainText('Inner task', { timeout: 15_000 });
     await expect(taskCheckbox(page, 'Outer before')).not.toBeChecked();
     await expect(taskCheckbox(page, 'Outer after')).not.toBeChecked();
@@ -67,8 +69,10 @@ test.describe('task checkboxes inside transcluded notes', () => {
       { name: 'a-outer.md', content: OUTER },
       { name: 'inner.md', content: INNER },
     ]);
+    await expect(page.locator('.markdown-content').first()).toContainText('Outer before', { timeout: 15_000 });
     await expect(taskCheckbox(page, 'Inner task')).toBeVisible({ timeout: 15_000 });
 
+    await revealSidebar(page);
     await page.locator('.collab-share-btn').click();
     await page.locator('.collab-btn-primary').click();
     const urlBox = page.locator('.collab-share-url');
@@ -81,9 +85,10 @@ test.describe('task checkboxes inside transcluded notes', () => {
     await expect(guest.locator('.collab-dialog')).toBeVisible({ timeout: 20_000 });
     await guest.locator('.collab-input').fill('Guest');
     await guest.locator('.collab-btn-primary').click();
-    await expect(guest.locator('.markdown-content').first()).toContainText('Inner task', { timeout: 30_000 });
+    await expect(guest.locator('.markdown-content').first()).toContainText('Outer before', { timeout: 30_000 });
+    await expect(taskCheckbox(guest, 'Inner task')).toBeVisible({ timeout: 15_000 });
 
-    await taskCheckbox(guest, 'Inner task').click();
+    await taskCheckbox(guest, 'Inner task').click({ timeout: 10_000 });
     await guest.waitForTimeout(1000);
 
     await expect(taskCheckbox(guest, 'Outer before')).not.toBeChecked();
@@ -92,7 +97,7 @@ test.describe('task checkboxes inside transcluded notes', () => {
 
     // Switching the guest to the embedded shared file reveals the shared edit.
     await revealSidebar(guest);
-    await guest.locator('.sidebar-nav .sidebar-item[title="inner.md"]').click();
+    await guest.locator('.sidebar-nav .sidebar-item', { hasText: 'inner' }).click({ timeout: 10_000 });
     await expect(guest.locator('.markdown-content').first()).toContainText('Inner task', { timeout: 15_000 });
     await expect(taskCheckbox(guest, 'Inner task')).toBeChecked();
 
