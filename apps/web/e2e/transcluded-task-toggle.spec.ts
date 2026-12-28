@@ -11,6 +11,22 @@ const OUTER = [
   '',
   '![[inner]]',
   '',
+  'After the embed.',
+  '',
+  '- [ ] Outer after',
+  '',
+].join('\n');
+
+// No separating paragraph: the embedded note's task and the trailing outer
+// task merge into one loose markdown list, whose checkboxes render inside
+// <p> wrappers.
+const LOOSE_OUTER = [
+  '# Outer',
+  '',
+  '- [ ] Outer before',
+  '',
+  '![[inner]]',
+  '',
   '- [ ] Outer after',
   '',
 ].join('\n');
@@ -56,6 +72,23 @@ test.describe('task checkboxes inside transcluded notes', () => {
     await revealSidebar(page);
     await page.locator('.sidebar-nav .sidebar-item', { hasText: 'a outer' }).click({ timeout: 10_000 });
     await expect(page.locator('.markdown-content').first()).toContainText('Inner task', { timeout: 15_000 });
+    await expect(taskCheckbox(page, 'Outer before')).not.toBeChecked();
+    await expect(taskCheckbox(page, 'Outer after')).not.toBeChecked();
+    await expect(taskCheckbox(page, 'Inner task')).toBeChecked();
+  });
+
+  test('loose-list transcluded task stays interactive and toggles the embedded note', async ({ page }) => {
+    await page.goto('/');
+    await openWithFiles(page, [
+      { name: 'a-outer.md', content: LOOSE_OUTER },
+      { name: 'inner.md', content: INNER },
+    ]);
+    await expect(page.locator('.markdown-content').first()).toContainText('Outer before', { timeout: 15_000 });
+    await expect(taskCheckbox(page, 'Inner task')).toBeVisible({ timeout: 15_000 });
+
+    await taskCheckbox(page, 'Inner task').click({ timeout: 10_000 });
+    await page.waitForTimeout(1000);
+
     await expect(taskCheckbox(page, 'Outer before')).not.toBeChecked();
     await expect(taskCheckbox(page, 'Outer after')).not.toBeChecked();
     await expect(taskCheckbox(page, 'Inner task')).toBeChecked();
