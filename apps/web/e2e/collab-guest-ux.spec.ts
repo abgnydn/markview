@@ -42,7 +42,7 @@ test.describe('collab guest UX', () => {
     // Guest editor shows live status and a real save-a-copy action (not a fake disabled Save).
     await guest.locator('.toolbar-overflow-item', { hasText: 'Edit file' }).click();
     await expect(guest.locator('.editor-collab-status')).toContainText('Live editing');
-    await expect(guest.locator('.editor-save-btn', { hasText: 'Save' })).toHaveCount(0);
+    await expect(guest.locator('.editor-save-btn').filter({ hasText: /^Save$/ })).toHaveCount(0);
     const saveCopy = guest.locator('.editor-save-btn', { hasText: 'Save a copy' });
     await expect(saveCopy).toBeVisible();
     await saveCopy.click();
