@@ -202,6 +202,29 @@ describe("prerendered pages replace homepage head metadata", () => {
     expect(p.html).toContain("Need the source or want to contribute?");
     expect(p.html).toContain("View source");
     expect(p.html).not.toContain('<div id="root"></div>');
+    // Theme-aware snapshot styling (no undefined/low-contrast eyebrow token)
+    expect(p.html).toContain("color:var(--zen-fg-soft,#a1a1aa);font-size:13px");
+    expect(p.html).not.toContain("var(--zen-fg-muted");
+    expect(p.html).not.toContain("var(--zen-fg-strong");
+  });
+
+  it("docs static snapshot keeps parity with key Docs route claims", () => {
+    const docsRoute = fs.readFileSync(path.join(webRoot, "src/routes/Docs.tsx"), "utf8");
+    const docsPrerender = fs.readFileSync(path.join(scriptsDir, "prerender-docs.mjs"), "utf8");
+    const required = [
+      "Getting started with MarkView",
+      "GitHub import",
+      "Mermaid diagrams",
+      "KaTeX math",
+      "Privacy and offline use",
+      "Need the source or want to contribute?",
+      "View source",
+      "Open editor",
+    ];
+    for (const text of required) {
+      expect(docsRoute, `Docs.tsx missing: ${text}`).toContain(text);
+      expect(docsPrerender, `prerender-docs.mjs missing: ${text}`).toContain(text);
+    }
   });
 
   it("sitemap uses the same trailing-slash URLs as the canonical tags", () => {

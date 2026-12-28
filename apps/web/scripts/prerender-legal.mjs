@@ -22,7 +22,7 @@ const PAGES = [
     route: "privacy",
     title: "Privacy Policy — MarkView",
     description:
-      "MarkView is local-first by architecture: documents live in your browser, no accounts, no telemetry. The policy explains exactly which optional features talk to a network and why.",
+      "MarkView is local-first by architecture: documents stay in your browser by default. The policy explains website analytics and which optional features use a network, and why.",
   },
   {
     route: "terms",

@@ -114,7 +114,7 @@ const FEATURES: Array<{ label: string; title: string; body: string }> = [
   {
     label: 'Privacy',
     title: 'Stays on your machine',
-    body: 'No accounts. No telemetry. Documents live in your browser. Network is used only for explicit actions you choose: live peer collaboration, public share links, or GitHub import. Full PWA, plus native desktop builds for Mac, Windows, Linux.',
+    body: 'No accounts. Documents live in your browser by default. Network is used only for explicit actions you choose: live peer collaboration, public share links, or GitHub import. The website uses cookie-free aggregate Cloudflare analytics; see Privacy for details.',
   },
 ];
 
@@ -232,9 +232,9 @@ export function LandingEditor({ onStart, onImportGithub, onDropFiles }: LandingE
         </h1>
         <p className="ed-hero-sub">
           Drag a file in. Drop a folder. Paste a GitHub repo URL. Markview renders, edits,
-          searches, diffs, presents, and exports — local-first in your browser. No accounts,
-          no telemetry. Use network only when you choose: GitHub import, live peer
-          collaboration, or a public share link.
+          searches, diffs, presents, and exports — local-first in your browser. No accounts.
+          Use network only when you choose: GitHub import, live peer collaboration, or a
+          public share link.
         </p>
         <div className="ed-hero-cta-row">
           <button onClick={start} className="ed-cta-primary">Open editor →</button>

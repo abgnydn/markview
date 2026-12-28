@@ -4,7 +4,7 @@
 
 **A local-first markdown editor that reads like a painting.**
 
-Write, render, and share GitHub-flavored markdown locally in your browser — then drop into an *atmosphere*: a public-domain painting behind the page and an antique paper scroll to read on. Web app + native desktop. Local-first, no accounts, no telemetry.
+Write, render, and share GitHub-flavored markdown locally in your browser — then drop into an *atmosphere*: a public-domain painting behind the page and an antique paper scroll to read on. Web app + native desktop. Local-first, no accounts.
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-6366f1.svg)](LICENSE)
 [![Deploy](https://github.com/abgnydn/markview/actions/workflows/deploy.yml/badge.svg)](https://github.com/abgnydn/markview/actions/workflows/deploy.yml)
@@ -31,9 +31,10 @@ share links).
 
 - **Local-first** — documents live in your browser's IndexedDB, on-device.
 - **Two surfaces, one codebase** — the web app and a Tauri desktop mirror of it.
-- **Private by default** — no accounts, no telemetry. Network is used only for
-  explicit actions you choose: live peer collaboration, public share links, or
-  GitHub import.
+- **Private by default** — no accounts. Network is used only for explicit
+  actions you choose: live peer collaboration, public share links, or GitHub
+  import. The website uses cookie-free aggregate Cloudflare analytics; see
+  the Privacy Policy.
 
 **[Try it now in your browser →](https://markview.ai)** (no install, opens with a sample workspace), or install the
 desktop app:
@@ -97,7 +98,7 @@ rotate on a tempo you choose (every visit, hourly, daily, or pinned).
 | **Export** | PDF, Word, PowerPoint, PNG, SVG, HTML, Markdown, RST, AsciiDoc, static site |
 | **Themes** | 6 curated presets — GitHub, Dracula, Nord, Monokai, Solarized, Rosé Pine — plus light/dark and atmospheres |
 | **Sharing** | One-click public share links (rendered read-only by a Cloudflare Worker) |
-| **Privacy** | Local-first. No accounts, no telemetry. Optional network only for explicit share/collab/import actions. Works offline. |
+| **Privacy** | Local-first. No accounts. Optional network only for explicit share/collab/import actions. Cookie-free aggregate site analytics on the website. Works offline. |
 
 ---
 

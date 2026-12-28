@@ -17,6 +17,8 @@ export default function TermsPage() {
             <span className="landing-navbar-name">MarkView</span>
           </Link>
           <div className="landing-navbar-links">
+            <Link to="/docs" className="landing-navbar-github" style={{ textDecoration: 'none' }}>Docs</Link>
+            <Link to="/" className="landing-navbar-github" style={{ textDecoration: 'none' }}>Open editor</Link>
             <a href="https://github.com/abgnydn/markview" target="_blank" rel="noopener noreferrer" className="landing-navbar-github">
               <Github size={16} />
               <span>GitHub</span>
@@ -37,16 +39,16 @@ export default function TermsPage() {
           <p>By accessing or using MarkView (&quot;the Service&quot;), including the web application at markview.ai and the native desktop applications (macOS, Windows, Linux), and any related services, you agree to be bound by these Terms of Service.</p>
 
           <h2>2. Description of Service</h2>
-          <p>MarkView is a markdown rendering and documentation viewing platform. The Service processes all data locally in your browser or on your device. MarkView does not transmit, store, or process your documents on any external server.</p>
+          <p>MarkView is a local-first markdown editor and documentation viewer. By default, the Service processes your documents locally in your browser or on your device. If you explicitly use optional network features, only the data needed for that feature is transmitted (for example GitHub import, live collaboration, or a public share link you create). See the <Link to="/privacy" style={{ color: '#a5b4fc' }}>Privacy Policy</Link> for details.</p>
 
           <h2>3. User Accounts</h2>
-          <p>MarkView does not require user accounts. The Service operates on a zero-account, privacy-first model. All data is stored locally using IndexedDB in your browser or on your device&apos;s file system.</p>
+          <p>MarkView does not require user accounts. The Service is designed around local-first use. On the web, workspace data is stored locally in your browser (for example IndexedDB); on desktop, files are stored on your device.</p>
 
           <h2>4. Open Source License (Apache-2.0)</h2>
           <p>The MarkView source code is licensed under the Apache License, Version 2.0. You may use, modify, and distribute the software under the terms of that license, including for commercial purposes, subject to its conditions on attribution and notice.</p>
 
           <h2>5. Desktop Application</h2>
-          <p>The MarkView desktop application (macOS, Windows, Linux) is a free download built with Tauri v2. Like the web app, it processes all files locally on your machine.</p>
+          <p>The MarkView desktop application (macOS, Windows, Linux) is a free download built with Tauri v2. Like the web app, it is local-first and processes files on your machine. Network requests occur only for features you explicitly use.</p>
 
           <h2>6. Intellectual Property</h2>
           <p>The MarkView name, logo, and branding are trademarks of MarkView. The software itself is open source under Apache-2.0, but the trademarks may not be used without permission.</p>
@@ -71,7 +73,7 @@ export default function TermsPage() {
         <p><strong>MarkView</strong> — Open source markdown documentation viewer</p>
         <p className="landing-footer-sub">Built with Vite · React · WebRTC (Yjs) · Shiki · Mermaid · KaTeX</p>
         <p className="landing-footer-links">
-          <span>·</span>
+          <Link to="/docs">Docs</Link>
           <span>·</span>
           <a href="https://www.npmjs.com/package/@markview/core" target="_blank" rel="noopener noreferrer">npm</a>
           <span>·</span>
