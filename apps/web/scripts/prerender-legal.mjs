@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// Give /privacy and /terms their own crawlable head metadata.
+// Give /privacy, /terms, and /docs their own crawlable head metadata.
 //
-// The SPA client-routes both pages, so a crawler hitting /privacy used to get
+// The SPA client-routes these pages, so a crawler hitting them used to get
 // the homepage shell with the homepage title. This copies the built
 // index.html and REWRITES the page-specific head fields in place (one
 // canonical, matching OG/Twitter cards, page-appropriate JSON-LD). The body

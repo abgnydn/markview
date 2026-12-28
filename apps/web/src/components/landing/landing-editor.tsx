@@ -232,8 +232,9 @@ export function LandingEditor({ onStart, onImportGithub, onDropFiles }: LandingE
         </h1>
         <p className="ed-hero-sub">
           Drag a file in. Drop a folder. Paste a GitHub repo URL. Markview renders, edits,
-          searches, diffs, presents, and exports — entirely on your machine. No accounts,
-          no telemetry. Share a live collab link when you want company.
+          searches, diffs, presents, and exports — local-first in your browser. No accounts,
+          no telemetry. Use network only when you choose: GitHub import, live peer
+          collaboration, or a public share link.
         </p>
         <div className="ed-hero-cta-row">
           <button onClick={start} className="ed-cta-primary">Open editor →</button>

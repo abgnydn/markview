@@ -22,10 +22,12 @@ Write, render, and share GitHub-flavored markdown locally in your browser — th
 ## What MarkView is
 
 A single app — running in your browser or as a native desktop window — that
-handles the full life of a markdown document **without anything leaving your
-machine**. It renders GitHub-flavored markdown with Mermaid, KaTeX, and Shiki;
-edits in a CodeMirror 6 surface; searches, exports, and shares; and wraps the
-whole thing in an optional, gorgeous **atmosphere** reading mode.
+handles the full life of a markdown document **local-first**. It renders
+GitHub-flavored markdown with Mermaid, KaTeX, and Shiki; edits in a CodeMirror 6
+surface; searches, exports, and shares; and wraps the whole thing in an
+optional, gorgeous **atmosphere** reading mode. Network is used only for
+explicit actions you choose (GitHub import, live peer collaboration, or public
+share links).
 
 - **Local-first** — documents live in your browser's IndexedDB, on-device.
 - **Two surfaces, one codebase** — the web app and a Tauri desktop mirror of it.
