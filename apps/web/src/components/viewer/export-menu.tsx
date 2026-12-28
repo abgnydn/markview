@@ -34,9 +34,11 @@ interface ExportMenuProps {
    *  renders a full-width row for use inside the toolbar's "More" menu, with
    *  the export panel opening as a flyout. */
   variant?: 'button' | 'menu-item';
+  /** When set, export only this shared document (no local workspace exports). */
+  sharedDoc?: { filename: string; content: string } | null;
 }
 
-export function ExportMenu({ variant = 'button' }: ExportMenuProps) {
+export function ExportMenu({ variant = 'button', sharedDoc = null }: ExportMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [loading, setLoading] = useState<string | null>(null);
@@ -49,16 +51,20 @@ export function ExportMenu({ variant = 'button' }: ExportMenuProps) {
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const resolved = useThemeStore((s) => s.resolved);
 
-  const activeFile = files.find((f) => f.id === activeFileId);
+  const localFile = files.find((f) => f.id === activeFileId);
   const activeWorkspace = workspaces.find((ws) => ws.id === activeWorkspaceId);
+  const isSharedDocMode = sharedDoc != null;
+  const activeFile = isSharedDocMode ? { filename: sharedDoc.filename } : localFile;
+  const effectiveContent = isSharedDocMode ? sharedDoc.content : activeFileContent;
+  const canExportWorkspace = !isSharedDocMode && !!activeWorkspaceId && !!activeWorkspace;
 
   // Rendered exports must match the on-screen document: the viewer strips
   // YAML frontmatter before rendering, so exports must too — otherwise a
   // leading `---` block turns into a stray <hr> + garbled heading in the
   // output. Raw markdown copy/download intentionally keeps frontmatter.
   const renderableContent = React.useMemo(
-    () => (activeFileContent ? parseFrontmatter(activeFileContent).content : null),
-    [activeFileContent],
+    () => (effectiveContent ? parseFrontmatter(effectiveContent).content : null),
+    [effectiveContent],
   );
 
   // Close menu on outside click, or Esc (which also refocuses the trigger
@@ -119,10 +125,10 @@ export function ExportMenu({ variant = 'button' }: ExportMenuProps) {
   // ── Copy handlers ───────────────────────────────────────────────────
   const handleCopyMarkdown = useCallback(
     withLoading('Copied as Markdown', async () => {
-      if (!activeFileContent) return;
-      await copyAsMarkdown(activeFileContent);
+      if (!effectiveContent) return;
+      await copyAsMarkdown(effectiveContent);
     }),
-    [activeFileContent]
+    [effectiveContent]
   );
 
   const handleCopyHtml = useCallback(
@@ -144,18 +150,18 @@ export function ExportMenu({ variant = 'button' }: ExportMenuProps) {
   // ── Download handlers ───────────────────────────────────────────────
   const handleDownloadMd = useCallback(
     withLoading('Downloaded .md', async () => {
-      if (!activeFile || !activeFileContent) return;
-      downloadMarkdown(activeFile.filename, activeFileContent);
+      if (!activeFile || !effectiveContent) return;
+      downloadMarkdown(activeFile.filename, effectiveContent);
     }),
-    [activeFile, activeFileContent]
+    [activeFile, effectiveContent]
   );
 
   const handleDownloadZip = useCallback(
     withLoading('Downloaded .zip', async () => {
-      if (!activeWorkspaceId || !activeWorkspace) return;
+      if (!canExportWorkspace || !activeWorkspaceId || !activeWorkspace) return;
       await downloadWorkspaceZip(activeWorkspaceId, activeWorkspace.title);
     }),
-    [activeWorkspaceId, activeWorkspace]
+    [canExportWorkspace, activeWorkspaceId, activeWorkspace]
   );
 
   const handleDownloadHtml = useCallback(
@@ -233,11 +239,11 @@ export function ExportMenu({ variant = 'button' }: ExportMenuProps) {
   // ── Workspace handlers ──────────────────────────────────────────────
   const handleDownloadSite = useCallback(
     withLoading('Downloaded static site', async () => {
-      if (!activeWorkspaceId || !activeWorkspace) return;
+      if (!canExportWorkspace || !activeWorkspaceId || !activeWorkspace) return;
       const { downloadAsStaticSite } = await import('@/lib/export/export-site');
       await downloadAsStaticSite(activeWorkspaceId, activeWorkspace.title, resolved);
     }),
-    [activeWorkspaceId, activeWorkspace, resolved]
+    [canExportWorkspace, activeWorkspaceId, activeWorkspace, resolved]
   );
 
   const handlePrint = useCallback(() => {
@@ -246,21 +252,21 @@ export function ExportMenu({ variant = 'button' }: ExportMenuProps) {
   }, []);
 
   const handleShareUrl = useCallback(async () => {
-    if (!activeFileContent) return;
+    if (!effectiveContent) return;
     try {
       const { encodeMarkdownUrl, MAX_SHAREABLE_LENGTH } = await import('@/lib/sharing/url-share');
-      if (activeFileContent.length > MAX_SHAREABLE_LENGTH) {
+      if (effectiveContent.length > MAX_SHAREABLE_LENGTH) {
         showToast('File too large for URL sharing');
         return;
       }
-      const url = await encodeMarkdownUrl(activeFileContent, activeFile?.displayName || activeFile?.filename);
+      const url = await encodeMarkdownUrl(effectiveContent, activeFile?.filename);
       await navigator.clipboard.writeText(url);
       showToast('Share URL copied!');
     } catch (e) {
       console.error('Export error (Share URL):', e);
       showToast('Failed: Share URL');
     }
-  }, [activeFileContent, activeFile]);
+  }, [effectiveContent, activeFile]);
 
   if (!activeFile) return null;
 
@@ -376,22 +382,26 @@ export function ExportMenu({ variant = 'button' }: ExportMenuProps) {
             </button>
           </div>
 
-          <div className="export-dropdown-divider" />
+          {canExportWorkspace && (
+            <>
+              <div className="export-dropdown-divider" />
 
-          {/* Workspace */}
-          <div className="export-dropdown-section">
-            <div className="export-dropdown-label">Workspace</div>
-            <button className="export-dropdown-item" onClick={handleDownloadZip}>
-              <FileArchive size={15} />
-              <span>Download .zip</span>
-              <span className="export-badge">{activeWorkspace?.fileCount} files</span>
-            </button>
-            <button className="export-dropdown-item" onClick={handleDownloadSite}>
-              <LayoutDashboard size={15} />
-              <span>Export as Static Site</span>
-              <kbd className="export-kbd">HTML + Nav</kbd>
-            </button>
-          </div>
+              {/* Workspace */}
+              <div className="export-dropdown-section">
+                <div className="export-dropdown-label">Workspace</div>
+                <button className="export-dropdown-item" onClick={handleDownloadZip}>
+                  <FileArchive size={15} />
+                  <span>Download .zip</span>
+                  <span className="export-badge">{activeWorkspace?.fileCount} files</span>
+                </button>
+                <button className="export-dropdown-item" onClick={handleDownloadSite}>
+                  <LayoutDashboard size={15} />
+                  <span>Export as Static Site</span>
+                  <kbd className="export-kbd">HTML + Nav</kbd>
+                </button>
+              </div>
+            </>
+          )}
 
           <div className="export-dropdown-divider" />
 

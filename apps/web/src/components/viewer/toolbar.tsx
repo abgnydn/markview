@@ -23,9 +23,10 @@ interface ToolbarProps {
   onOpenAiChat?: () => void;
   onGoHome?: () => void;
   onToggleSidebar?: () => void;
+  exportDoc?: { filename: string; content: string } | null;
 }
 
-export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentation, onToggleSplitView, onToggleDiffView, onToggleEditor, onOpenFileBrowser, onOpenAiChat, onGoHome, onToggleSidebar }: ToolbarProps) {
+export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentation, onToggleSplitView, onToggleDiffView, onToggleEditor, onOpenFileBrowser, onOpenAiChat, onGoHome, onToggleSidebar, exportDoc = null }: ToolbarProps) {
   const fontSize = useThemeStore((s) => s.fontSize);
   const increaseFontSize = useThemeStore((s) => s.increaseFontSize);
   const decreaseFontSize = useThemeStore((s) => s.decreaseFontSize);
@@ -261,7 +262,9 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
                       <FileCode2 size={16} /> Compare diff
                     </button>
                   )}
-                  {!isGuest && showLocalWorkspaceActions && <ExportMenu variant="menu-item" />}
+                  {(showLocalWorkspaceActions || (isGuest && exportDoc)) && (
+                    <ExportMenu variant="menu-item" sharedDoc={isGuest ? exportDoc : null} />
+                  )}
                   {!isGuest && showLocalWorkspaceActions && onOpenFileBrowser && (
                     <button className="toolbar-overflow-item" onClick={() => { onOpenFileBrowser(); setShowOverflow(false); }}>
                       <FolderOpen size={16} /> Browse files
