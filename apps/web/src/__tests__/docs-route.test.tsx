@@ -23,6 +23,7 @@ describe("Docs getting-started page", () => {
     expect(html).toContain("KaTeX");
     expect(html).toContain("local-first");
     expect(html).toContain("public share links");
-    expect(html).toContain("No accounts, no telemetry");
+    expect(html).toContain("No accounts");
+    expect(html).toContain("cookie-free aggregate Cloudflare analytics");
   });
 });

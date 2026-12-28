@@ -99,7 +99,7 @@ export default function DocsPage() {
           <h2>5. Privacy and offline use</h2>
           <ul style={{ color: "#a1a1aa", lineHeight: 2, paddingLeft: 20 }}>
             <li><strong>Local-first:</strong> documents and workspace state are stored in your browser.</li>
-            <li><strong>No accounts, no telemetry:</strong> MarkView does not require sign-in and does not run analytics inside the editor.</li>
+            <li><strong>No accounts:</strong> MarkView does not require sign-in. The website may use cookie-free aggregate Cloudflare analytics; document content is not collected for ads.</li>
             <li><strong>Optional network features:</strong> GitHub import fetches from GitHub; live collaboration uses WebRTC signaling; public share links upload the shared content you choose; optional local AI features download models after opt-in.</li>
             <li><strong>Offline:</strong> the editor works offline after the app is loaded; optional network features need network access when you use them.</li>
           </ul>

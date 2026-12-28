@@ -36,7 +36,7 @@ export default function PrivacyPage() {
 
         <div className="landing-legal-content">
           <h2>1. Our Commitment to Privacy</h2>
-          <p>MarkView is built on a privacy-first, local-first architecture. By default, your documents, files, and workspace data stay on your device. MarkView does not require an account and does not collect your document content for analytics or advertising. Network requests happen only when you explicitly use a feature that needs them, such as GitHub import, live collaboration, public share links, or optional local-AI model downloads (described below).</p>
+          <p>MarkView is built on a privacy-first, local-first architecture. By default, your documents, files, and workspace data stay on your device. MarkView does not require an account and does not collect your document content for advertising. Network requests happen for site analytics on the published website (see Website Analytics) and when you explicitly use a feature that needs them, such as GitHub import, live collaboration, public share links, or optional local-AI model downloads (described below).</p>
 
           <h2>2. Data Processing</h2>
           <p>Markdown rendering, file parsing, syntax highlighting, diagram generation, and document editing happen locally in your browser or desktop app. MarkView uses IndexedDB for workspace persistence on web — this data stays on your device by default. Content leaves your device only when you explicitly use a sharing/collaboration/import feature described in this policy.</p>
@@ -54,8 +54,8 @@ export default function PrivacyPage() {
           <p>If you explicitly use GitHub import, live collaboration, or a public share link, only the data needed for that feature is transmitted as described below.</p>
 
           <h2>4. Website Analytics</h2>
-          <p>MarkView currently runs <strong>no analytics at all</strong>. If we enable analytics for the marketing pages in the future, it will be Cloudflare Web Analytics — a cookie-free, aggregate-only page view counter — and this policy will be updated first.</p>
-          <p><strong>Important:</strong> No analytics or telemetry of any kind runs inside the MarkView editor or desktop app.</p>
+          <p>The published markview.ai website uses Cloudflare Web Analytics, a cookie-free, aggregate page-metrics service. This may load a Cloudflare beacon script on website pages, including the web editor route. It is used for aggregate site metrics and is not used to read or collect your document content.</p>
+          <p><strong>Desktop app:</strong> The MarkView desktop app does not include this website analytics beacon.</p>
 
           <h2>5. Peer-to-Peer Collaboration</h2>
           <p>MarkView&apos;s real-time collaboration feature uses WebRTC (via Yjs) for direct peer-to-peer connections. Document data is transmitted directly between collaborating browsers. Connection signaling uses temporary WebSocket connections so peers can discover each other; signaling is used for session setup and is not intended to store document content.</p>
