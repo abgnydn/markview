@@ -10,7 +10,7 @@ import {
   readWorkspaceTitle,
   reconcileHostWorkspace,
 } from '@/lib/collab/sync';
-import { toggleTaskInYText } from '@/lib/markdown/tasks';
+import { toggleTaskInYText, toggleTaskInYTextAtOffset } from '@/lib/markdown/tasks';
 
 const fileA = { id: 'a', filename: 'a.md', displayName: 'A', content: 'alpha', order: 0 };
 const fileB = { id: 'b', filename: 'b.md', displayName: 'B', content: 'beta', order: 1 };
@@ -120,5 +120,27 @@ describe('guest editing convergence', () => {
     Y.applyUpdate(host, Y.encodeStateAsUpdate(guest));
     expect(readFileContent(host, 'a')).toBe('- [x] one\n- [x] two');
     expect(toggleTaskInYText(guestText, 9, true)).toBe(false);
+  });
+});
+
+
+describe('offset-addressed shared task toggling', () => {
+  it('flips a task in the owning shared file and rejects unrelated offsets', () => {
+    const host = new Y.Doc();
+    populateYDoc(host, 'Team', [
+      { ...fileA, content: '- [ ] outer\n- [ ] second' },
+      { ...fileB, content: '# Inner\n\n- [ ] embedded' },
+    ]);
+    const guest = new Y.Doc();
+    Y.applyUpdate(guest, Y.encodeStateAsUpdate(host));
+    const guestInner = guest.getMap('contents').get('b') as Y.Text;
+    const innerContent = '# Inner\n\n- [ ] embedded';
+    const innerOffset = innerContent.indexOf('[ ]') + 1;
+    expect(toggleTaskInYTextAtOffset(guestInner, innerOffset - 1, true)).toBe(false);
+    expect(toggleTaskInYTextAtOffset(guestInner, innerOffset + 1, true)).toBe(false);
+    expect(toggleTaskInYTextAtOffset(guestInner, innerOffset, true)).toBe(true);
+    Y.applyUpdate(host, Y.encodeStateAsUpdate(guest));
+    expect(readFileContent(host, 'b')).toBe('# Inner\n\n- [x] embedded');
+    expect(readFileContent(host, 'a')).toBe('- [ ] outer\n- [ ] second');
   });
 });

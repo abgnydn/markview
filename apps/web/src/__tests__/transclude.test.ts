@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   expandTransclusions,
+  expandTransclusionsTracked,
   extractSection,
   findTransclusionTarget,
   hasTransclusion,
@@ -96,5 +97,73 @@ describe('shared-file transclusion resolution (collab guests)', () => {
       'gamma',
     );
     expect(empty).toBe('');
+  });
+});
+
+
+describe('tracked transclusion task origins', () => {
+  const sources: Record<string, { fileId: string; content: string }> = {
+    inner: {
+      fileId: 'inner-id',
+      content: '# Inner\n\n- [ ] inner task',
+    },
+    sectioned: {
+      fileId: 'sectioned-id',
+      content: '# Sectioned\n\n- [ ] outside\n\n## Target\n\n- [ ] inside\n\n## Other\n\n- [ ] other',
+    },
+    mid: {
+      fileId: 'mid-id',
+      content: '# Mid\n\n![[deep]]',
+    },
+    deep: {
+      fileId: 'deep-id',
+      content: '# Deep\n\n- [ ] deep task',
+    },
+  };
+  const resolveSource = async (name: string) => {
+    const found = sources[name.toLowerCase()];
+    return found ? { ...found } : null;
+  };
+
+  it('maps rendered tasks to their root and embedded source offsets', async () => {
+    const outer = '- [ ] before\n\n![[inner]]\n\n- [ ] after';
+    const { markdown, taskOrigins } = await expandTransclusionsTracked(outer, resolveSource);
+    expect(markdown).toContain('inner task');
+    expect(taskOrigins).toEqual([
+      { sourceId: null, offset: outer.indexOf('[ ] before') + 1 },
+      { sourceId: 'inner-id', offset: sources.inner.content.indexOf('[ ] inner task') + 1 },
+      { sourceId: null, offset: outer.indexOf('[ ] after') + 1 },
+    ]);
+  });
+
+  it('keeps #heading task offsets in the full source file', async () => {
+    const outer = '![[sectioned#Target]]\n\n- [ ] root';
+    const { markdown, taskOrigins } = await expandTransclusionsTracked(outer, resolveSource);
+    expect(markdown).toContain('- [ ] inside');
+    expect(markdown).not.toContain('- [ ] outside');
+    expect(taskOrigins).toEqual([
+      { sourceId: 'sectioned-id', offset: sources.sectioned.content.indexOf('[ ] inside') + 1 },
+      { sourceId: null, offset: outer.indexOf('[ ] root') + 1 },
+    ]);
+  });
+
+  it('follows nested transclusions to the deepest source', async () => {
+    const outer = '![[mid]]\n- [ ] outer';
+    const { taskOrigins } = await expandTransclusionsTracked(outer, resolveSource);
+    expect(taskOrigins).toEqual([
+      { sourceId: 'deep-id', offset: sources.deep.content.indexOf('[ ] deep task') + 1 },
+      { sourceId: null, offset: outer.indexOf('[ ] outer') + 1 },
+    ]);
+  });
+
+  it('shifts root origins by stripping offset and ignores synthetic embeds', async () => {
+    const fullRoot = '---\ntitle: x\n---\n# Root\n\n- [ ] root task\n\n![[missing]]\n\n- [ ] second';
+    const stripped = fullRoot.slice(fullRoot.indexOf('# Root'));
+    const rootOffset = fullRoot.length - stripped.length;
+    const { taskOrigins } = await expandTransclusionsTracked(stripped, resolveSource, { rootOffset });
+    expect(taskOrigins).toEqual([
+      { sourceId: null, offset: fullRoot.indexOf('[ ] root task') + 1 },
+      { sourceId: null, offset: fullRoot.indexOf('[ ] second') + 1 },
+    ]);
   });
 });

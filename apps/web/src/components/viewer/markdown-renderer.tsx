@@ -2,7 +2,8 @@
 import React, { useEffect, useMemo, useRef, useState, startTransition } from 'react';
 import { renderMarkdown, extractHeadings, type TocHeading } from '@/lib/markdown/pipeline';
 import { decodeHtmlEntities } from '@markview/core';
-import { expandTransclusions, hasTransclusion, type TranscludeResolver } from '@/lib/markdown/transclude';
+import { expandTransclusionsTracked, hasTransclusion, type TransclusionSourceResolver } from '@/lib/markdown/transclude';
+import { enableTaskCheckboxes, type TaskOrigin } from '@/lib/markdown/tasks';
 import { expandWikilinks } from '@/lib/markdown/wikilinks';
 import { useThemeStore } from '@/stores/theme-store';
 import { usePluginStore } from '@/lib/plugins/plugin-registry';
@@ -37,10 +38,15 @@ interface MarkdownRendererProps {
   onNavigateToFile?: (filename: string) => void;
   workspaceFiles?: string[]; // filenames for link validation
   /** Make task-list checkboxes interactive — called with the 0-based index
-      of the toggled checkbox (document order) and its new state. */
-  onToggleTask?: (index: number, checked: boolean) => void;
-  /** Resolve `![[note]]` / `![[note#heading]]` transclusions to markdown. */
-  resolveTransclusion?: TranscludeResolver;
+      of the toggled checkbox (document order), its new state, and (when the
+      document contains transclusions) the true source file/offset origin.
+      `origin === undefined` means no transclusion tracking (use the index);
+      `origin === null` means the checkbox could not be mapped safely. */
+  onToggleTask?: (index: number, checked: boolean, origin?: TaskOrigin | null) => void;
+  /** Resolve `![[note]]` transclusions to their full source + file id. */
+  resolveTransclusion?: TransclusionSourceResolver;
+  /** Offset of `content` within the full root source (leading frontmatter). */
+  taskRootOffset?: number;
   /** `preview` is the live editor pane: skip the scroll-reveal observer
       (its CSS already disables the reveal, and the preview re-renders its
       whole HTML on every debounced keystroke). */
@@ -105,27 +111,6 @@ function ensureKatexCss(): Promise<unknown> {
 /** Yield to the browser to prevent long-task INP violations */
 function yieldToMain(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
-}
-
-/**
- * Drop the `disabled` attribute GFM puts on task-list checkboxes, so they
- * are interactive in the markup ITSELF.
- *
- * This used to be done by flipping `box.disabled = false` in an effect,
- * which silently stopped working: React re-applies `dangerouslySetInnerHTML`
- * on a later re-commit (the html is set inside `startTransition`), which
- * rebuilds the inputs from this string — attribute still present — while
- * the effect does not re-run because its deps never changed. Fixing the
- * string means any number of re-applications stay enabled.
- *
- * Scoped to `li.task-list-item` so a raw `<input disabled>` a user wrote
- * by hand keeps its own semantics.
- */
-function enableTaskCheckboxes(html: string): string {
-  return html.replace(
-    /(<li class="task-list-item">\s*<input\b[^>]*?)\s+disabled(\s*\/?>)/g,
-    '$1$2',
-  );
 }
 
 /**
@@ -263,12 +248,15 @@ async function renderMermaidInHtml(html: string, theme: 'dark' | 'light'): Promi
   return html;
 }
 
-export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, onNavigateToFile, workspaceFiles, onToggleTask, resolveTransclusion, variant = 'reader' }: MarkdownRendererProps) {
+export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, onNavigateToFile, workspaceFiles, onToggleTask, resolveTransclusion, taskRootOffset = 0, variant = 'reader' }: MarkdownRendererProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   // Identifies this renderer's requests in the shared markdown worker, so
   // one instance's re-render never supersedes another's.
   const renderLane = useRef({});
   const [html, setHtml] = useState('');
+  // Origins align 1:1 with rendered checkboxes when a transclusion expanded;
+  // null means the document had no transclusion/tracking.
+  const [taskOrigins, setTaskOrigins] = useState<(TaskOrigin | null)[] | null>(null);
   const resolved = useThemeStore((s) => s.resolved);
   const atmosphere = useThemeStore((s) => s.atmosphere);
   // An active atmosphere renders the content on a light paper scrim with dark
@@ -290,7 +278,10 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
     if (cacheKey) {
       const cached = readRenderCache(cacheKey);
       if (cached) {
-        startTransition(() => setHtml(cached));
+        startTransition(() => {
+          setHtml(cached);
+          setTaskOrigins(null);
+        });
         onHtmlRendered?.(cached);
         warmRenderAssets();
         return () => { cancelled = true; };
@@ -298,13 +289,21 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
     }
 
     const process = async () => {
+      let origins: (TaskOrigin | null)[] | null = null;
       try {
         // Expand `![[note]]` / `![[note#heading]]` transclusions into the
         // embedded markdown FIRST — before the wikilink pass below, which
-        // would otherwise mangle the `[[...]]` inside `![[...]]`.
+        // would otherwise mangle the `[[...]]` inside `![[...]]`. The
+        // tracked expansion also maps each rendered checkbox to its real
+        // source file/offset so toggles mutate the embedded note instead of
+        // the wrong task in the active file.
         let source = content;
         if (resolveTransclusion && hasTransclusion(source)) {
-          source = await expandTransclusions(source, resolveTransclusion);
+          const tracked = await expandTransclusionsTracked(source, resolveTransclusion, {
+            rootOffset: taskRootOffset,
+          });
+          source = tracked.markdown;
+          origins = tracked.taskOrigins;
           if (cancelled) return;
         }
 
@@ -344,7 +343,10 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
         if (highlighted.includes('language-mermaid')) {
           const interim = onToggleTask ? enableTaskCheckboxes(highlighted) : highlighted;
           if (cancelled) return;
-          startTransition(() => { setHtml(interim); });
+          startTransition(() => {
+            setHtml(interim);
+            setTaskOrigins(origins);
+          });
           onHtmlRendered?.(interim);
           warmRenderAssets();
           await yieldToMain();
@@ -357,7 +359,10 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
             // live DOM raced the deferred commit of the interim HTML (the
             // commit could land after the patch and restore the raw code),
             // which is how diagrams disappeared entirely.
-            startTransition(() => { setHtml(final); });
+            startTransition(() => {
+              setHtml(final);
+              setTaskOrigins(origins);
+            });
             // Presentation mode and exports render `onHtmlRendered`'s HTML
             // in their own tree. Hand them the FINAL html too, or every
             // diagram shows up there as its raw mermaid source.
@@ -372,6 +377,7 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
           // Use startTransition so this low-priority update doesn't block interactions
           startTransition(() => {
             setHtml(final);
+            setTaskOrigins(origins);
           });
           onHtmlRendered?.(final);
           warmRenderAssets();
@@ -384,6 +390,7 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
           const rawHtml = await renderMarkdown(content).catch(() => `<pre>${escaped}</pre>`);
           startTransition(() => {
             setHtml(rawHtml);
+            setTaskOrigins(null);
           });
         }
       }
@@ -391,7 +398,7 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
 
     process();
     return () => { cancelled = true; };
-  }, [content, renderTheme, resolveTransclusion]);
+  }, [content, renderTheme, resolveTransclusion, taskRootOffset]);
 
   // Extract headings after HTML is set
   useEffect(() => {
@@ -641,6 +648,8 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
   // any number of re-applications.
   const toggleRef = useRef(onToggleTask);
   toggleRef.current = onToggleTask;
+  const taskOriginsRef = useRef(taskOrigins);
+  taskOriginsRef.current = taskOrigins;
   useEffect(() => {
     const root = contentRef.current;
     if (!root) return;
@@ -654,7 +663,11 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
         root.querySelectorAll<HTMLInputElement>('li.task-list-item input[type="checkbox"]'),
       );
       const index = boxes.indexOf(target);
-      if (index >= 0) cb(index, target.checked);
+      if (index >= 0) {
+        const origins = taskOriginsRef.current;
+        const origin = origins ? origins[index] ?? null : undefined;
+        cb(index, target.checked, origin);
+      }
     };
     root.addEventListener('change', onChange);
     return () => root.removeEventListener('change', onChange);
