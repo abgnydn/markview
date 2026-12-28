@@ -443,6 +443,9 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
         </div>
       )}
       <Toolbar
+        exportDoc={isGuestMode && effectiveActiveFile && effectiveContent != null
+          ? { filename: effectiveActiveFile.filename, content: effectiveContent }
+          : null}
         onAddFiles={isGuestMode ? undefined : () => addFilesInputRef.current?.click()}
         onNewFile={isGuestMode ? undefined : async () => {
           const ws = useWorkspaceStore.getState();
