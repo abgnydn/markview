@@ -406,9 +406,15 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
     let name = filename;
     try { name = decodeURIComponent(filename); } catch { /* malformed percent-encoding */ }
     const lower = name.toLowerCase();
-    const target = syncedFiles.find(
-      (f) => f.filename.toLowerCase() === lower || f.filename.toLowerCase() === `${lower}.md`,
-    );
+    const basename = lower.split('/').pop() || lower;
+    const target = syncedFiles.find((f) => {
+      const file = f.filename.toLowerCase();
+      return file === lower || file === `${lower}.md`;
+    }) ?? syncedFiles.find((f) => {
+      const file = f.filename.toLowerCase();
+      const fileBase = file.split('/').pop() || file;
+      return fileBase === basename || fileBase === `${basename}.md`;
+    });
     if (target) setSyncedActiveFile(target.id);
   }, [isGuestMode, onNavigateToFile, syncedFiles, setSyncedActiveFile]);
 

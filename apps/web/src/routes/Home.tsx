@@ -96,9 +96,18 @@ export default function Home() {
     let name = filename;
     try { name = decodeURIComponent(filename); } catch { /* malformed percent-encoding */ }
     const lower = name.toLowerCase();
-    const target = files.find(
-      (f) => f.filename.toLowerCase() === lower || f.filename.toLowerCase() === `${lower}.md`,
-    );
+    const basename = lower.split('/').pop() || lower;
+    // Rendered links pass the href basename (matching the validator, which
+    // compares workspace basenames). Match full paths first, then basenames
+    // so files inside nested folders remain reachable by link.
+    const target = files.find((f) => {
+      const file = f.filename.toLowerCase();
+      return file === lower || file === `${lower}.md`;
+    }) ?? files.find((f) => {
+      const file = f.filename.toLowerCase();
+      const fileBase = file.split('/').pop() || file;
+      return fileBase === basename || fileBase === `${basename}.md`;
+    });
     if (target) void setActiveFile(target.id);
   };
 
