@@ -22,7 +22,7 @@ const page = {
 
 const staticBody = `
 <main style="padding:40px 20px 80px;max-width:860px;margin:0 auto;width:100%;color:var(--zen-fg,#e4e4e7);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
-  <p style="color:var(--zen-muted,#a1a1aa);font-size:13px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Documentation</p>
+  <p style="color:var(--zen-fg-soft,#a1a1aa);font-size:13px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Documentation</p>
   <h1 style="font-size:2.5rem;line-height:1.1;margin:0 0 16px;color:var(--zen-fg,#fafafa);">Getting started with MarkView</h1>
   <p style="color:var(--zen-fg-soft,#a1a1aa);font-size:17px;line-height:1.75;margin-bottom:40px;max-width:720px;">MarkView is a local-first markdown editor and viewer. Your notes live in your browser by default. You can open it, write, import a repo, render diagrams, and export — without creating an account.</p>
 

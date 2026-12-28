@@ -17,6 +17,8 @@ export default function TermsPage() {
             <span className="landing-navbar-name">MarkView</span>
           </Link>
           <div className="landing-navbar-links">
+            <Link to="/docs" className="landing-navbar-github" style={{ textDecoration: 'none' }}>Docs</Link>
+            <Link to="/" className="landing-navbar-github" style={{ textDecoration: 'none' }}>Open editor</Link>
             <a href="https://github.com/abgnydn/markview" target="_blank" rel="noopener noreferrer" className="landing-navbar-github">
               <Github size={16} />
               <span>GitHub</span>
@@ -71,7 +73,7 @@ export default function TermsPage() {
         <p><strong>MarkView</strong> — Open source markdown documentation viewer</p>
         <p className="landing-footer-sub">Built with Vite · React · WebRTC (Yjs) · Shiki · Mermaid · KaTeX</p>
         <p className="landing-footer-links">
-          <span>·</span>
+          <Link to="/docs">Docs</Link>
           <span>·</span>
           <a href="https://www.npmjs.com/package/@markview/core" target="_blank" rel="noopener noreferrer">npm</a>
           <span>·</span>
