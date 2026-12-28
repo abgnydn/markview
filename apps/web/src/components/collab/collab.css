@@ -12,7 +12,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  /* Above mobile .sidebar (1001) so a dialog opened from the drawer is not
+     covered by it; below the 1003 link hover tooltip only on desktop. */
+  z-index: 1200;
   animation: collabFadeIn 0.15s ease-out;
 }
 

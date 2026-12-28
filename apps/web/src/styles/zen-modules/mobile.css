@@ -601,7 +601,7 @@
  * focused input is under 16px, and the close/copy/primary controls were
  * below the 44px touch target used elsewhere on mobile.
  * ──────────────────────────────────────────────────────────────────────── */
-@media (max-width: 640px) {
+@media (max-width: 640px), (hover: none) and (pointer: coarse) {
   .collab-dialog {
     max-width: calc(100vw - 24px) !important;
   }
