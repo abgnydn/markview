@@ -49,6 +49,8 @@ test.describe('collab guest UX', () => {
     await expect(guest.locator('.editor-save-btn', { hasText: 'Saved copy' })).toBeVisible({ timeout: 10_000 });
 
     // After saving a copy, the guest is still in the shared session and must not gain local workspace controls.
+    await guest.locator('.editor-close-btn').click();
+    await expect(guest.locator('.editor-overlay')).toHaveCount(0);
     await guest.hover('.zen-zone-top');
     await expect(guest.locator('button[title="Search (⌘K)"]')).toBeVisible();
     await guest.locator('button[title="More actions"]').click();
