@@ -1,0 +1,345 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * Public content pages: /docs, /privacy, /terms.
+ *
+ * These routes carried `landing-*` class names from the old landing page,
+ * but those styles were removed when the landing moved to `ed-*`. Without
+ * definitions the navbar logo rendered at its intrinsic 192px and links
+ * fell back to browser-default blue/purple on the dark paper background.
+ * Keep these rules theme-aware via the zen tokens so light and dark modes
+ * both remain readable.
+ */
+
+.landing {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--zen-fg);
+  font-family: var(--zen-serif);
+}
+
+.landing-navbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 30;
+  background: var(--zen-bg-deep);
+  border-bottom: 1px solid var(--zen-fg-ghost);
+}
+
+.landing-navbar-inner {
+  max-width: 900px;
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.landing-navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--zen-fg);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.landing-navbar-brand:hover {
+  color: var(--zen-fg);
+}
+
+.landing-navbar-logo {
+  width: 28px;
+  height: 28px;
+  display: block;
+  border-radius: 6px;
+}
+
+.landing-navbar-name {
+  font-family: var(--zen-serif);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.landing-navbar-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.landing-navbar-github {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--zen-fg-soft);
+  text-decoration: none;
+  font-family: var(--zen-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color 180ms ease, background 180ms ease;
+}
+
+.landing-navbar-github:hover {
+  color: var(--zen-accent);
+  background: var(--zen-fg-ghost);
+}
+
+.landing-navbar-github:focus-visible,
+.landing-navbar-brand:focus-visible,
+.landing-footer-links a:focus-visible,
+.landing-legal-content a:focus-visible,
+.landing-cta:focus-visible {
+  outline: 2px solid var(--zen-accent);
+  outline-offset: 2px;
+}
+
+.landing > main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.landing-section-title {
+  font-family: var(--zen-serif);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--zen-fg);
+  text-wrap: balance;
+}
+
+.landing-eyebrow {
+  font-family: var(--zen-mono);
+  color: var(--zen-fg-soft);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.landing-lede {
+  color: var(--zen-fg-soft);
+  font-size: 17px;
+  line-height: 1.75;
+  margin-bottom: 40px;
+  max-width: 720px;
+}
+
+.landing-meta {
+  color: var(--zen-fg-soft);
+  font-size: 14px;
+  margin-bottom: 48px;
+}
+
+.landing-legal-content {
+  color: var(--zen-fg-soft);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.landing-legal-content > :first-child {
+  margin-top: 0;
+}
+
+.landing-legal-content h2 {
+  font-family: var(--zen-serif);
+  font-size: 1.3rem;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--zen-fg);
+  margin: 34px 0 10px;
+}
+
+.landing-legal-content h3 {
+  font-family: var(--zen-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--zen-fg);
+  margin: 20px 0 8px;
+}
+
+.landing-legal-content p {
+  margin: 0 0 14px;
+}
+
+.landing-legal-content ul,
+.landing-legal-content ol {
+  margin: 0 0 16px;
+  padding-left: 22px;
+  line-height: 1.9;
+}
+
+.landing-legal-content li {
+  margin-bottom: 4px;
+}
+
+.landing-legal-content a {
+  color: var(--zen-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--zen-accent-soft);
+  text-underline-offset: 2px;
+}
+
+.landing-legal-content a:hover {
+  text-decoration-color: var(--zen-accent);
+}
+
+.landing-legal-content code,
+.landing-legal-content kbd {
+  font-family: var(--zen-mono);
+  font-size: 0.88em;
+  color: var(--zen-fg);
+  background: var(--zen-fg-ghost);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.landing-template-pre {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--zen-fg-ghost);
+  background: var(--zen-fg-ghost);
+  color: var(--zen-fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--zen-mono);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.landing-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  border: 1px solid var(--zen-fg);
+  background: var(--zen-fg);
+  color: var(--zen-bg-deep);
+  text-decoration: none;
+  font-family: var(--zen-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+.landing-cta:hover {
+  border-color: var(--zen-accent);
+  background: var(--zen-accent);
+  color: #120e1f;
+}
+
+.landing-cta--secondary {
+  background: transparent;
+  color: var(--zen-fg);
+  border-color: var(--zen-fg-faint);
+}
+
+.landing-cta--secondary:hover {
+  background: transparent;
+  color: var(--zen-accent);
+  border-color: var(--zen-accent);
+}
+
+.landing-footer {
+  margin-top: auto;
+  padding: 30px 20px 38px;
+  border-top: 1px solid var(--zen-fg-ghost);
+  text-align: center;
+  color: var(--zen-fg-soft);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.landing-footer img {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  margin: 0 auto 20px;
+  display: block;
+  opacity: 0.9;
+}
+
+.landing-footer p {
+  margin: 0 0 6px;
+}
+
+.landing-footer-sub {
+  color: var(--zen-fg-soft);
+  font-size: 12px;
+}
+
+.landing-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 8px;
+  margin-top: 8px;
+  font-family: var(--zen-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.landing-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 4px;
+  color: var(--zen-fg-soft);
+  text-decoration: none;
+}
+
+.landing-footer-links a:hover {
+  color: var(--zen-accent);
+}
+
+.landing-footer-links span {
+  color: var(--zen-fg-faint);
+}
+
+@media (max-width: 640px) {
+  .landing-navbar-inner {
+    min-height: 56px;
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  .landing-navbar-name {
+    display: none;
+  }
+
+  .landing-navbar-github {
+    padding: 0 8px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .landing-navbar-github svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .landing-footer {
+    padding: 26px 16px 32px;
+  }
+
+  .landing-footer-links a {
+    min-height: 44px;
+  }
+}

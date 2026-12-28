@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Github } from '@/components/ui/brand-icons';
 import { useMarketingBeacon } from '@/lib/analytics';
 import { usePageTitle } from '@/hooks/use-page-title';
+import './public-pages.css';
 
 
 export default function TermsPage() {
@@ -32,14 +33,14 @@ export default function TermsPage() {
 
       <div style={{ padding: '40px 20px 80px', maxWidth: '800px', margin: '0 auto', width: '100%' }}>
         <h1 className="landing-section-title" style={{ fontSize: '2.5rem', marginBottom: '12px' }}>Terms of Service</h1>
-        <p style={{ color: '#71717a', fontSize: '14px', marginBottom: '48px' }}>Last updated: July 24, 2026</p>
+        <p className="landing-meta">Last updated: July 24, 2026</p>
 
         <div className="landing-legal-content">
           <h2>1. Acceptance of Terms</h2>
           <p>By accessing or using MarkView (&quot;the Service&quot;), including the web application at markview.ai and the native desktop applications (macOS, Windows, Linux), and any related services, you agree to be bound by these Terms of Service.</p>
 
           <h2>2. Description of Service</h2>
-          <p>MarkView is a local-first markdown editor and documentation viewer. By default, the Service processes your documents locally in your browser or on your device. If you explicitly use optional network features, only the data needed for that feature is transmitted (for example GitHub import, live collaboration, or a public share link you create). See the <Link to="/privacy" style={{ color: '#a5b4fc' }}>Privacy Policy</Link> for details.</p>
+          <p>MarkView is a local-first markdown editor and documentation viewer. By default, the Service processes your documents locally in your browser or on your device. If you explicitly use optional network features, only the data needed for that feature is transmitted (for example GitHub import, live collaboration, or a public share link you create). See the <Link to="/privacy">Privacy Policy</Link> for details.</p>
 
           <h2>3. User Accounts</h2>
           <p>MarkView does not require user accounts. The Service is designed around local-first use. On the web, workspace data is stored locally in your browser (for example IndexedDB); on desktop, files are stored on your device.</p>
@@ -63,7 +64,7 @@ export default function TermsPage() {
           <p>We reserve the right to modify these Terms at any time. Changes will be posted on this page with an updated revision date. Your continued use of the Service after any changes constitutes acceptance of the new Terms.</p>
 
           <h2>10. Contact</h2>
-          <p>For questions about these Terms, please contact us at <a href="mailto:support@markview.ai" style={{ color: '#a5b4fc' }}>support@markview.ai</a>.</p>
+          <p>For questions about these Terms, please contact us at <a href="mailto:support@markview.ai">support@markview.ai</a>.</p>
         </div>
       </div>
 
