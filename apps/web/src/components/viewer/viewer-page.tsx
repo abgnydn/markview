@@ -46,6 +46,7 @@ import { setAtmospherePaused } from '@/lib/atmosphere/pause';
 import { useEmbeddingsBackfill } from '@/hooks/use-embeddings-backfill';
 import { useViewerOverlays } from '@/hooks/use-viewer-overlays';
 import { parseFrontmatter } from '@/lib/markdown/frontmatter';
+import { hasTransclusion } from '@/lib/markdown/transclude';
 import {
   toggleTaskAt,
   toggleTaskAtOffset,
@@ -193,11 +194,21 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   const syncedFiles = useCollabStore((s) => s.syncedFiles);
   const syncedActiveFileId = useCollabStore((s) => s.syncedActiveFileId);
   const syncedActiveFileContent = useCollabStore((s) => s.syncedActiveFileContent);
+  const collabContentRevision = useCollabStore((s) => s.contentRevision);
   const setSyncedActiveFile = useCollabStore((s) => s.setSyncedActiveFile);
   const getYText = useCollabStore((s) => s.getYText);
   // Guest mode: collab co-editor — no local workspace, everything comes
   // from the shared Y.Doc.
   const isGuestMode = collabIsActive && !collabIsHost;
+
+  // Force transclusion re-resolution when any shared file changes and the
+  // active document actually embeds another note; nontranscluded documents
+  // keep a stable resolver identity so peer edits in other files don't
+  // re-render them.
+  const activeRawContent = isGuestMode ? syncedActiveFileContent : activeFileContent;
+  const transclusionRevision = activeRawContent && hasTransclusion(activeRawContent)
+    ? collabContentRevision
+    : 0;
 
   // Resolve `![[note]]` transclusions to full source + file id (heading
   // selection happens in the expander so task offsets stay exact). Guests
@@ -205,6 +216,9 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   // unrelated notes, or nothing); local users read the active workspace's
   // IndexedDB rows, preferring live Y.Text content during a host session.
   const resolveTransclusion = useCallback(async (name: string) => {
+    // Read by the dependency below: changes to an embedded shared file bump
+    // the revision, replacing this callback so MarkdownRenderer re-expands.
+    void transclusionRevision;
     const { findTransclusionTarget } = await import('@/lib/markdown/transclude');
     if (isGuestMode) {
       const match = findTransclusionTarget(syncedFiles, name);
@@ -219,7 +233,7 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
     const collab = useCollabStore.getState();
     const yText = collab.isActive ? collab.getYText(match.id) : null;
     return { fileId: match.id, content: yText ? yText.toString() : match.content };
-  }, [activeWorkspaceId, isGuestMode, syncedFiles, getYText]);
+  }, [activeWorkspaceId, isGuestMode, syncedFiles, getYText, transclusionRevision]);
 
   // ── Drag-and-drop state ──────────────────────────────────────────
   const [isDragging, setIsDragging] = useState(false);

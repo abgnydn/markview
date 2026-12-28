@@ -96,6 +96,7 @@ describe('collab store joinRoom', () => {
       isHost: false,
       isConnecting: false,
       hostDisconnected: false,
+      contentRevision: 0,
       roomId: null,
       shareUrl: null,
       peers: [],
@@ -334,6 +335,31 @@ describe('collab store joinRoom', () => {
       s.ydoc.emitContents();
       useCollabStore.getState().leaveSession();
       expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('bumps contentRevision when a non-active shared file changes', async () => {
+    vi.useFakeTimers();
+    try {
+      const s = makeSession();
+      h.createProvider.mockReturnValue(s.session);
+      const files = [{ id: 'f1', filename: 'a.md', displayName: 'a', order: 0 }];
+      h.readFilesFromYDoc.mockReturnValue(files);
+      h.readFileContent.mockReturnValue('one');
+      await useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+
+      const before = useCollabStore.getState().contentRevision;
+      // Active file content is unchanged (the edit landed in an embedded file).
+      h.readFileContent.mockReturnValue('one');
+      s.ydoc.emitContents();
+      expect(useCollabStore.getState().contentRevision).toBe(before);
+      await vi.advanceTimersByTimeAsync(120);
+      expect(useCollabStore.getState().contentRevision).toBe(before + 1);
+
+      useCollabStore.getState().leaveSession();
+      expect(useCollabStore.getState().contentRevision).toBe(0);
     } finally {
       vi.useRealTimers();
     }
