@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Github } from '@/components/ui/brand-icons';
 import { useMarketingBeacon } from '@/lib/analytics';
 import { usePageTitle } from '@/hooks/use-page-title';
+import './public-pages.css';
 
 
 export default function PrivacyPage() {
@@ -32,7 +33,7 @@ export default function PrivacyPage() {
 
       <div style={{ padding: '40px 20px 80px', maxWidth: '800px', margin: '0 auto', width: '100%' }}>
         <h1 className="landing-section-title" style={{ fontSize: '2.5rem', marginBottom: '12px' }}>Privacy Policy</h1>
-        <p style={{ color: '#71717a', fontSize: '14px', marginBottom: '48px' }}>Last updated: December 28, 2026</p>
+        <p className="landing-meta">Last updated: December 28, 2026</p>
 
         <div className="landing-legal-content">
           <h2>1. Our Commitment to Privacy</h2>
@@ -43,7 +44,7 @@ export default function PrivacyPage() {
 
           <h2>3. What We Do NOT Collect</h2>
           <p>When you use MarkView locally (without optional network features), MarkView does not collect:</p>
-          <ul style={{ color: '#a1a1aa', lineHeight: '2', paddingLeft: '20px' }}>
+          <ul>
             <li>Your document contents for analytics or advertising</li>
             <li>Your file names or directory structures</li>
             <li>Your editing history or version snapshots</li>
@@ -67,7 +68,7 @@ export default function PrivacyPage() {
           <p>When you use the GitHub Import feature, MarkView fetches public repository data directly from GitHub&apos;s API and raw content URLs. These requests go directly from your browser to GitHub — MarkView does not proxy, cache, or log these requests.</p>
 
           <h2>8. Third-Party Services</h2>
-          <ul style={{ color: '#a1a1aa', lineHeight: '2', paddingLeft: '20px' }}>
+          <ul>
             <li><strong>GitHub API</strong> — Used only when you explicitly import from a GitHub repository</li>
             <li><strong>Cloudflare (collaboration/share infrastructure)</strong> — Used only when you explicitly use live collaboration or public share links</li>
             <li><strong>Hugging Face</strong> — Only after you opt into local AI (workspace chat or semantic search) are on-device models downloaded once from Hugging Face&apos;s CDN and cached: the ~23 MB embedding model, the ~220 MB chat model, and — when you use the painting-atmosphere depth effect on a capable device — the ~50 MB depth model. The models then run entirely in your browser — your documents and questions are not uploaded by MarkView.</li>
@@ -83,7 +84,7 @@ export default function PrivacyPage() {
           <p>We may update this Privacy Policy from time to time. Changes will be posted on this page with an updated revision date.</p>
 
           <h2>12. Contact</h2>
-          <p>For privacy-related questions, please contact us at <a href="mailto:privacy@markview.ai" style={{ color: '#a5b4fc' }}>privacy@markview.ai</a>.</p>
+          <p>For privacy-related questions, please contact us at <a href="mailto:privacy@markview.ai">privacy@markview.ai</a>.</p>
         </div>
       </div>
 

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Github } from "@/components/ui/brand-icons";
 import { useMarketingBeacon } from "@/lib/analytics";
 import { usePageTitle } from "@/hooks/use-page-title";
+import "./public-pages.css";
 
 const TRY_URL = "/";
 
@@ -37,13 +38,13 @@ export default function DocsPage() {
       <div style={{ height: 64 }} />
 
       <main style={{ padding: "40px 20px 80px", maxWidth: 860, margin: "0 auto", width: "100%" }}>
-        <p style={{ color: "#71717a", fontSize: 13, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 12 }}>
+        <p className="landing-eyebrow">
           Documentation
         </p>
         <h1 className="landing-section-title" style={{ fontSize: "2.5rem", marginBottom: 16 }}>
           Getting started with MarkView
         </h1>
-        <p style={{ color: "#a1a1aa", fontSize: 17, lineHeight: 1.75, marginBottom: 40, maxWidth: 720 }}>
+        <p className="landing-lede">
           MarkView is a local-first markdown editor and viewer. Your notes live in your
           browser by default. You can open it, write, import a repo, render diagrams, and
           export — without creating an account.
@@ -52,21 +53,21 @@ export default function DocsPage() {
         <div className="landing-legal-content">
           <h2>1. Try it now</h2>
           <p>
-            Open <Link to={TRY_URL} style={{ color: "#a5b4fc" }}>the editor</Link> in your
+            Open <Link to={TRY_URL}>the editor</Link> in your
             browser. On first launch MarkView creates a local sample workspace so you can see
             real Markdown, code, math, tables, callouts, diagrams, and media right away.
             Your documents are stored locally in your browser (IndexedDB).
           </p>
           <p>
             You can also install the desktop app for macOS, Windows, or Linux from the{" "}
-            <a href="https://github.com/abgnydn/markview/releases/latest" target="_blank" rel="noopener noreferrer" style={{ color: "#a5b4fc" }}>
+            <a href="https://github.com/abgnydn/markview/releases/latest" target="_blank" rel="noopener noreferrer">
               releases page
             </a>
             . The desktop app works with local files on your machine.
           </p>
 
           <h2>2. Create or open notes</h2>
-          <ul style={{ color: "#a1a1aa", lineHeight: 2, paddingLeft: 20 }}>
+          <ul>
             <li><strong>New workspace:</strong> use <em>Open editor</em> and create or open files in the workspace.</li>
             <li><strong>Drag and drop:</strong> drop <code>.md</code> or <code>.markdown</code> files (or a folder) onto the landing page or editor to open them.</li>
             <li><strong>Paste / write:</strong> edit directly in the CodeMirror editor, with split preview and focus mode.</li>
@@ -75,7 +76,7 @@ export default function DocsPage() {
 
           <h2>3. What Markdown features are supported</h2>
           <p>MarkView renders GitHub-flavored Markdown locally, including:</p>
-          <ul style={{ color: "#a1a1aa", lineHeight: 2, paddingLeft: 20 }}>
+          <ul>
             <li>Headings, lists, tasks, tables, footnotes, alerts, and blockquotes</li>
             <li>Syntax-highlighted code blocks (Shiki)</li>
             <li>Mermaid diagrams (<code>```mermaid</code>)</li>
@@ -92,12 +93,12 @@ export default function DocsPage() {
             Sharing is optional. MarkView supports explicit live collaboration links
             (peer-to-peer over WebRTC) and explicit public share links. Only when you use
             those features does the relevant data leave your browser. See the{" "}
-            <Link to="/privacy" style={{ color: "#a5b4fc" }}>Privacy Policy</Link> for the
+            <Link to="/privacy">Privacy Policy</Link> for the
             exact network boundaries.
           </p>
 
           <h2>5. Privacy and offline use</h2>
-          <ul style={{ color: "#a1a1aa", lineHeight: 2, paddingLeft: 20 }}>
+          <ul>
             <li><strong>Local-first:</strong> documents and workspace state are stored in your browser.</li>
             <li><strong>No accounts:</strong> MarkView does not require sign-in. The website may use cookie-free aggregate Cloudflare analytics; document content is not collected for ads.</li>
             <li><strong>Optional network features:</strong> GitHub import fetches from GitHub; live collaboration uses WebRTC signaling; public share links upload the shared content you choose; optional local AI features download models after opt-in.</li>
@@ -105,7 +106,7 @@ export default function DocsPage() {
           </ul>
 
           <h2>6. Useful shortcuts</h2>
-          <ul style={{ color: "#a1a1aa", lineHeight: 2, paddingLeft: 20 }}>
+          <ul>
             <li><kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd> — search</li>
             <li><kbd>⌘P</kbd> / <kbd>Ctrl+P</kbd> — command palette</li>
             <li><kbd>E</kbd> — toggle edit mode</li>
@@ -114,8 +115,8 @@ export default function DocsPage() {
 
           <h2>7. Start from a template</h2>
           <p>Copy one of these starters into a new note:</p>
-          <h3 style={{ color: "#e4e4e7", marginTop: 16 }}>Meeting notes</h3>
-          <pre style={{ whiteSpace: "pre-wrap", background: "#18181b", padding: 12, borderRadius: 8, color: "#d4d4d8" }}>{`# Meeting notes — <topic>
+          <h3>Meeting notes</h3>
+          <pre className="landing-template-pre">{`# Meeting notes — <topic>
 Date: YYYY-MM-DD
 Attendees:
 
@@ -130,8 +131,8 @@ Attendees:
 
 ## Action items
 - [ ] Owner — task`}</pre>
-          <h3 style={{ color: "#e4e4e7", marginTop: 16 }}>RFC</h3>
-          <pre style={{ whiteSpace: "pre-wrap", background: "#18181b", padding: 12, borderRadius: 8, color: "#d4d4d8" }}>{`# RFC: <title>
+          <h3>RFC</h3>
+          <pre className="landing-template-pre">{`# RFC: <title>
 Status: Draft
 Owner:
 
@@ -140,15 +141,15 @@ Owner:
 ## Alternatives
 ## Risks
 ## Rollout / verification`}</pre>
-          <h3 style={{ color: "#e4e4e7", marginTop: 16 }}>Research note</h3>
-          <pre style={{ whiteSpace: "pre-wrap", background: "#18181b", padding: 12, borderRadius: 8, color: "#d4d4d8" }}>{`# Research: <question>
+          <h3>Research note</h3>
+          <pre className="landing-template-pre">{`# Research: <question>
 ## Context
 ## Sources
 ## Findings
 ## Open questions
 ## Next step`}</pre>
-          <h3 style={{ color: "#e4e4e7", marginTop: 16 }}>Daily journal</h3>
-          <pre style={{ whiteSpace: "pre-wrap", background: "#18181b", padding: 12, borderRadius: 8, color: "#d4d4d8" }}>{`# Journal — YYYY-MM-DD
+          <h3>Daily journal</h3>
+          <pre className="landing-template-pre">{`# Journal — YYYY-MM-DD
 ## What I did
 ## What I learned
 ## What’s next`}</pre>
@@ -156,37 +157,26 @@ Owner:
           <h2>8. Need the source or want to contribute?</h2>
           <p>
             MarkView is open source (Apache-2.0). Read the source, report issues, or contribute on{" "}
-            <a href="https://github.com/abgnydn/markview" target="_blank" rel="noopener noreferrer" style={{ color: "#a5b4fc" }}>
+            <a href="https://github.com/abgnydn/markview" target="_blank" rel="noopener noreferrer">
               GitHub
             </a>. Good starting points:{" "}
-            <a href="https://github.com/abgnydn/markview/issues" target="_blank" rel="noopener noreferrer" style={{ color: "#a5b4fc" }}>
+            <a href="https://github.com/abgnydn/markview/issues" target="_blank" rel="noopener noreferrer">
               open issues
             </a>{" "}(look for <code>good first issue</code> / <code>help wanted</code> labels) and the{" "}
-            <a href="https://github.com/abgnydn/markview/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" style={{ color: "#a5b4fc" }}>
+            <a href="https://github.com/abgnydn/markview/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">
               contributing guide
             </a>.
           </p>
 
           <div style={{ marginTop: 40, display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <Link
-              to={TRY_URL}
-              style={{
-                display: "inline-flex", alignItems: "center", justifyContent: "center",
-                padding: "10px 18px", borderRadius: 8, background: "#e5e7eb", color: "#111827",
-                textDecoration: "none", fontWeight: 600, fontSize: 14,
-              }}
-            >
+            <Link to={TRY_URL} className="landing-cta">
               Open editor
             </Link>
             <a
               href="https://github.com/abgnydn/markview"
               target="_blank"
               rel="noopener noreferrer"
-              style={{
-                display: "inline-flex", alignItems: "center", justifyContent: "center",
-                padding: "10px 18px", borderRadius: 8, border: "1px solid #3f3f46", color: "#e4e4e7",
-                textDecoration: "none", fontWeight: 500, fontSize: 14,
-              }}
+              className="landing-cta landing-cta--secondary"
             >
               View source
             </a>
