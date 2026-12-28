@@ -52,6 +52,7 @@ test.describe('nested internal markdown links', () => {
     await expect(page.locator('.markdown-content').first()).toContainText('Nested target body.', { timeout: 15_000 });
 
     // Share while back on guide.md so the guest sees the link page.
+    await revealSidebar(page);
     await page.locator('.sidebar-nav .sidebar-item[title="guide.md"]').click();
     await expect(page.locator('.markdown-content').first()).toContainText('Open nested', { timeout: 15_000 });
     await page.locator('.collab-share-btn').click();
