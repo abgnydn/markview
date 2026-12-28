@@ -45,5 +45,8 @@ test('static-site download makes HTML pages and links for both Markdown extensio
     const hrefs = [...nav.matchAll(/href="([^"]+)"/g)].map((match) => decodeURI(match[1]));
     expect.soft(hrefs.sort(), `Navigation in ${name}`).toEqual(expectedPages);
     expect(hrefs.every((href) => entries.has(href))).toBe(true);
+    const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
+    expect.soft(title, `title in ${name}`).not.toMatch(/\.markdown/i);
+    expect.soft(nav, `nav labels in ${name}`).not.toMatch(/\.markdown/i);
   }
 });

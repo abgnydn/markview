@@ -52,7 +52,7 @@ export async function downloadAsStaticSite(
     const sidebar = buildSidebar(pages, page.htmlFilename);
     const content = rewriteInternalMarkdownLinks(page.content, page.htmlFilename, pageBySource, pageByBasename);
     const fullHtml = buildPageHtml(
-      page.filename.replace(/\.md$/i, ''),
+      page.filename.replace(/\.(?:md|markdown)$/i, ''),
       content,
       sidebar,
       title,
@@ -122,7 +122,7 @@ function buildSidebar(
   return pages
     .map((p) => {
       const isActive = p.htmlFilename === currentPage;
-      const name = p.filename.replace(/\.md$/i, '');
+      const name = p.filename.replace(/\.(?:md|markdown)$/i, '');
       return `<a href="${relativeSiteUrl(currentPage, p.htmlFilename)}" class="nav-item${isActive ? ' active' : ''}">${escapeHtmlText(name)}</a>`;
     })
     .join('\n');
