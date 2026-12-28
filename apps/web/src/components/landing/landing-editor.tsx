@@ -31,7 +31,7 @@ interface LandingEditorProps {
 
 // Feature cards — each one a small magazine column with a mono caps label
 // and a serif paragraph.
-const FEATURES: Array<{ label: string; title: string; body: string }> = [
+export const FEATURES: Array<{ label: string; title: string; body: string }> = [
   {
     label: 'Render',
     title: 'GitHub-flavored, fast',
@@ -55,7 +55,7 @@ const FEATURES: Array<{ label: string; title: string; body: string }> = [
   {
     label: 'Collab',
     title: 'One link, edit together live',
-    body: 'Share a live link over WebRTC — guests join and edit together in real time. Zero server, no account, no trail.',
+    body: 'Share a live link over WebRTC — guests join and edit together in real time. Document data syncs peer-to-peer; a signaling worker only helps peers connect. No account.',
   },
   {
     label: 'AI',
@@ -65,7 +65,7 @@ const FEATURES: Array<{ label: string; title: string; body: string }> = [
   {
     label: 'Privacy',
     title: 'Stays on your machine',
-    body: 'No accounts. Documents live in your browser by default. Network is used only for explicit actions you choose: live peer collaboration, public share links, or GitHub import. The website uses cookie-free aggregate Cloudflare analytics; see Privacy for details.',
+    body: 'No accounts. Documents live in your browser by default. Optional features use the network only when you choose: live peer collaboration, public share links, or GitHub import. The website uses cookie-free aggregate Cloudflare analytics; see Privacy for details.',
   },
 ];
 
@@ -195,8 +195,8 @@ export function LandingEditor({ onStart, onImportGithub, onDropFiles }: LandingE
         <p className="ed-hero-sub">
           Drag a file in. Drop a folder. Paste a GitHub repo URL. Markview renders, edits,
           searches, diffs, presents, and exports — local-first in your browser. No accounts.
-          Use network only when you choose: GitHub import, live peer collaboration, or a
-          public share link.
+          Optional features use the network only when you choose: GitHub import, live peer
+          collaboration, or a public share link. The website uses cookie-free aggregate analytics.
         </p>
         <div className="ed-hero-cta-row">
           <button onClick={start} className="ed-cta-primary">Open editor →</button>

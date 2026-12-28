@@ -1,6 +1,6 @@
 # A markdown editor that stays
 
-On your machine. Drag a file in, drop a folder, paste a GitHub URL — MarkView renders it locally and never sends a byte. No accounts, no telemetry, no cloud storage.
+On your machine. Drag a file in, drop a folder, paste a GitHub URL — MarkView renders and edits locally. No accounts, and documents stay in your browser by default. Network is used only when you choose an optional feature — GitHub import, live collaboration, public share links, or on-device AI model downloads. The published website uses cookie-free aggregate Cloudflare analytics; see the Privacy Policy for details.
 
 This document is a tour. The sidebar on the left holds the rest of the showcase — typography, code, math, tables, callouts, diagrams, media, and live blocks. Press `⌘K` to search across every file (flip it to **meaning** mode and it searches by sense, not spelling), and `E` to open the editor on whichever file you're reading.
 
@@ -9,7 +9,7 @@ This document is a tour. The sidebar on the left holds the rest of the showcase 
 - **Renders** GitHub-flavored markdown with Shiki for code, KaTeX for math, Mermaid for diagrams — plus live blocks: charts, tabs, timelines, CSV tables, maps, embeds
 - **Edits** with CodeMirror 6 — focus-paragraph mode dims everything but the line you're on
 - **Connects** your notes — `[[wikilinks]]`, backlinks, transclusion, a semantic related-notes rail, and a force-directed graph
-- **Shares** through WebRTC — one URL, real-time collab, zero server; guests join and edit together live
+- **Collaborates** through WebRTC — one live link, real-time editing; peers connect directly while a signaling worker helps them find each other. No account required.
 - **Exports** to PDF, Word, PowerPoint, PNG, SVG, HTML, reStructuredText, AsciiDoc, a zip, or a whole static site
 
 ## Try this
