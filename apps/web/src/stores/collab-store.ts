@@ -381,15 +381,24 @@ export const useCollabStore = create<CollabState>((set, get) => ({
 
   // ---------- Guest: Join Room ----------
   joinRoom: async (roomId: string, userName: string) => {
-    const y = (yp ??= await import('@/lib/collab/y-provider'));
+    // One join attempt at a time: repeated Enter/double-click before React
+    // paints Connecting… must not spin up duplicate providers (the previous
+    // one would leak and show as a second guest).
+    if (get().isConnecting) return;
+    set({ isConnecting: true });
+    let y: YProviderModule;
+    try {
+      y = (yp ??= await import('@/lib/collab/y-provider'));
+    } catch (err) {
+      set({ isConnecting: false });
+      throw err;
+    }
     const { _session: existing, _unsubAwareness, _unsubFiles } = get();
     if (existing) {
       _unsubAwareness?.();
       _unsubFiles?.();
       existing.destroy();
     }
-
-    set({ isConnecting: true });
 
     // The room secret rides the link's #fragment (never sent to a server);
     // it decrypts the room's signaling. Old links without one still work.

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Users, X } from 'lucide-react';
 import { useCollabStore } from '@/stores/collab-store';
 import { useFocusReturn } from '@/hooks/use-focus-return';
@@ -20,13 +20,21 @@ export function JoinDialog({ roomId, onClose }: { roomId: string; onClose: () =>
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  // Enter in the name field stays live while the button is disabled once
+  // isConnecting propagates; guard synchronously so a repeated Enter can't
+  // start a second concurrent join before React re-renders.
+  const joiningRef = useRef(false);
   const handleJoin = async () => {
+    if (joiningRef.current) return;
+    joiningRef.current = true;
     const userName = name.trim() || 'Guest';
     setError(null);
     try {
       await joinRoom(roomId, userName);
     } catch {
       setError('Couldn’t reach the host — they may have stopped sharing, or a firewall on either side is blocking the peer-to-peer connection.');
+    } finally {
+      joiningRef.current = false;
     }
   };
 
