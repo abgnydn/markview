@@ -97,7 +97,9 @@ describe("desktop download selection", () => {
     const iphone = pickDownload({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X)" });
     expect(iphone.href).toBe(RELEASES_URL);
 
-    const ssr = pickDownload(undefined);
+    // Passing null simulates SSR/no-navigator; an explicit undefined would
+    // fall through to the default parameter (the real navigator under jsdom).
+    const ssr = pickDownload(null);
     expect(ssr.href).toBe(RELEASES_URL);
     expect(ssr.label).toBe("Download for desktop");
   });

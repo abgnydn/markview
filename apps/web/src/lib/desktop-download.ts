@@ -63,7 +63,7 @@ function defaultNavigator(): NavigatorHints | undefined {
 }
 
 export function pickDownload(
-  nav: NavigatorHints | undefined = defaultNavigator(),
+  nav: NavigatorHints | null | undefined = defaultNavigator(),
   opts: { macArch?: MacArch; macArchConfirmed?: boolean } = {},
 ): DownloadTarget {
   if (!nav) {
@@ -125,7 +125,7 @@ export function pickDownload(
  * architecture. Resolves to the original target when unavailable.
  */
 export async function resolveDownload(
-  nav: NavigatorHints | undefined = defaultNavigator(),
+  nav: NavigatorHints | null | undefined = defaultNavigator(),
 ): Promise<DownloadTarget> {
   const initial = pickDownload(nav);
   if (!nav || initial.os !== 'mac') return initial;
