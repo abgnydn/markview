@@ -110,7 +110,7 @@ Owner:
 ## What’s next</pre>
 
   <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">8. Need the source or want to contribute?</h2>
-  <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">MarkView is open source (Apache-2.0). Read the source, report issues, or contribute on <a href="https://github.com/abgnydn/markview" style="color:var(--zen-accent,#a5b4fc);">GitHub</a>.</p>
+  <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">MarkView is open source (Apache-2.0). Read the source, report issues, or contribute on <a href="https://github.com/abgnydn/markview" style="color:var(--zen-accent,#a5b4fc);">GitHub</a>. Good starting points: <a href="https://github.com/abgnydn/markview/issues" style="color:var(--zen-accent,#a5b4fc);">open issues</a> (look for <code>good first issue</code> / <code>help wanted</code> labels) and the <a href="https://github.com/abgnydn/markview/blob/main/CONTRIBUTING.md" style="color:var(--zen-accent,#a5b4fc);">contributing guide</a>.</p>
 
   <div style="margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;">
     <a href="/" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:8px;background:#e5e7eb;color:#111827;text-decoration:none;font-weight:600;font-size:14px;">Open editor</a>
