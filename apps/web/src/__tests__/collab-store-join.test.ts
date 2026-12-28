@@ -35,6 +35,7 @@ function makeDoc() {
   const meta = {
     observe: (cb: () => void) => { metaObservers.add(cb); },
     unobserve: (cb: () => void) => { metaObservers.delete(cb); },
+    has: (_key: string) => false,
   };
   const contents = {
     observeDeep: (cb: () => void) => { contentObservers.add(cb); },

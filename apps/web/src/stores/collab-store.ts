@@ -387,11 +387,20 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       throw err;
     }
 
+    // A host workspace with zero files is valid (the guest UI even has an
+    // empty state for it), so "the shared doc arrived" is workspace metadata
+    // presence, not a non-empty file list. populateYDoc always writes the
+    // meta title/createdAt in the same transaction as the file list.
+    const hasWorkspaceData = () => {
+      if (y.readFilesFromYDoc(session.ydoc).length > 0) return true;
+      const meta = session.ydoc.getMap('meta');
+      return meta.has('title') || meta.has('createdAt');
+    };
+
     // Wait for initial sync (Y.js syncs very fast for small docs)
     await new Promise<void>((resolve) => {
       // Check if we already have data
-      const files = y.readFilesFromYDoc(session.ydoc);
-      if (files.length > 0) {
+      if (hasWorkspaceData()) {
         resolve();
         return;
       }
@@ -399,8 +408,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       let settled = false;
       const handler = () => {
         if (settled) return;
-        const f = y.readFilesFromYDoc(session.ydoc);
-        if (f.length > 0) {
+        if (hasWorkspaceData()) {
           settled = true;
           session.ydoc.off('update', handler);
           clearTimeout(timer);
@@ -420,7 +428,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     // Nothing arrived: the host is offline, the room is stale, or P2P is
     // blocked between the two networks. FAIL here — "joining" into an
     // empty ghost workspace is a dead end that just looks broken.
-    if (y.readFilesFromYDoc(session.ydoc).length === 0) {
+    if (!hasWorkspaceData()) {
       session.destroy();
       set({ isConnecting: false });
       throw new Error('room-empty');
@@ -520,6 +528,17 @@ export const useCollabStore = create<CollabState>((set, get) => ({
           syncedActiveFileId: next?.id ?? null,
           syncedActiveFileContent: next ? y.readFileContent(session.ydoc, next.id) : null,
         });
+        setLocalActiveFile(session.provider, next?.id ?? null);
+      } else if (!syncedActiveFileId && updated.length > 0) {
+        // The guest joined an empty shared workspace and the host just added
+        // its first file: open it rather than staying on the empty state.
+        const next = updated[0];
+        set({
+          syncedFiles: updated,
+          syncedActiveFileId: next.id,
+          syncedActiveFileContent: y.readFileContent(session.ydoc, next.id),
+        });
+        setLocalActiveFile(session.provider, next.id);
       } else {
         set({ syncedFiles: updated });
       }
