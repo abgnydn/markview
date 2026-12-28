@@ -93,8 +93,11 @@ export default function Home() {
   }, [isLoaded, createWorkspace, setSearchParams]);
 
   const handleNavigateToFile = (filename: string) => {
+    let name = filename;
+    try { name = decodeURIComponent(filename); } catch { /* malformed percent-encoding */ }
+    const lower = name.toLowerCase();
     const target = files.find(
-      (f) => f.filename === filename || f.filename === `${filename}.md`,
+      (f) => f.filename.toLowerCase() === lower || f.filename.toLowerCase() === `${lower}.md`,
     );
     if (target) void setActiveFile(target.id);
   };

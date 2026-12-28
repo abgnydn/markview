@@ -557,14 +557,17 @@ export function MarkdownRenderer({ content, onHeadingsChange, onHtmlRendered, on
       container.querySelectorAll('a').forEach((link) => {
         const href = link.getAttribute('href') || '';
         if (href.match(/\.md(#.*)?$/i) && !href.startsWith('http')) {
-          const basename = href.split('/').pop()?.split('#')[0]?.toLowerCase() || '';
+          const raw = href.split('/').pop()?.split('#')[0] || '';
+          let decoded = raw;
+          try { decoded = decodeURIComponent(raw); } catch { /* malformed percent-encoding */ }
+          const basename = decoded.toLowerCase();
           if (lowerFiles.has(basename)) {
             link.classList.add('internal-link');
             link.classList.remove('broken-link');
           } else {
             link.classList.add('broken-link');
             link.classList.remove('internal-link');
-            link.title = `File not found: ${basename}`;
+            link.title = `File not found: ${decoded}`;
           }
         }
       });
