@@ -14,6 +14,8 @@ test.describe('collab guest export', () => {
     ]);
 
     await revealSidebar(page);
+    await page.locator('.sidebar-item', { hasText: 'shared' }).click();
+    await expect(page.locator('.markdown-content').first()).toContainText('Shared body.', { timeout: 15_000 });
     await page.locator('.collab-share-btn').click();
     await page.locator('.collab-btn-primary').click();
     const urlBox = page.locator('.collab-share-url');
