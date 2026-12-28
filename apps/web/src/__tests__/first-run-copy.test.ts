@@ -7,6 +7,7 @@ import { FEATURES } from "@/components/landing/landing-editor";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const landingSource = readFileSync(path.join(here, "../components/landing/landing-editor.tsx"), "utf8");
+const landingFlat = landingSource.replace(/\s+/g, " ");
 
 // Absolute claims that were true only for local-only usage, and contradicted
 // the harmonized Privacy Policy (site analytics, signaling worker, share R2).
@@ -26,6 +27,7 @@ describe("first-run copy matches local-first and explicit network boundaries", (
     expect(welcomeDoc).toContain("GitHub import");
     expect(welcomeDoc).toContain("live collaboration");
     expect(welcomeDoc).toContain("public share links");
+    expect(welcomeDoc).toContain("on-device AI model downloads");
     expect(welcomeDoc).toContain("Cloudflare analytics");
     expect(welcomeDoc).toContain("Privacy Policy");
     expect(welcomeDoc).toContain("signaling worker");
@@ -33,8 +35,9 @@ describe("first-run copy matches local-first and explicit network boundaries", (
 
   it("landing copy avoids absolutes across hero and feature cards", () => {
     for (const re of BANNED_ABSOLUTES) expect(landingSource).not.toMatch(re);
-    expect(landingSource).toContain("The website uses cookie-free aggregate analytics");
-    expect(landingSource).toContain("Optional features use the network only when you choose");
+    expect(landingFlat).toContain("The website uses cookie-free aggregate analytics");
+    expect(landingFlat).toContain("Optional features use the network only when you choose");
+    expect(landingFlat).toContain("on-device AI model downloads");
 
     const collab = FEATURES.find((f) => f.label === "Collab");
     expect(collab).toBeTruthy();
@@ -46,6 +49,7 @@ describe("first-run copy matches local-first and explicit network boundaries", (
     const privacy = FEATURES.find((f) => f.label === "Privacy");
     expect(privacy).toBeTruthy();
     expect(privacy!.body).toContain("Optional features use the network only when you choose");
+    expect(privacy!.body).toContain("on-device AI model downloads");
     expect(privacy!.body).toContain("Cloudflare analytics");
   });
 });

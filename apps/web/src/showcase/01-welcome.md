@@ -1,6 +1,6 @@
 # A markdown editor that stays
 
-On your machine. Drag a file in, drop a folder, paste a GitHub URL — MarkView renders and edits locally. No accounts, and documents stay in your browser by default. Network is used only when you choose an optional feature — GitHub import, live collaboration, public share links, or on-device AI model downloads. The published website uses cookie-free aggregate Cloudflare analytics; see the Privacy Policy for details.
+On your machine. Drag a file in, drop a folder, paste a GitHub URL — MarkView renders and edits locally. No accounts, and documents stay in your browser by default. In the editor, network is used only when you choose an optional feature — GitHub import, live collaboration, public share links, or on-device AI model downloads. The published website uses cookie-free aggregate Cloudflare analytics; see the Privacy Policy for details.
 
 This document is a tour. The sidebar on the left holds the rest of the showcase — typography, code, math, tables, callouts, diagrams, media, and live blocks. Press `⌘K` to search across every file (flip it to **meaning** mode and it searches by sense, not spelling), and `E` to open the editor on whichever file you're reading.
 

@@ -65,7 +65,7 @@ export const FEATURES: Array<{ label: string; title: string; body: string }> = [
   {
     label: 'Privacy',
     title: 'Stays on your machine',
-    body: 'No accounts. Documents live in your browser by default. Optional features use the network only when you choose: live peer collaboration, public share links, or GitHub import. The website uses cookie-free aggregate Cloudflare analytics; see Privacy for details.',
+    body: 'No accounts. Documents live in your browser by default. Optional features use the network only when you choose: live peer collaboration, public share links, GitHub import, or on-device AI model downloads. The website uses cookie-free aggregate Cloudflare analytics; see Privacy for details.',
   },
 ];
 
@@ -196,7 +196,8 @@ export function LandingEditor({ onStart, onImportGithub, onDropFiles }: LandingE
           Drag a file in. Drop a folder. Paste a GitHub repo URL. Markview renders, edits,
           searches, diffs, presents, and exports — local-first in your browser. No accounts.
           Optional features use the network only when you choose: GitHub import, live peer
-          collaboration, or a public share link. The website uses cookie-free aggregate analytics.
+          collaboration, a public share link, or on-device AI model downloads. The website
+          uses cookie-free aggregate analytics.
         </p>
         <div className="ed-hero-cta-row">
           <button onClick={start} className="ed-cta-primary">Open editor →</button>
