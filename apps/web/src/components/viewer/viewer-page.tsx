@@ -402,8 +402,11 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
       onNavigateToFile(filename);
       return;
     }
+    let name = filename;
+    try { name = decodeURIComponent(filename); } catch { /* malformed percent-encoding */ }
+    const lower = name.toLowerCase();
     const target = syncedFiles.find(
-      (f) => f.filename === filename || f.filename === `${filename}.md`,
+      (f) => f.filename.toLowerCase() === lower || f.filename.toLowerCase() === `${lower}.md`,
     );
     if (target) setSyncedActiveFile(target.id);
   }, [isGuestMode, onNavigateToFile, syncedFiles, setSyncedActiveFile]);
