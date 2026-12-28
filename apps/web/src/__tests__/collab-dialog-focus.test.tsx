@@ -72,6 +72,24 @@ describe('collab dialog focus containment', () => {
     expect(document.activeElement).toBe(join);
   });
 
+  it('submits only once on repeated Enter while a join is pending', async () => {
+    let resolveJoin: () => void = () => {};
+    const joinRoom = vi.fn(
+      () => new Promise<void>((resolve) => { resolveJoin = resolve; }),
+    );
+    useCollabStore.setState({ joinRoom });
+    await act(async () => { root.render(<JoinDialog roomId="mkv-test" onClose={vi.fn()} />); });
+
+    const input = container.querySelector<HTMLInputElement>('.collab-input')!;
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(joinRoom).toHaveBeenCalledTimes(1);
+
+    await act(async () => { resolveJoin(); });
+  });
+
   it('moves focus into ShareDialog when nothing inside it is focused', async () => {
     await act(async () => { root.render(<ShareDialog onClose={vi.fn()} />); });
 

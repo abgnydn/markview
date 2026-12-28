@@ -121,6 +121,31 @@ describe('collab store joinRoom', () => {
     expect(useCollabStore.getState().isConnecting).toBe(false);
   });
 
+  it('ignores concurrent joinRoom calls while a connection is pending', async () => {
+    vi.useFakeTimers();
+    try {
+      const s = makeSession();
+      h.createProvider.mockReturnValue(s.session);
+      h.readFilesFromYDoc.mockReturnValue([]);
+      const first = useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+      const second = useCollabStore.getState().joinRoom('mkv-test', 'Guest');
+      await vi.advanceTimersByTimeAsync(0);
+      expect(h.createProvider).toHaveBeenCalledTimes(1);
+      expect(useCollabStore.getState().isConnecting).toBe(true);
+
+      const files = [{ id: 'f1', filename: 'a.md', displayName: 'a', order: 0 }];
+      h.readFilesFromYDoc.mockReturnValue(files);
+      s.ydoc.emit('update');
+      await Promise.all([first, second]);
+      expect(h.createProvider).toHaveBeenCalledTimes(1);
+      expect(useCollabStore.getState().isActive).toBe(true);
+      expect(useCollabStore.getState().syncedFiles).toEqual(files);
+      useCollabStore.getState().leaveSession();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('fails honestly and clears isConnecting when no data arrives within 10s', async () => {
     vi.useFakeTimers();
     try {
