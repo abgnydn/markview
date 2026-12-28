@@ -112,7 +112,48 @@ export default function DocsPage() {
             <li><kbd>P</kbd> — presentation mode</li>
           </ul>
 
-          <h2>7. Need the source or want to contribute?</h2>
+          <h2>7. Start from a template</h2>
+          <p>Copy one of these starters into a new note:</p>
+          <h3 style={{ color: "#e4e4e7", marginTop: 16 }}>Meeting notes</h3>
+          <pre style={{ whiteSpace: "pre-wrap", background: "#18181b", padding: 12, borderRadius: 8, color: "#d4d4d8" }}>{`# Meeting notes — <topic>
+Date: YYYY-MM-DD
+Attendees:
+
+## Agenda
+- 
+
+## Notes
+- 
+
+## Decisions
+- 
+
+## Action items
+- [ ] Owner — task`}</pre>
+          <h3 style={{ color: "#e4e4e7", marginTop: 16 }}>RFC</h3>
+          <pre style={{ whiteSpace: "pre-wrap", background: "#18181b", padding: 12, borderRadius: 8, color: "#d4d4d8" }}>{`# RFC: <title>
+Status: Draft
+Owner:
+
+## Problem
+## Proposal
+## Alternatives
+## Risks
+## Rollout / verification`}</pre>
+          <h3 style={{ color: "#e4e4e7", marginTop: 16 }}>Research note</h3>
+          <pre style={{ whiteSpace: "pre-wrap", background: "#18181b", padding: 12, borderRadius: 8, color: "#d4d4d8" }}>{`# Research: <question>
+## Context
+## Sources
+## Findings
+## Open questions
+## Next step`}</pre>
+          <h3 style={{ color: "#e4e4e7", marginTop: 16 }}>Daily journal</h3>
+          <pre style={{ whiteSpace: "pre-wrap", background: "#18181b", padding: 12, borderRadius: 8, color: "#d4d4d8" }}>{`# Journal — YYYY-MM-DD
+## What I did
+## What I learned
+## What’s next`}</pre>
+
+          <h2>8. Need the source or want to contribute?</h2>
           <p>
             MarkView is open source (Apache-2.0). Read the source, report issues, or contribute on{" "}
             <a href="https://github.com/abgnydn/markview" target="_blank" rel="noopener noreferrer" style={{ color: "#a5b4fc" }}>

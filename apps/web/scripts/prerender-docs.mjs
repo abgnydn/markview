@@ -68,7 +68,48 @@ const staticBody = `
     <li><kbd>P</kbd> — presentation mode</li>
   </ul>
 
-  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">7. Need the source or want to contribute?</h2>
+  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">7. Start from a template</h2>
+  <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">Copy one of these starters into a new note:</p>
+  <h3 style="margin:16px 0 8px;color:var(--zen-fg,#fafafa);">Meeting notes</h3>
+  <pre style="white-space:pre-wrap;background:#18181b;padding:12px;border-radius:8px;color:#d4d4d8;overflow:auto;"># Meeting notes — &lt;topic&gt;
+Date: YYYY-MM-DD
+Attendees:
+
+## Agenda
+- 
+
+## Notes
+- 
+
+## Decisions
+- 
+
+## Action items
+- [ ] Owner — task</pre>
+  <h3 style="margin:16px 0 8px;color:var(--zen-fg,#fafafa);">RFC</h3>
+  <pre style="white-space:pre-wrap;background:#18181b;padding:12px;border-radius:8px;color:#d4d4d8;overflow:auto;"># RFC: &lt;title&gt;
+Status: Draft
+Owner:
+
+## Problem
+## Proposal
+## Alternatives
+## Risks
+## Rollout / verification</pre>
+  <h3 style="margin:16px 0 8px;color:var(--zen-fg,#fafafa);">Research note</h3>
+  <pre style="white-space:pre-wrap;background:#18181b;padding:12px;border-radius:8px;color:#d4d4d8;overflow:auto;"># Research: &lt;question&gt;
+## Context
+## Sources
+## Findings
+## Open questions
+## Next step</pre>
+  <h3 style="margin:16px 0 8px;color:var(--zen-fg,#fafafa);">Daily journal</h3>
+  <pre style="white-space:pre-wrap;background:#18181b;padding:12px;border-radius:8px;color:#d4d4d8;overflow:auto;"># Journal — YYYY-MM-DD
+## What I did
+## What I learned
+## What’s next</pre>
+
+  <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">8. Need the source or want to contribute?</h2>
   <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">MarkView is open source (Apache-2.0). Read the source, report issues, or contribute on <a href="https://github.com/abgnydn/markview" style="color:var(--zen-accent,#a5b4fc);">GitHub</a>.</p>
 
   <div style="margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;">

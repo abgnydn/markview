@@ -25,5 +25,8 @@ describe("Docs getting-started page", () => {
     expect(html).toContain("public share links");
     expect(html).toContain("No accounts");
     expect(html).toContain("cookie-free aggregate Cloudflare analytics");
+    expect(html).toContain("Start from a template");
+    expect(html).toContain("Meeting notes");
+    expect(html).toContain("RFC");
   });
 });
