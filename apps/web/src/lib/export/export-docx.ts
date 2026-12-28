@@ -1,6 +1,6 @@
 import { renderMarkdown } from '@/lib/markdown/pipeline';
 import { expandWikilinks } from '@/lib/markdown/wikilinks';
-import { triggerDownload, inlineAssetImages } from './export-utils';
+import { inlineAssetImages, stripMarkdownExtension, triggerDownload } from './export-utils';
 
 /**
  * Export the active markdown as a DOCX Word document.
@@ -10,7 +10,7 @@ export async function downloadAsDocx(
   filename: string,
   content: string
 ): Promise<void> {
-  const title = filename.replace(/\.md$/i, '');
+  const title = stripMarkdownExtension(filename);
   const { Packer } = await import('docx');
   const wordDoc = await buildDocxDocument(content, title);
   const blob = await Packer.toBlob(wordDoc);

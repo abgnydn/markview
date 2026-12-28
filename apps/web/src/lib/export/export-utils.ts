@@ -58,6 +58,11 @@ export function katexCssLink(html: string): string {
     : '';
 }
 
+/** Strip a markdown file extension (.md or .markdown) for display/export names. */
+export function stripMarkdownExtension(filename: string): string {
+  return filename.replace(/\.(?:md|markdown)$/i, '');
+}
+
 /** Dedupe an entry name against already-used names (`a.md`, `a (2).md`). */
 export function uniqueEntryName(used: Set<string>, name: string): string {
   let candidate = name;
@@ -125,7 +130,7 @@ export async function downloadAsHtml(
   theme: 'dark' | 'light'
 ): Promise<void> {
   const html = await renderMarkdownForExport(content);
-  const title = filename.replace(/\.(?:md|markdown)$/i, '');
+  const title = stripMarkdownExtension(filename);
   const fullHtml = buildSelfContainedHtml(title, html, theme);
   const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
   triggerDownload(blob, `${title}.html`);

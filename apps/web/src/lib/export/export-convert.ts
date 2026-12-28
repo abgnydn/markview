@@ -1,4 +1,4 @@
-import { triggerDownload } from './export-utils';
+import { stripMarkdownExtension, triggerDownload } from './export-utils';
 
 /**
  * Convert markdown to reStructuredText (RST) format.
@@ -157,7 +157,7 @@ export function markdownToAsciidoc(md: string): string {
  * Download content as RST file.
  */
 export function downloadAsRst(filename: string, content: string): void {
-  const title = filename.replace(/\.md$/i, '');
+  const title = stripMarkdownExtension(filename);
   const rst = markdownToRst(content);
   const blob = new Blob([rst], { type: 'text/x-rst;charset=utf-8' });
   triggerDownload(blob, `${title}.rst`);
@@ -167,7 +167,7 @@ export function downloadAsRst(filename: string, content: string): void {
  * Download content as AsciiDoc file.
  */
 export function downloadAsAsciidoc(filename: string, content: string): void {
-  const title = filename.replace(/\.md$/i, '');
+  const title = stripMarkdownExtension(filename);
   const adoc = markdownToAsciidoc(content);
   const blob = new Blob([adoc], { type: 'text/asciidoc;charset=utf-8' });
   triggerDownload(blob, `${title}.adoc`);
