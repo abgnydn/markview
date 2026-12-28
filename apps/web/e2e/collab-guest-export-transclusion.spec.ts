@@ -32,7 +32,12 @@ test.describe('collab guest export transclusion', () => {
     await expect(guest.locator('.markdown-content').first()).toContainText('Embedded body text.', { timeout: 30_000 });
 
     // Raw markdown download keeps the source transclusion syntax.
-    await clickOverflowItem(guest, 'Export…');
+    const openExport = async () => {
+      await guest.keyboard.press('Escape');
+      await expect(guest.locator('.toolbar-overflow-menu')).toHaveCount(0);
+      await clickOverflowItem(guest, 'Export…');
+    };
+    await openExport();
     const [mdDownload] = await Promise.all([
       guest.waitForEvent('download', { timeout: 20_000 }),
       guest.locator('.export-dropdown-item', { hasText: 'Download .md' }).click(),
@@ -43,7 +48,7 @@ test.describe('collab guest export transclusion', () => {
     expect(rawMd).not.toContain('Embedded body text.');
 
     // Rendered HTML export matches the on-screen document: embedded content, not raw syntax.
-    await clickOverflowItem(guest, 'Export…');
+    await openExport();
     const [htmlDownload] = await Promise.all([
       guest.waitForEvent('download', { timeout: 30_000 }),
       guest.locator('.export-dropdown-item', { hasText: 'Download as HTML' }).click(),
