@@ -151,6 +151,7 @@ describe('collab store host live sync', () => {
       isActive: false,
       isHost: false,
       isConnecting: false,
+      contentRevision: 0,
       roomId: null,
       shareUrl: null,
       peers: [],
@@ -249,6 +250,21 @@ describe('collab store host live sync', () => {
 
     expect(h.ws.activeFileContent).toBe('two LIVE');
     useCollabStore.getState().leaveSession();
+  });
+
+  it('bumps contentRevision when a shared file changes for transclusion views', async () => {
+    const s = makeSession();
+    h.createProvider.mockReturnValue(s.session);
+    await useCollabStore.getState().shareWorkspace('ws1');
+    const before = useCollabStore.getState().contentRevision;
+
+    (s.ydoc.getMap('contents').get('f2') as Y.Text).insert(3, ' LIVE');
+    await vi.waitFor(() => {
+      expect(useCollabStore.getState().contentRevision).toBe(before + 1);
+    });
+
+    useCollabStore.getState().leaveSession();
+    expect(useCollabStore.getState().contentRevision).toBe(0);
   });
 
   it('announces when guests join, rename, and leave the session', async () => {

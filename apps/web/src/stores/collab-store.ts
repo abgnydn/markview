@@ -42,6 +42,10 @@ interface CollabState {
       or lost connection). The shared doc is frozen on the last-synced copy
       until a peer returns or the guest leaves. */
   hostDisconnected: boolean;
+  /** Bumps (coalesced) when any shared file's content changes, so views
+      that derive from multiple files (e.g. transclusions) can refresh even
+      when the active file's own text is unchanged. */
+  contentRevision: number;
   roomId: string | null;
   shareUrl: string | null;
 
@@ -124,6 +128,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
   isHost: false,
   isConnecting: false,
   hostDisconnected: false,
+  contentRevision: 0,
   roomId: null,
   shareUrl: null,
   peers: [],
@@ -254,6 +259,14 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     const contents = session.ydoc.getMap('contents');
     const dirty = new Set<string>();
     let flushTimer: number | null = null;
+    let revisionTimer: number | null = null;
+    const bumpContentRevision = () => {
+      if (revisionTimer !== null) return;
+      revisionTimer = window.setTimeout(() => {
+        revisionTimer = null;
+        set((state) => ({ contentRevision: state.contentRevision + 1 }));
+      }, 120) as unknown as number;
+    };
     const flushDirty = () => {
       if (flushTimer !== null) { clearTimeout(flushTimer); flushTimer = null; }
       for (const fileId of dirty) {
@@ -279,6 +292,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
         if (typeof fileId === 'string') dirty.add(fileId);
       }
       if (flushTimer === null) flushTimer = window.setTimeout(flushDirty, 800) as unknown as number;
+      bumpContentRevision();
     };
     contents.observeDeep(contentHandler);
 
@@ -340,6 +354,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       unsubWorkspace();
       window.removeEventListener('pagehide', onPageHide);
       contents.unobserveDeep(contentHandler);
+      if (revisionTimer !== null) { clearTimeout(revisionTimer); revisionTimer = null; }
       unsubHostActive();
       flushDirty();
     };
@@ -351,6 +366,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       isHost: true,
       isConnecting: false,
       hostDisconnected: false,
+      contentRevision: 0,
       followHost: false,
       roomId,
       shareUrl,
@@ -562,10 +578,16 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     let contentTimer: ReturnType<typeof setTimeout> | null = null;
     const refreshActiveContent = () => {
       contentTimer = null;
-      const { syncedActiveFileId, syncedActiveFileContent } = get();
+      const { syncedActiveFileId, syncedActiveFileContent, contentRevision } = get();
       if (!syncedActiveFileId) return;
       const content = y.readFileContent(session.ydoc, syncedActiveFileId);
-      if (content !== syncedActiveFileContent) set({ syncedActiveFileContent: content });
+      if (content !== syncedActiveFileContent) {
+        set({ syncedActiveFileContent: content, contentRevision: contentRevision + 1 });
+      } else {
+        // A non-active shared file changed (e.g. an embedded note): bump the
+        // revision so transclusion-aware views re-expand live content.
+        set({ contentRevision: contentRevision + 1 });
+      }
     };
     const contentHandler = () => {
       if (contentTimer !== null) return;
@@ -578,6 +600,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       isHost: false,
       isConnecting: false,
       hostDisconnected: false,
+      contentRevision: 0,
       followHost: false,
       roomId,
       // Keep the #k secret in the guest's copyable URL — without it a
@@ -613,6 +636,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
       isHost: false,
       isConnecting: false,
       hostDisconnected: false,
+      contentRevision: 0,
       followHost: false,
       roomId: null,
       shareUrl: null,
