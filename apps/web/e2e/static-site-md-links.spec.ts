@@ -22,7 +22,7 @@ const guide = [
   '',
   '[Notes](notes.md) · [Notes anchor](notes.md#notes-section) · [External](https://example.com/) · [Local anchor](#guide-section)',
   '',
-  '[[notes]]',
+  '[[notes|notes wikilink]]',
 ].join('\n');
 const notes = [
   '# Notes',
@@ -131,7 +131,7 @@ test('an extracted static site follows internal markdown links between pages', a
   // preserved. One fresh page per scenario so every failure is independent.
   const scenarios = [
     { from: 'guide.html', link: 'Notes', to: 'notes.html', marker: 'Notes root page.' },
-    { from: 'guide.html', link: 'notes', to: 'notes.html', marker: 'Notes root page.' }, // [[notes]] wikilink
+    { from: 'guide.html', link: 'notes wikilink', to: 'notes.html', marker: 'Notes root page.' }, // [[notes|...]] wikilink
     { from: 'guide.html', link: 'Notes anchor', to: 'notes.html#notes-section', marker: 'Notes anchor target.' },
     { from: 'docs/nested.html', link: 'Guide', to: 'guide.html', marker: 'Guide root page.' },
     { from: 'docs/nested.html', link: 'Guide section', to: 'guide.html#guide-section', marker: 'Guide anchor target.' },
