@@ -1,5 +1,6 @@
 import { db } from '@/lib/storage/db';
 import { parseFrontmatter } from '@/lib/markdown/frontmatter';
+import { expandTransclusions, extractSection, findTransclusionTarget } from '@/lib/markdown/transclude';
 import { triggerDownload, renderMarkdownForExport, escapeHtmlText, katexCssLink, uniqueEntryName } from './export-utils';
 
 /**
@@ -36,7 +37,15 @@ export async function downloadAsStaticSite(
   for (const file of files) {
     // Strip YAML frontmatter like the viewer does — a leading `---` block
     // otherwise renders as a stray <hr> + garbled heading.
-    const html = await renderMarkdownForExport(parseFrontmatter(file.content).content);
+    const body = parseFrontmatter(file.content).content;
+    // Match the viewer: expand `![[note]]` transclusions from workspace files
+    // before rendering each page.
+    const expanded = await expandTransclusions(body, async (name, heading) => {
+      const match = findTransclusionTarget(files, name);
+      if (!match) return null;
+      return heading ? extractSection(match.content, heading) : match.content;
+    });
+    const html = await renderMarkdownForExport(expanded);
     const htmlFilename = uniqueEntryName(usedNames, file.filename.replace(/\.(?:md|markdown)$/i, '.html'));
     pages.push({ filename: file.filename, htmlFilename, content: html });
   }
