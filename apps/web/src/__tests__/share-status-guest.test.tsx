@@ -168,6 +168,35 @@ describe('ShareStatus guest actions', () => {
     expect(container.querySelector('.collab-status-card')).not.toBeNull();
   });
 
+  it('returns focus to the name button after committing or cancelling inline rename', async () => {
+    await act(async () => { root.render(<ShareStatus />); });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('.collab-status-pill')!.click();
+    });
+
+    const openEdit = async () => {
+      const display = container.querySelector<HTMLButtonElement>('.collab-status-name-display')!;
+      await act(async () => { display.click(); });
+      const input = container.querySelector<HTMLInputElement>('.collab-status-name-input')!;
+      input.focus();
+      return input;
+    };
+
+    const input = await openEdit();
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(container.querySelector('.collab-status-name-input')).toBeNull();
+    expect(document.activeElement).toBe(container.querySelector('.collab-status-name-display'));
+
+    const input2 = await openEdit();
+    await act(async () => {
+      input2.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(container.querySelector('.collab-status-name-input')).toBeNull();
+    expect(document.activeElement).toBe(container.querySelector('.collab-status-name-display'));
+  });
+
   it('exposes accessible names on the session controls', async () => {
     await act(async () => { root.render(<ShareStatus />); });
     const pill = container.querySelector<HTMLButtonElement>('.collab-status-pill')!;
