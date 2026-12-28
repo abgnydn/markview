@@ -364,6 +364,8 @@
     font-size: 12px;
   }
   .ed-hero-trust { font-size: 11px; margin: -2px 0 18px; text-align: center; }
+  .ed-download-alt { font-size: 11px; margin: -10px 0 14px; text-align: center; }
+  .ed-download-alt a { display: inline-block; padding: 6px 0; }
   .ed-hero-meta { font-size: 10.5px; line-height: 1.8; }
   .ed-github-import { margin-top: 30px; }
   .ed-github-import-label { font-size: 9px; }

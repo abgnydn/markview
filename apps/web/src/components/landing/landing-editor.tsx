@@ -9,73 +9,24 @@
  * landing reads as a single chapter in the same book.
  */
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GitHubImport } from '@/components/workspace/github-import';
 import { useMarketingBeacon } from '@/lib/analytics';
-import { DESKTOP_VERSION } from '@/lib/version';
+import {
+  ASSET_MAC_ARM,
+  ASSET_MAC_X64,
+  DL,
+  pickDownload,
+  resolveDownload,
+  type DownloadTarget,
+} from '@/lib/desktop-download';
 import './landing-editor.css';
 
 interface LandingEditorProps {
   onStart: () => void;
   onImportGithub: (files: { filename: string; content: string }[], repoName: string) => void;
   onDropFiles: (files: { filename: string; content: string }[]) => void;
-}
-
-/**
- * Pick the best-fit download asset for the visitor's UA. Asset names track
- * the desktop app version (tauri.conf.json) — keep these in sync with the
- * `desktop-v<version>` release that publishes them. Unknown user-agents fall
- * back to the release page so the visitor can browse the asset list.
- */
-const RELEASES_URL = 'https://github.com/abgnydn/markview/releases/latest';
-const DL = (asset: string) =>
-  `https://github.com/abgnydn/markview/releases/latest/download/${asset}`;
-
-// MUST match the version of the latest published desktop-v* release —
-// `releases/latest/download/` only resolves assets of that release, so a
-// stale/premature version here means every download button 404s. Bump this
-// together with tagging a new desktop release.
-const ASSET_MAC_ARM = `MarkView_${DESKTOP_VERSION}_aarch64.dmg`;
-const ASSET_MAC_X64 = `MarkView_${DESKTOP_VERSION}_x64.dmg`;
-const ASSET_WIN_SETUP = `MarkView_${DESKTOP_VERSION}_x64-setup.exe`;
-const ASSET_LINUX_APPIMAGE = `MarkView_${DESKTOP_VERSION}_amd64.AppImage`;
-
-function pickDownload(): { href: string; label: string; tooltip: string; os?: 'mac' | 'windows' | 'linux' } {
-  if (typeof navigator === 'undefined') {
-    return { href: RELEASES_URL, label: 'Download for desktop', tooltip: '' };
-  }
-  const ua = navigator.userAgent;
-  const uad = (navigator as { userAgentData?: { platform?: string } }).userAgentData;
-  const platform = uad?.platform ?? '';
-
-  // Phones/tablets can't run the desktop binaries, and iPadOS/iOS carry
-  // "like Mac OS X" in the UA — which would otherwise match the Mac branch
-  // and offer a .dmg. Point them at the release list instead of a dead
-  // download (the web app they're already on is the real answer).
-  const isMobile = /iPhone|iPad|iPod|Android/i.test(ua)
-    || (/Mac/i.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1); // iPadOS 13+ desktop UA
-  if (isMobile) {
-    return { href: RELEASES_URL, label: 'Desktop downloads', tooltip: 'Native builds for macOS, Windows, and Linux' };
-  }
-
-  const isMac = /Mac/i.test(ua) || /macOS/i.test(platform);
-  const isWindows = /Windows/i.test(ua) || /Windows/i.test(platform);
-  const isLinux = !isMac && !isWindows && (/Linux/i.test(ua) || /Linux/i.test(platform));
-
-  if (isMac) {
-    const looksIntel = /Intel/i.test(ua) && !/Apple/i.test(platform);
-    return looksIntel
-      ? { href: DL(ASSET_MAC_X64), label: 'Download for macOS (Intel)', tooltip: `${ASSET_MAC_X64} · 31 MB · Apache-2.0`, os: 'mac' }
-      : { href: DL(ASSET_MAC_ARM), label: 'Download for macOS', tooltip: `${ASSET_MAC_ARM} · 31 MB · Apache-2.0`, os: 'mac' };
-  }
-  if (isWindows) {
-    return { href: DL(ASSET_WIN_SETUP), label: 'Download for Windows', tooltip: `${ASSET_WIN_SETUP} · 31 MB · Apache-2.0`, os: 'windows' };
-  }
-  if (isLinux) {
-    return { href: DL(ASSET_LINUX_APPIMAGE), label: 'Download for Linux', tooltip: `${ASSET_LINUX_APPIMAGE} · 102 MB · Apache-2.0`, os: 'linux' };
-  }
-  return { href: RELEASES_URL, label: 'Download for desktop', tooltip: 'Pick the build for your OS' };
 }
 
 // Feature cards — each one a small magazine column with a mono caps label
@@ -121,7 +72,18 @@ const FEATURES: Array<{ label: string; title: string; body: string }> = [
 export function LandingEditor({ onStart, onImportGithub, onDropFiles }: LandingEditorProps) {
   useMarketingBeacon();
   const start = useCallback(() => onStart(), [onStart]);
-  const download = useMemo(() => pickDownload(), []);
+  const initialDownload = useMemo(() => pickDownload(), []);
+  const [download, setDownload] = useState<DownloadTarget>(initialDownload);
+  // Chromium exposes the real CPU architecture via UA-CH; resolve it so an
+  // Intel Mac gets the x64 build while Apple Silicon (and browsers without
+  // UA-CH) get the Apple Silicon build plus an explicit Intel link.
+  useEffect(() => {
+    let cancelled = false;
+    void resolveDownload().then((resolved) => {
+      if (!cancelled) setDownload(resolved);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   // The hero promises "drag-drop a .md to start" — honor it right here on
   // the landing, mirroring the viewer's drop handling. dragCounter tracks
@@ -248,6 +210,25 @@ export function LandingEditor({ onStart, onImportGithub, onDropFiles }: LandingE
             {download.label}
           </a>
         </div>
+        {download.os === 'mac' && (
+          <p className="ed-download-alt">
+            {download.macArch === 'x64' ? (
+              <>
+                On Apple Silicon?{' '}
+                <a href={DL(ASSET_MAC_ARM)} target="_blank" rel="noopener noreferrer">
+                  Download the Apple Silicon build
+                </a>
+              </>
+            ) : (
+              <>
+                On an Intel Mac?{' '}
+                <a href={DL(ASSET_MAC_X64)} target="_blank" rel="noopener noreferrer">
+                  Download the Intel build
+                </a>
+              </>
+            )}
+          </p>
+        )}
         <p className="ed-hero-trust">No account · Local-first in your browser · Sample workspace on first launch</p>
         {/* The desktop builds are not code-signed (no Apple Developer
             account), so macOS blocks the first launch outright — and since
