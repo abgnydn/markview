@@ -1,5 +1,5 @@
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import {
   Download,
   ClipboardCopy,
@@ -18,7 +18,15 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useWorkspaceStore } from '@/stores/workspace-store';
+import { useCollabStore } from '@/stores/collab-store';
 import { parseFrontmatter } from '@/lib/markdown/frontmatter';
+import {
+  expandTransclusions,
+  extractSection,
+  findTransclusionTarget,
+  hasTransclusion,
+  resolveTransclusionFromFiles,
+} from '@/lib/markdown/transclude';
 import { useThemeStore } from '@/stores/theme-store';
 import {
   copyAsMarkdown,
@@ -58,14 +66,34 @@ export function ExportMenu({ variant = 'button', sharedDoc = null }: ExportMenuP
   const effectiveContent = isSharedDocMode ? sharedDoc.content : activeFileContent;
   const canExportWorkspace = !isSharedDocMode && !!activeWorkspaceId && !!activeWorkspace;
 
-  // Rendered exports must match the on-screen document: the viewer strips
-  // YAML frontmatter before rendering, so exports must too — otherwise a
-  // leading `---` block turns into a stray <hr> + garbled heading in the
-  // output. Raw markdown copy/download intentionally keeps frontmatter.
-  const renderableContent = React.useMemo(
-    () => (effectiveContent ? parseFrontmatter(effectiveContent).content : null),
-    [effectiveContent],
-  );
+  // Rendered exports must match the on-screen document: strip YAML
+  // frontmatter, expand `![[note]]` transclusions (guests from the shared
+  // Y.Doc files, local users from the active workspace) and then let each
+  // renderer handle wikilinks. Raw markdown download/copy intentionally
+  // keeps the untouched source.
+  const prepareRenderableContent = useCallback(async (): Promise<string | null> => {
+    if (!effectiveContent) return null;
+    const body = parseFrontmatter(effectiveContent).content;
+    if (!hasTransclusion(body)) return body;
+    if (isSharedDocMode) {
+      const collab = useCollabStore.getState();
+      return expandTransclusions(body, async (name, heading) =>
+        resolveTransclusionFromFiles(
+          collab.syncedFiles,
+          (id) => collab.getYText(id)?.toString(),
+          name,
+          heading,
+        ));
+    }
+    if (!activeWorkspaceId) return body;
+    const { db } = await import('@/lib/storage/db');
+    const files = await db.files.where('workspaceId').equals(activeWorkspaceId).toArray();
+    return expandTransclusions(body, async (name, heading) => {
+      const match = findTransclusionTarget(files, name);
+      if (!match) return null;
+      return heading ? extractSection(match.content, heading) : match.content;
+    });
+  }, [effectiveContent, isSharedDocMode, activeWorkspaceId]);
 
   // Close menu on outside click, or Esc (which also refocuses the trigger
   // so keyboard users aren't stranded).
@@ -133,10 +161,11 @@ export function ExportMenu({ variant = 'button', sharedDoc = null }: ExportMenuP
 
   const handleCopyHtml = useCallback(
     withLoading('Copied as rich HTML', async () => {
-      if (!renderableContent) return;
-      await copyAsHtml(renderableContent);
+      const content = await prepareRenderableContent();
+      if (!content) return;
+      await copyAsHtml(content);
     }),
-    [renderableContent]
+    [prepareRenderableContent]
   );
 
   const handleCopyImage = useCallback(
@@ -166,37 +195,41 @@ export function ExportMenu({ variant = 'button', sharedDoc = null }: ExportMenuP
 
   const handleDownloadHtml = useCallback(
     withLoading('Downloaded .html', async () => {
-      if (!activeFile || !renderableContent) return;
-      await downloadAsHtml(activeFile.filename, renderableContent, resolved);
+      const content = await prepareRenderableContent();
+      if (!activeFile || !content) return;
+      await downloadAsHtml(activeFile.filename, content, resolved);
     }),
-    [activeFile, renderableContent, resolved]
+    [activeFile, prepareRenderableContent, resolved]
   );
 
   const handleDownloadPdf = useCallback(
     withLoading('Downloaded PDF', async () => {
-      if (!activeFile || !renderableContent) return;
+      const content = await prepareRenderableContent();
+      if (!activeFile || !content) return;
       const { downloadAsPdf } = await import('@/lib/export/export-pdf');
-      await downloadAsPdf(activeFile.filename, renderableContent, resolved);
+      await downloadAsPdf(activeFile.filename, content, resolved);
     }),
-    [activeFile, renderableContent, resolved]
+    [activeFile, prepareRenderableContent, resolved]
   );
 
   const handleDownloadDocx = useCallback(
     withLoading('Downloaded .docx', async () => {
-      if (!activeFile || !renderableContent) return;
+      const content = await prepareRenderableContent();
+      if (!activeFile || !content) return;
       const { downloadAsDocx } = await import('@/lib/export/export-docx');
-      await downloadAsDocx(activeFile.filename, renderableContent);
+      await downloadAsDocx(activeFile.filename, content);
     }),
-    [activeFile, renderableContent]
+    [activeFile, prepareRenderableContent]
   );
 
   const handleDownloadPptx = useCallback(
     withLoading('Downloaded .pptx', async () => {
-      if (!activeFile || !renderableContent) return;
+      const content = await prepareRenderableContent();
+      if (!activeFile || !content) return;
       const { downloadAsPptx } = await import('@/lib/export/export-pptx');
-      await downloadAsPptx(activeFile.filename, renderableContent, resolved);
+      await downloadAsPptx(activeFile.filename, content, resolved);
     }),
-    [activeFile, renderableContent, resolved]
+    [activeFile, prepareRenderableContent, resolved]
   );
 
   const handleDownloadPng = useCallback(
@@ -220,20 +253,22 @@ export function ExportMenu({ variant = 'button', sharedDoc = null }: ExportMenuP
   // ── Convert handlers ────────────────────────────────────────────────
   const handleDownloadRst = useCallback(
     withLoading('Downloaded .rst', async () => {
-      if (!activeFile || !renderableContent) return;
+      const content = await prepareRenderableContent();
+      if (!activeFile || !content) return;
       const { downloadAsRst } = await import('@/lib/export/export-convert');
-      downloadAsRst(activeFile.filename, renderableContent);
+      downloadAsRst(activeFile.filename, content);
     }),
-    [activeFile, renderableContent]
+    [activeFile, prepareRenderableContent]
   );
 
   const handleDownloadAdoc = useCallback(
     withLoading('Downloaded .adoc', async () => {
-      if (!activeFile || !renderableContent) return;
+      const content = await prepareRenderableContent();
+      if (!activeFile || !content) return;
       const { downloadAsAsciidoc } = await import('@/lib/export/export-convert');
-      downloadAsAsciidoc(activeFile.filename, renderableContent);
+      downloadAsAsciidoc(activeFile.filename, content);
     }),
-    [activeFile, renderableContent]
+    [activeFile, prepareRenderableContent]
   );
 
   // ── Workspace handlers ──────────────────────────────────────────────
