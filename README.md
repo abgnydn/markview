@@ -167,8 +167,7 @@ Public share links require deploying `apps/share-worker` to Cloudflare.
 PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Good starting points:
 
 - [Getting started docs](https://markview.ai/docs/)
-- [Good first issues](https://github.com/abgnydn/markview/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
-- [Open issues](https://github.com/abgnydn/markview/issues)
+- [Open issues](https://github.com/abgnydn/markview/issues) (look for labels like `good first issue` / `help wanted`)
 
 Fork, branch, run the checks, open a PR.
 
