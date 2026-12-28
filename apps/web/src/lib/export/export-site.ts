@@ -46,11 +46,14 @@ export async function downloadAsStaticSite(
   siteFolder.file('style.css', css);
 
   // Build each page
+  const pageBySource = new Map(pages.map((p) => [p.filename.toLowerCase(), p.htmlFilename]));
+  const pageByBasename = new Map(pages.map((p) => [p.filename.split('/').pop()!.toLowerCase(), p.htmlFilename]));
   for (const page of pages) {
     const sidebar = buildSidebar(pages, page.htmlFilename);
+    const content = rewriteInternalMarkdownLinks(page.content, page.htmlFilename, pageBySource, pageByBasename);
     const fullHtml = buildPageHtml(
       page.filename.replace(/\.md$/i, ''),
-      page.content,
+      content,
       sidebar,
       title,
       page.htmlFilename,
@@ -72,6 +75,26 @@ export async function downloadAsStaticSite(
 function encodeSitePath(filename: string): string {
   // Keep folder separators, but encode URL delimiters in each filename.
   return filename.split('/').map((segment) => encodeURIComponent(segment)).join('/');
+}
+
+function rewriteInternalMarkdownLinks(
+  html: string,
+  fromPage: string,
+  pageBySource: Map<string, string>,
+  pageByBasename: Map<string, string>
+): string {
+  // The app navigates internal markdown links by basename; exported static
+  // pages have no client-side router, so rewrite .md/.markdown hrefs to the
+  // matching exported HTML page (relative to the current page) and preserve
+  // any #fragment. External/scheme links and non-markdown hrefs are untouched.
+  return html.replace(/href="([^"]*?\.(?:md|markdown))(#[^"]*)?"/gi, (match, hrefPath: string, hash: string | undefined) => {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(hrefPath)) return match;
+    const key = hrefPath.replace(/\\/g, '/').toLowerCase();
+    const basename = key.split('/').pop()!;
+    const target = pageBySource.get(key) ?? pageByBasename.get(basename);
+    if (!target) return match;
+    return `href="${relativeSiteUrl(fromPage, target)}${hash ?? ''}"`;
+  });
 }
 
 /**
