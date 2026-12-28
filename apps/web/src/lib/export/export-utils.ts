@@ -125,7 +125,7 @@ export async function downloadAsHtml(
   theme: 'dark' | 'light'
 ): Promise<void> {
   const html = await renderMarkdownForExport(content);
-  const title = filename.replace(/\.md$/i, '');
+  const title = filename.replace(/\.(?:md|markdown)$/i, '');
   const fullHtml = buildSelfContainedHtml(title, html, theme);
   const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
   triggerDownload(blob, `${title}.html`);
