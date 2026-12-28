@@ -2,7 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from 'vitest';
-import { taskToggleOffset, toggleTaskAt } from '@/lib/markdown/tasks';
+import {
+  enableTaskCheckboxes,
+  taskToggleOffset,
+  taskToggleOffsets,
+  toggleTaskAt,
+  toggleTaskAtOffset,
+} from '@/lib/markdown/tasks';
 
 const doc = [
   '---',
@@ -68,5 +74,34 @@ describe('task list toggling', () => {
     const at1 = taskToggleOffset(plain, 1);
     expect(at1).not.toBeNull();
     expect(plain[at1!]).toBe('x');
+  });
+});
+
+
+describe('offset-addressed task toggling', () => {
+  it('flips only an exact current task marker and rejects stale offsets', () => {
+    const source = '- [ ] one\n- [ ] two';
+    const offsets = taskToggleOffsets(source);
+    expect(offsets).toHaveLength(2);
+    const next = toggleTaskAtOffset(source, offsets[1], true);
+    expect(next).toBe('- [ ] one\n- [x] two');
+    expect(toggleTaskAtOffset(source, offsets[1] + 1, true)).toBeNull();
+    expect(toggleTaskAtOffset(source, -1, true)).toBeNull();
+    expect(toggleTaskAtOffset('- [ ] fenced\n```\n- [ ] nope\n```', 9, true)).toBeNull();
+  });
+});
+
+
+describe('interactive task checkbox markup', () => {
+  it('enables tight and loose task checkboxes and leaves other inputs alone', () => {
+    const html = [
+      '<ul><li class="task-list-item"><input type="checkbox" disabled> Tight</li></ul>',
+      '<ul><li class="task-list-item">\n<p><input type="checkbox" checked disabled> Loose</p></li></ul>',
+      '<p><input type="checkbox" disabled> Raw</p>',
+    ].join('\n');
+    const out = enableTaskCheckboxes(html);
+    expect(out).toContain('<li class="task-list-item"><input type="checkbox"> Tight</li>');
+    expect(out).toContain('<li class="task-list-item">\n<p><input type="checkbox" checked> Loose</p></li>');
+    expect(out).toContain('<p><input type="checkbox" disabled> Raw</p>');
   });
 });

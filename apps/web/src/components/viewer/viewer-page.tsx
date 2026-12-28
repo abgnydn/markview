@@ -46,7 +46,13 @@ import { setAtmospherePaused } from '@/lib/atmosphere/pause';
 import { useEmbeddingsBackfill } from '@/hooks/use-embeddings-backfill';
 import { useViewerOverlays } from '@/hooks/use-viewer-overlays';
 import { parseFrontmatter } from '@/lib/markdown/frontmatter';
-import { toggleTaskAt, toggleTaskInYText } from '@/lib/markdown/tasks';
+import {
+  toggleTaskAt,
+  toggleTaskAtOffset,
+  toggleTaskInYText,
+  toggleTaskInYTextAtOffset,
+  type TaskOrigin,
+} from '@/lib/markdown/tasks';
 import { useViewerState } from '@/hooks/use-viewer-state';
 import { useKeyboardNav } from '@/hooks/use-keyboard-nav';
 import { usePolishEffects } from '@/hooks/use-polish-effects';
@@ -115,15 +121,57 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   const updateActiveFileContent = useWorkspaceStore((s) => s.updateActiveFileContent);
   const isContentLoading = useWorkspaceStore((s) => s.isContentLoading);
 
-  // Interactive task lists — flip the document-order Nth `- [ ]`/`- [x]`
-  // line in the source when its rendered checkbox is toggled, then persist.
+  // Interactive task lists — flip the matching `- [ ]`/`- [x]` line in the
+  // source when its rendered checkbox is toggled, then persist. Documents
+  // with transclusions pass the true source file/offset origin so a click on
+  // an embedded task never toggles an unrelated task in the active file.
   // During a collab session the shared Y.Text is the source of truth: flip
   // the character there (host AND guests) so every peer sees the toggle
   // and a later editor flush can't revert it.
-  const handleToggleTask = useCallback((index: number, checked: boolean) => {
+  const handleToggleTask = useCallback((index: number, checked: boolean, origin?: TaskOrigin | null) => {
+    // Tracked document but this checkbox couldn't be mapped to a source
+    // line — refuse instead of falling back to an active-file index.
+    if (origin === null) return;
+
     const collab = useCollabStore.getState();
     const guest = collab.isActive && !collab.isHost;
-    const fileId = guest ? collab.syncedActiveFileId : activeFileId;
+    const activeId = guest ? collab.syncedActiveFileId : activeFileId;
+
+    const applyToOrigin = async (targetId: string, offset: number) => {
+      if (collab.isActive) {
+        const yText = collab.getYText(targetId);
+        if (yText) {
+          if (!toggleTaskInYTextAtOffset(yText, offset, checked)) return;
+          // Hosts mirror edits to the active file into their local reader;
+          // embedded files update their Y.Text without touching the outer.
+          if (!guest && targetId === activeId) void updateActiveFileContent(yText.toString());
+          return;
+        }
+        if (guest) return; // guests have no local workspace row
+      }
+      const { db } = await import('@/lib/storage/db');
+      const current = targetId === activeId && activeFileContent != null
+        ? activeFileContent
+        : (await db.files.get(targetId))?.content;
+      if (current == null) return;
+      const next = toggleTaskAtOffset(current, offset, checked);
+      if (next === null) return;
+      if (targetId === activeId) await updateActiveFileContent(next);
+      else await db.files.update(targetId, { content: next });
+    };
+
+    if (origin) {
+      const targetId = origin.sourceId ?? activeId;
+      if (!targetId) return;
+      void applyToOrigin(targetId, origin.offset).catch((err) => {
+        console.warn('[viewer] failed to toggle transcluded task', err);
+      });
+      return;
+    }
+
+    // No transclusion expansion: the rendered checkbox index maps directly
+    // to the active file's Nth task line.
+    const fileId = activeId;
     const yText = collab.isActive && fileId ? collab.getYText(fileId) : null;
     if (yText) {
       if (!toggleTaskInYText(yText, index, checked)) return;
@@ -151,23 +199,26 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
   // from the shared Y.Doc.
   const isGuestMode = collabIsActive && !collabIsHost;
 
-  // Resolve `![[note]]` transclusions. Guests read the shared doc's synced
-  // files (their local workspace may hold unrelated notes, or nothing);
-  // local users read the active workspace's IndexedDB rows.
-  const resolveTransclusion = useCallback(async (name: string, heading?: string) => {
+  // Resolve `![[note]]` transclusions to full source + file id (heading
+  // selection happens in the expander so task offsets stay exact). Guests
+  // read the shared doc's synced files (their local workspace may hold
+  // unrelated notes, or nothing); local users read the active workspace's
+  // IndexedDB rows, preferring live Y.Text content during a host session.
+  const resolveTransclusion = useCallback(async (name: string) => {
+    const { findTransclusionTarget } = await import('@/lib/markdown/transclude');
     if (isGuestMode) {
-      const { resolveTransclusionFromFiles } = await import('@/lib/markdown/transclude');
-      return resolveTransclusionFromFiles(syncedFiles, (id) => getYText(id)?.toString(), name, heading);
+      const match = findTransclusionTarget(syncedFiles, name);
+      if (!match) return null;
+      return { fileId: match.id, content: getYText(match.id)?.toString() ?? '' };
     }
     if (!activeWorkspaceId) return null;
-    const [{ db }, { extractSection, findTransclusionTarget }] = await Promise.all([
-      import('@/lib/storage/db'),
-      import('@/lib/markdown/transclude'),
-    ]);
+    const { db } = await import('@/lib/storage/db');
     const files = await db.files.where('workspaceId').equals(activeWorkspaceId).toArray();
     const match = findTransclusionTarget(files, name);
     if (!match) return null;
-    return heading ? extractSection(match.content, heading) : match.content;
+    const collab = useCollabStore.getState();
+    const yText = collab.isActive ? collab.getYText(match.id) : null;
+    return { fileId: match.id, content: yText ? yText.toString() : match.content };
   }, [activeWorkspaceId, isGuestMode, syncedFiles, getYText]);
 
   // ── Drag-and-drop state ──────────────────────────────────────────
@@ -610,6 +661,11 @@ export function ViewerPage({ onGoHome, addFilesInputRef, onNavigateToFile }: Vie
             ) : effectiveContent != null ? (
               <MarkdownRenderer
                 content={frontmatterResult ? frontmatterResult.content : effectiveContent}
+                taskRootOffset={
+                  effectiveContent != null && frontmatterResult
+                    ? effectiveContent.length - frontmatterResult.content.length
+                    : 0
+                }
                 onHeadingsChange={handleHeadingsChange}
                 onHtmlRendered={handleHtmlRendered}
                 onNavigateToFile={handleNavigateToFile}
