@@ -69,12 +69,14 @@ function TreeItem({
   activeFileId,
   onSelect,
   onRemove,
+  readOnly,
 }: {
   node: TreeNode;
   depth: number;
   activeFileId: string | null;
   onSelect: (fileId: string) => void;
-  onRemove: (fileId: string) => void;
+  onRemove?: (fileId: string) => void;
+  readOnly: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(true);
 
@@ -108,6 +110,7 @@ function TreeItem({
                 activeFileId={activeFileId}
                 onSelect={onSelect}
                 onRemove={onRemove}
+                readOnly={readOnly}
               />
             ))}
           </div>
@@ -129,23 +132,25 @@ function TreeItem({
       // imported repos (which always render as trees) can be dragged onto
       // a workspace tab too. Intra-tree reorder stays unsupported — order
       // inside a tree comes from the path structure.
-      draggable={!!node.fileId}
+      draggable={!readOnly && !!node.fileId}
       onDragStart={(e) => {
-        if (node.fileId) e.dataTransfer.setData('application/x-markview-file', node.fileId);
+        if (!readOnly && node.fileId) e.dataTransfer.setData('application/x-markview-file', node.fileId);
       }}
     >
       <FileText size={14} className="sidebar-item-icon" />
       <span className="sidebar-item-name">{node.name}</span>
-      <button
-        className="sidebar-item-remove"
-        onClick={(e) => {
-          e.stopPropagation();
-          if (node.fileId) onRemove(node.fileId);
-        }}
-        title="Remove file"
-      >
-        <Trash2 size={12} />
-      </button>
+      {!readOnly && (
+        <button
+          className="sidebar-item-remove"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (node.fileId) onRemove?.(node.fileId);
+          }}
+          title="Remove file"
+        >
+          <Trash2 size={12} />
+        </button>
+      )}
     </div>
   );
 }
@@ -330,7 +335,8 @@ export function Sidebar({ onFileSelect, className }: { onFileSelect?: () => void
               depth={0}
               activeFileId={activeFileId}
               onSelect={(id) => { selectFile(id); onFileSelect?.(); }}
-              onRemove={setFileToRemove}
+              onRemove={isGuestMode ? undefined : setFileToRemove}
+              readOnly={isGuestMode}
             />
           ))
         ) : (
