@@ -27,8 +27,8 @@ const staticBody = `
   <p style="color:var(--zen-fg-soft,#a1a1aa);font-size:17px;line-height:1.75;margin-bottom:40px;max-width:720px;">MarkView is a local-first markdown editor and viewer. Your notes live in your browser by default. You can open it, write, import a repo, render diagrams, and export — without creating an account.</p>
 
   <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">1. Try it now</h2>
-  <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">Open <a href="/" style="color:var(--zen-accent,#a5b4fc);">the editor</a> in your browser. On first launch MarkView creates a local sample workspace so you can see real Markdown, code, math, tables, callouts, diagrams, and media right away. Your documents are stored locally in your browser (IndexedDB).</p>
-  <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">You can also install the desktop app for macOS, Windows, or Linux from the <a href="https://github.com/abgnydn/markview/releases/latest" style="color:var(--zen-accent,#a5b4fc);">releases page</a>. The desktop app works with local files on your machine.</p>
+  <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">Open <a href="/" style="color:var(--zen-fg,#e4e4e7);text-decoration:underline;text-decoration-color:var(--zen-accent,#a5b4fc);">the editor</a> in your browser. On first launch MarkView creates a local sample workspace so you can see real Markdown, code, math, tables, callouts, diagrams, and media right away. Your documents are stored locally in your browser (IndexedDB).</p>
+  <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">You can also install the desktop app for macOS, Windows, or Linux from the <a href="https://github.com/abgnydn/markview/releases/latest" style="color:var(--zen-fg,#e4e4e7);text-decoration:underline;text-decoration-color:var(--zen-accent,#a5b4fc);">releases page</a>. The desktop app works with local files on your machine.</p>
 
   <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">2. Create or open notes</h2>
   <ul style="color:var(--zen-fg-soft,#a1a1aa);line-height:2;padding-left:20px;margin:0 0 12px;">
@@ -50,7 +50,7 @@ const staticBody = `
 
   <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">4. Export and share</h2>
   <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">You can export documents to formats such as PDF, Word, PowerPoint, PNG, SVG, HTML, Markdown, RST, and AsciiDoc. Export runs locally in the app.</p>
-  <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">Sharing is optional. MarkView supports explicit live collaboration links (peer-to-peer over WebRTC) and explicit public share links. Only when you use those features does the relevant data leave your browser. See the <a href="/privacy/" style="color:var(--zen-accent,#a5b4fc);">Privacy Policy</a> for the exact network boundaries.</p>
+  <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">Sharing is optional. MarkView supports explicit live collaboration links (peer-to-peer over WebRTC) and explicit public share links. Only when you use those features does the relevant data leave your browser. See the <a href="/privacy/" style="color:var(--zen-fg,#e4e4e7);text-decoration:underline;text-decoration-color:var(--zen-accent,#a5b4fc);">Privacy Policy</a> for the exact network boundaries.</p>
 
   <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">5. Privacy and offline use</h2>
   <ul style="color:var(--zen-fg-soft,#a1a1aa);line-height:2;padding-left:20px;margin:0 0 12px;">
@@ -71,7 +71,7 @@ const staticBody = `
   <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">7. Start from a template</h2>
   <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">Copy one of these starters into a new note:</p>
   <h3 style="margin:16px 0 8px;color:var(--zen-fg,#fafafa);">Meeting notes</h3>
-  <pre style="white-space:pre-wrap;background:#18181b;padding:12px;border-radius:8px;color:#d4d4d8;overflow:auto;"># Meeting notes — &lt;topic&gt;
+  <pre style="white-space:pre-wrap;background:var(--zen-fg-ghost,#18181b);border:1px solid var(--zen-fg-ghost,#3f3f46);padding:12px;border-radius:8px;color:var(--zen-fg,#d4d4d8);overflow:auto;"># Meeting notes — &lt;topic&gt;
 Date: YYYY-MM-DD
 Attendees:
 
@@ -87,7 +87,7 @@ Attendees:
 ## Action items
 - [ ] Owner — task</pre>
   <h3 style="margin:16px 0 8px;color:var(--zen-fg,#fafafa);">RFC</h3>
-  <pre style="white-space:pre-wrap;background:#18181b;padding:12px;border-radius:8px;color:#d4d4d8;overflow:auto;"># RFC: &lt;title&gt;
+  <pre style="white-space:pre-wrap;background:var(--zen-fg-ghost,#18181b);border:1px solid var(--zen-fg-ghost,#3f3f46);padding:12px;border-radius:8px;color:var(--zen-fg,#d4d4d8);overflow:auto;"># RFC: &lt;title&gt;
 Status: Draft
 Owner:
 
@@ -97,24 +97,24 @@ Owner:
 ## Risks
 ## Rollout / verification</pre>
   <h3 style="margin:16px 0 8px;color:var(--zen-fg,#fafafa);">Research note</h3>
-  <pre style="white-space:pre-wrap;background:#18181b;padding:12px;border-radius:8px;color:#d4d4d8;overflow:auto;"># Research: &lt;question&gt;
+  <pre style="white-space:pre-wrap;background:var(--zen-fg-ghost,#18181b);border:1px solid var(--zen-fg-ghost,#3f3f46);padding:12px;border-radius:8px;color:var(--zen-fg,#d4d4d8);overflow:auto;"># Research: &lt;question&gt;
 ## Context
 ## Sources
 ## Findings
 ## Open questions
 ## Next step</pre>
   <h3 style="margin:16px 0 8px;color:var(--zen-fg,#fafafa);">Daily journal</h3>
-  <pre style="white-space:pre-wrap;background:#18181b;padding:12px;border-radius:8px;color:#d4d4d8;overflow:auto;"># Journal — YYYY-MM-DD
+  <pre style="white-space:pre-wrap;background:var(--zen-fg-ghost,#18181b);border:1px solid var(--zen-fg-ghost,#3f3f46);padding:12px;border-radius:8px;color:var(--zen-fg,#d4d4d8);overflow:auto;"># Journal — YYYY-MM-DD
 ## What I did
 ## What I learned
 ## What’s next</pre>
 
   <h2 style="font-size:1.35rem;margin:32px 0 12px;color:var(--zen-fg,#fafafa);">8. Need the source or want to contribute?</h2>
-  <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">MarkView is open source (Apache-2.0). Read the source, report issues, or contribute on <a href="https://github.com/abgnydn/markview" style="color:var(--zen-accent,#a5b4fc);">GitHub</a>. Good starting points: <a href="https://github.com/abgnydn/markview/issues" style="color:var(--zen-accent,#a5b4fc);">open issues</a> (look for <code>good first issue</code> / <code>help wanted</code> labels) and the <a href="https://github.com/abgnydn/markview/blob/main/CONTRIBUTING.md" style="color:var(--zen-accent,#a5b4fc);">contributing guide</a>.</p>
+  <p style="color:var(--zen-fg-soft,#a1a1aa);line-height:1.8;margin:0 0 12px;">MarkView is open source (Apache-2.0). Read the source, report issues, or contribute on <a href="https://github.com/abgnydn/markview" style="color:var(--zen-fg,#e4e4e7);text-decoration:underline;text-decoration-color:var(--zen-accent,#a5b4fc);">GitHub</a>. Good starting points: <a href="https://github.com/abgnydn/markview/issues" style="color:var(--zen-fg,#e4e4e7);text-decoration:underline;text-decoration-color:var(--zen-accent,#a5b4fc);">open issues</a> (look for <code>good first issue</code> / <code>help wanted</code> labels) and the <a href="https://github.com/abgnydn/markview/blob/main/CONTRIBUTING.md" style="color:var(--zen-fg,#e4e4e7);text-decoration:underline;text-decoration-color:var(--zen-accent,#a5b4fc);">contributing guide</a>.</p>
 
   <div style="margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;">
-    <a href="/" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:8px;background:#e5e7eb;color:#111827;text-decoration:none;font-weight:600;font-size:14px;">Open editor</a>
-    <a href="https://github.com/abgnydn/markview" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:8px;border:1px solid #3f3f46;color:var(--zen-fg,#e4e4e7);text-decoration:none;font-weight:500;font-size:14px;">View source</a>
+    <a href="/" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:8px;background:var(--zen-fg,#e5e7eb);color:var(--zen-bg-deep,#111827);text-decoration:none;font-weight:600;font-size:14px;">Open editor</a>
+    <a href="https://github.com/abgnydn/markview" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:8px;border:1px solid var(--zen-fg-faint,#3f3f46);color:var(--zen-fg,#e4e4e7);text-decoration:none;font-weight:500;font-size:14px;">View source</a>
   </div>
 </main>`;
 

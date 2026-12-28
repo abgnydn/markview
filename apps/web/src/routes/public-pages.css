@@ -8,6 +8,10 @@
  * fell back to browser-default blue/purple on the dark paper background.
  * Keep these rules theme-aware via the zen tokens so light and dark modes
  * both remain readable.
+ *
+ * Text/link ink uses `--zen-fg` / `--zen-bg-deep` (high contrast in both
+ * themes). `--zen-accent` is used for decorative underlines only, because
+ * the shared accent (#9b7dff) is below AA for small text on light paper.
  */
 
 .landing {
@@ -90,7 +94,7 @@
 }
 
 .landing-navbar-github:hover {
-  color: var(--zen-accent);
+  color: var(--zen-fg);
   background: var(--zen-fg-ghost);
 }
 
@@ -99,7 +103,7 @@
 .landing-footer-links a:focus-visible,
 .landing-legal-content a:focus-visible,
 .landing-cta:focus-visible {
-  outline: 2px solid var(--zen-accent);
+  outline: 2px solid var(--zen-fg);
   outline-offset: 2px;
 }
 
@@ -184,14 +188,15 @@
 }
 
 .landing-legal-content a {
-  color: var(--zen-accent);
+  color: var(--zen-fg);
   text-decoration: underline;
-  text-decoration-color: var(--zen-accent-soft);
+  text-decoration-color: var(--zen-accent);
   text-underline-offset: 2px;
 }
 
 .landing-legal-content a:hover {
-  text-decoration-color: var(--zen-accent);
+  text-decoration-color: var(--zen-fg);
+  text-decoration-thickness: 2px;
 }
 
 .landing-legal-content code,
@@ -238,9 +243,10 @@
 }
 
 .landing-cta:hover {
-  border-color: var(--zen-accent);
-  background: var(--zen-accent);
-  color: #120e1f;
+  border-color: var(--zen-fg);
+  background: var(--zen-fg);
+  color: var(--zen-bg-deep);
+  opacity: 0.92;
 }
 
 .landing-cta--secondary {
@@ -250,9 +256,9 @@
 }
 
 .landing-cta--secondary:hover {
-  background: transparent;
-  color: var(--zen-accent);
-  border-color: var(--zen-accent);
+  background: var(--zen-fg-ghost);
+  color: var(--zen-fg);
+  border-color: var(--zen-fg);
 }
 
 .landing-footer {
@@ -299,14 +305,14 @@
 .landing-footer-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 4px;
   color: var(--zen-fg-soft);
   text-decoration: none;
 }
 
 .landing-footer-links a:hover {
-  color: var(--zen-accent);
+  color: var(--zen-fg);
 }
 
 .landing-footer-links span {
@@ -339,7 +345,4 @@
     padding: 26px 16px 32px;
   }
 
-  .landing-footer-links a {
-    min-height: 44px;
-  }
 }
