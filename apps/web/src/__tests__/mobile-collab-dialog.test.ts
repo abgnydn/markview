@@ -21,9 +21,15 @@ describe("mobile collaboration dialogs", () => {
     expect(mobileMedia).toMatch(/\.collab-btn-icon\s*\{[^}]*min-width:\s*44px[^}]*min-height:\s*44px/i);
   });
 
-  it("stacks the dialog overlay above the mobile sidebar drawer", () => {
-    const overlayRule = collabCss.match(/\.collab-dialog-overlay\s*\{([^}]*)\}/)?.[1] ?? "";
-    const zIndex = Number(overlayRule.match(/z-index:\s*(\d+)/)?.[1] ?? 0);
-    expect(zIndex).toBeGreaterThan(1001);
+  it("keeps desktop palette stacking while raising the dialog above the mobile sidebar drawer", () => {
+    const baseOverlay = collabCss.match(/\.collab-dialog-overlay\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(Number(baseOverlay.match(/z-index:\s*(\d+)/)?.[1] ?? 0)).toBe(1000);
+
+    const overlayMedia = "@media (max-width: 768px), (hover: none) and (pointer: coarse)";
+    const start = css.indexOf(overlayMedia);
+    expect(start).toBeGreaterThanOrEqual(0);
+    const block = css.slice(start);
+    const mobileOverlay = block.match(/\.collab-dialog-overlay\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(Number(mobileOverlay.match(/z-index:\s*(\d+)/)?.[1] ?? 0)).toBeGreaterThan(1001);
   });
 });

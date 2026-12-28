@@ -595,6 +595,15 @@
   .presentation-numbuf { font-size: 34px !important; padding: 12px 22px !important; }
 }
 
+/* Collab dialogs opened from the mobile sidebar drawer must stack above it
+   (sidebar z-index 1001). Scoped to the same mobile/coarse-pointer condition
+   so the desktop command palette (z 1002) still sits above dialogs. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  .collab-dialog-overlay {
+    z-index: 1200 !important;
+  }
+}
+
 /* ────────────────────────────────────────────────────────────────────────
  * Collaboration dialogs (share / join) — phone-sized guest invitation flow.
  * The name input is 13px on desktop; iOS Safari zooms the viewport when a
