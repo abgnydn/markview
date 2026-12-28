@@ -5,6 +5,7 @@ import { useCollabStore } from '@/stores/collab-store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import { useFocusReturn } from '@/hooks/use-focus-return';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
+import '@/components/collab/collab.css';
 
 export function ShareDialog({ onClose }: { onClose: () => void }) {
   useFocusReturn(true);

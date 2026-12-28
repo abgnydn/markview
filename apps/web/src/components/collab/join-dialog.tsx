@@ -4,6 +4,7 @@ import { Users, X } from 'lucide-react';
 import { useCollabStore } from '@/stores/collab-store';
 import { useFocusReturn } from '@/hooks/use-focus-return';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
+import '@/components/collab/collab.css';
 
 export function JoinDialog({ roomId, onClose }: { roomId: string; onClose: () => void }) {
   useFocusReturn(true);
