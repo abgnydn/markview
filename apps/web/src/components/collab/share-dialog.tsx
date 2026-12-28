@@ -76,8 +76,9 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
         {!isActive ? (
           <div className="collab-dialog-body">
             <p className="collab-dialog-desc">
-              Share your workspace via peer-to-peer connection.
-              No server — documents transfer directly between browsers.
+              Share your workspace via WebRTC peer-to-peer.
+              A small signaling worker helps browsers find each other; documents
+              transfer directly between peers.
             </p>
             <p className="collab-dialog-desc">
               People with the link <strong>join live and edit together</strong> —
