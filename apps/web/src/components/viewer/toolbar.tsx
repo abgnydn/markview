@@ -251,12 +251,12 @@ export function Toolbar({ onAddFiles, onNewFile, readingStats, onTogglePresentat
                       <Edit3 size={16} /> Edit file
                     </button>
                   )}
-                  {onToggleSplitView && (
+                  {showLocalWorkspaceActions && onToggleSplitView && (
                     <button className="toolbar-overflow-item" onClick={() => { onToggleSplitView(); setShowOverflow(false); }}>
                       <Columns2 size={16} /> Split view
                     </button>
                   )}
-                  {onToggleDiffView && (
+                  {showLocalWorkspaceActions && onToggleDiffView && (
                     <button className="toolbar-overflow-item" onClick={() => { onToggleDiffView(); setShowOverflow(false); }}>
                       <FileCode2 size={16} /> Compare diff
                     </button>
