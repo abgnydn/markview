@@ -89,4 +89,26 @@ describe('PresenceAvatars file following', () => {
     await act(async () => { button.click(); });
     expect(setActiveFile).toHaveBeenCalledWith('f1');
   });
+
+  it('exposes each peer name and the follow action as the accessible label', async () => {
+    useCollabStore.setState({
+      peers: [
+        { ...peer, id: 2, name: 'Hana' },
+        { ...peer, id: 3, name: 'Hugo' },
+      ],
+    });
+    await act(async () => { root.render(<PresenceAvatars />); });
+    const buttons = container.querySelectorAll<HTMLButtonElement>('.mv-presence-avatar');
+    expect(buttons[0].getAttribute('aria-label')).toBe('Hana — follow to their current file');
+    expect(buttons[1].getAttribute('aria-label')).toBe('Hugo — follow to their current file');
+  });
+
+  it('omits the follow action from the label when the peer file is not visible', async () => {
+    useCollabStore.setState({
+      peers: [{ ...peer, name: 'Hana', activeFileId: 'missing' }],
+    });
+    await act(async () => { root.render(<PresenceAvatars />); });
+    const button = container.querySelector<HTMLButtonElement>('.mv-presence-avatar')!;
+    expect(button.getAttribute('aria-label')).toBe('Hana');
+  });
 });
