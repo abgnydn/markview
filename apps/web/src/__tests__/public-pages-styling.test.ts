@@ -40,6 +40,16 @@ describe("public docs/legal page styling", () => {
     }
   });
 
+  it("wraps the legal page content in a main landmark", () => {
+    for (const file of ["Privacy.tsx", "Terms.tsx"]) {
+      const src = fs.readFileSync(path.join(routesDir, file), "utf8");
+      expect(src, `${file} should render its content inside <main>`).toContain(
+        "<main style={{ padding: '40px 20px 80px', maxWidth: '800px', margin: '0 auto', width: '100%' }}>",
+      );
+      expect(src, `${file} should close its main landmark before the footer`).toMatch(/<\/main>\s*\n\s*\{\/\* Footer \*\/\}/);
+    }
+  });
+
   it("uses theme tokens rather than hardcoded light-on-dark hex colors", () => {
     const css = readCss();
     for (const file of ["Docs.tsx", "Privacy.tsx", "Terms.tsx"]) {
