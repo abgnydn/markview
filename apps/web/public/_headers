@@ -22,6 +22,9 @@
 # `max-age=0, must-revalidate` and every returning visitor pays a
 # conditional-request round trip per chunk. Paintings and OG cards are NOT
 # content-hashed, so they get bounded lifetimes instead of immutable.
+# Missing /assets/* paths are answered by public/assets/404.html (a 404
+# with no-store from Pages) so they are never stamped with this immutable
+# policy and cached as HTML.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 /atmospheres/*

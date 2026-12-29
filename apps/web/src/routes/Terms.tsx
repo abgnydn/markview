@@ -31,7 +31,7 @@ export default function TermsPage() {
       {/* Spacer for fixed navbar */}
       <div style={{ height: 64 }} />
 
-      <div style={{ padding: '40px 20px 80px', maxWidth: '800px', margin: '0 auto', width: '100%' }}>
+      <main style={{ padding: '40px 20px 80px', maxWidth: '800px', margin: '0 auto', width: '100%' }}>
         <h1 className="landing-section-title" style={{ fontSize: '2.5rem', marginBottom: '12px' }}>Terms of Service</h1>
         <p className="landing-meta">Last updated: July 24, 2026</p>
 
@@ -66,7 +66,7 @@ export default function TermsPage() {
           <h2>10. Contact</h2>
           <p>For questions about these Terms, please contact us at <a href="mailto:support@markview.ai">support@markview.ai</a>.</p>
         </div>
-      </div>
+      </main>
 
       {/* Footer */}
       <footer className="landing-footer">

@@ -31,7 +31,7 @@ export default function PrivacyPage() {
       {/* Spacer for fixed navbar */}
       <div style={{ height: 64 }} />
 
-      <div style={{ padding: '40px 20px 80px', maxWidth: '800px', margin: '0 auto', width: '100%' }}>
+      <main style={{ padding: '40px 20px 80px', maxWidth: '800px', margin: '0 auto', width: '100%' }}>
         <h1 className="landing-section-title" style={{ fontSize: '2.5rem', marginBottom: '12px' }}>Privacy Policy</h1>
         <p className="landing-meta">Last updated: December 28, 2026</p>
 
@@ -86,7 +86,7 @@ export default function PrivacyPage() {
           <h2>12. Contact</h2>
           <p>For privacy-related questions, please contact us at <a href="mailto:privacy@markview.ai">privacy@markview.ai</a>.</p>
         </div>
-      </div>
+      </main>
 
       {/* Footer */}
       <footer className="landing-footer">
