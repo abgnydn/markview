@@ -255,7 +255,8 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     // binds CodeMirror directly to each file's Y.Text, but nothing else
     // persists those edits — so without this the host's own work is lost
     // when the session ends or the tab closes. Debounced per file, and
-    // flushed eagerly on teardown / pagehide so nothing in flight is dropped.
+    // flushed eagerly on teardown / pagehide / tab hidden so nothing in
+    // flight is dropped or lost if a backgrounded tab is evicted.
     const contents = session.ydoc.getMap('contents');
     const dirty = new Set<string>();
     let flushTimer: number | null = null;
@@ -349,10 +350,17 @@ export const useCollabStore = create<CollabState>((set, get) => ({
 
     const onPageHide = () => flushDirty();
     window.addEventListener('pagehide', onPageHide);
+    // Backgrounded tabs can be evicted without a pagehide; flush as soon as
+    // the document is hidden while IndexedDB is still writable.
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') flushDirty();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
     const unsubFiles = () => {
       disposed = true;
       unsubWorkspace();
       window.removeEventListener('pagehide', onPageHide);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       contents.unobserveDeep(contentHandler);
       if (revisionTimer !== null) { clearTimeout(revisionTimer); revisionTimer = null; }
       unsubHostActive();
