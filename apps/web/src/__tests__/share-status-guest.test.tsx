@@ -109,6 +109,27 @@ describe('ShareStatus guest actions', () => {
     expect(container.querySelector('.collab-status-save')!.textContent).toContain('Saved');
   });
 
+  it('gives the people row a grouped participant summary and hides decorative initials', async () => {
+    useCollabStore.setState({
+      peers: [
+        { id: 2, name: 'Host', color: '#818cf8', activeFileId: 'f1', isHost: true },
+        { id: 3, name: 'Hana', color: '#34d399', activeFileId: 'f1', isHost: false },
+      ],
+    });
+    await act(async () => { root.render(<ShareStatus />); });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('.collab-status-pill')!.click();
+    });
+
+    const people = container.querySelector<HTMLElement>('.collab-status-people')!;
+    expect(people.getAttribute('role')).toBe('group');
+    expect(people.getAttribute('aria-label')).toBe('3 people in session: Guest (you), Host, Hana');
+    const avatars = people.querySelectorAll('.collab-status-avatar');
+    expect(avatars).toHaveLength(3);
+    avatars.forEach((avatar) => expect(avatar.getAttribute('aria-hidden')).toBe('true'));
+    expect(people.querySelector('.collab-status-people-label')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
   it('does not offer "Save a copy" to the host', async () => {
     useCollabStore.setState({ isHost: true });
     await act(async () => { root.render(<ShareStatus />); });

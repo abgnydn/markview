@@ -165,6 +165,9 @@ export function ShareStatus() {
 
   if (!isActive) return null;
   const peopleCount = peers.length + 1;
+  // Screen readers get one participant summary; the initial circles and
+  // visible count below are decorative duplicates of this same information.
+  const peopleSummary = [`${localUserName} (you)`, ...peers.map((peer) => peer.name)].join(', ');
   // The store URL carries the #k room secret — rebuilding from roomId
   // alone hands out a link recipients can never decrypt.
   const shareUrl = storeShareUrl ?? '';
@@ -268,9 +271,14 @@ export function ShareStatus() {
             </button>
           )}
 
-          <div className="collab-status-people">
+          <div
+            className="collab-status-people"
+            role="group"
+            aria-label={`${peopleCount} ${peopleCount === 1 ? 'person' : 'people'} in session: ${peopleSummary}`}
+          >
             <div
               className="collab-status-avatar"
+              aria-hidden="true"
               title={`${localUserName} (you)`}
               style={{ background: 'var(--zen-accent)' }}
             >
@@ -280,13 +288,14 @@ export function ShareStatus() {
               <div
                 key={peer.id}
                 className="collab-status-avatar"
+                aria-hidden="true"
                 title={peer.name}
                 style={{ background: peer.color }}
               >
                 {peer.name.charAt(0).toUpperCase()}
               </div>
             ))}
-            <span className="collab-status-people-label">
+            <span className="collab-status-people-label" aria-hidden="true">
               {peopleCount} {peopleCount === 1 ? 'person' : 'people'}
             </span>
           </div>
