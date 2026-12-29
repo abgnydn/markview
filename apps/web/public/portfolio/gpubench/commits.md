@@ -1,5 +1,10 @@
 # Commits — gpubench
 
+## 2026-12-29
+
+- `04:47` **fix(reference): align MountainCar CPU validation with shader reward s…** — +120 −2 — [`bea8091`](https://github.com/abgnydn/gpubench/commit/bea80913d339ea15bbd3ccba0d3447522bee7430)
+- `02:03` **feat(results): integrated v2 reliability, provenance, validity and pr…** — +2733 −198 — [`cc7bab3`](https://github.com/abgnydn/gpubench/commit/cc7bab3a85ccf9877d1c1e0107f115314e58b0c3)
+
 ## 2026-08-16
 
 - `02:02` **README: stop restating a moving tally; /api/results is the count** — +3 −4 — [`8e1dbd4`](https://github.com/abgnydn/gpubench/commit/8e1dbd4004ceb2f13f3a5035f1e6ea2c89dafdba)
@@ -83,5 +88,3 @@
 - `15:20` **feat: unify all demo layouts — shared CSS, P2P button, copy log** — +289 −272 — [`2e094b4`](https://github.com/abgnydn/gpubench/commit/2e094b4c6eba9376d72af2aaa91e9e846f1a0a3a)
 - `14:53` **fix: only broadcast and log on integer pipe improvement, not fractional** — +10 −7 — [`38b0c1e`](https://github.com/abgnydn/gpubench/commit/38b0c1e7402125544f2307b6e6c711cee2de7dbb)
 - `14:49` **fix: remove visualGen reference, update gen label** — +1 −1 — [`4fef766`](https://github.com/abgnydn/gpubench/commit/4fef76634a3d4a04a16c7f67f0d77906717ddf7a)
-- `14:43` **feat: single bird replay, proper P2P evaluate-then-accept** — +88 −130 — [`25efb2f`](https://github.com/abgnydn/gpubench/commit/25efb2fc8e15545573b83bebfc1a6808ff2721fc)
-- `14:33` **fix: fitness function — pipe count as integer, sub-pipe signals fract…** — +6 −5 — [`91d5099`](https://github.com/abgnydn/gpubench/commit/91d509960a97da46a83fb7aa668682a663adc390)

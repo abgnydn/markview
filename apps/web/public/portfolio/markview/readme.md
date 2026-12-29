@@ -10,6 +10,7 @@ Write, render, and share GitHub-flavored markdown locally in your browser — th
 [![Deploy](https://github.com/abgnydn/markview/actions/workflows/deploy.yml/badge.svg)](https://github.com/abgnydn/markview/actions/workflows/deploy.yml)
 [![Desktop](https://img.shields.io/badge/Desktop-macOS_·_Windows_·_Linux-111)](https://github.com/abgnydn/markview/releases)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-▶-ff6b6b)](https://markview.ai)
+[![Docs](https://img.shields.io/badge/Docs-Getting_started-0ea5e9)](https://markview.ai/docs/)
 
 <br />
 
@@ -70,10 +71,16 @@ rotate on a tempo you choose (every visit, hourly, daily, or pinned).
 
 - **Ambient life** — cranes, koi, butterflies, and crows drift through the
   scene, matched to the active pack.
-- **Enter the painting** — press a key and a depth map (ML when available, a
-  fast procedural fallback otherwise) turns the artwork into a Gaussian-splat
-  point cloud you can move through in 3D, with your documents floating as
-  aged-parchment cards.
+- **Enter the painting** — press a key and a depth map (ML after local-AI
+  opt-in on capable devices, an instant procedural fallback otherwise) turns
+  the artwork into a Gaussian-splat point cloud you can move through in 3D,
+  with your documents floating as aged-parchment cards.
+- **Smooth on phones** — at phone widths (≤768px) the reading paper spans the
+  viewport, so the background painting is not mounted or downloaded and only
+  its palette applies. Touch-only tablets and constrained devices default to a
+  static lite painting with no WebGL; full motion is one tap away, with a
+  reduced-resolution 30 fps budget. The optional ML depth model never
+  downloads until you opt into local AI.
 - **Per-pack theming** — each atmosphere carries its own ink palette and paper
   tone, so the whole UI shifts mood with the art.
 
@@ -157,8 +164,12 @@ Public share links require deploying `apps/share-worker` to Cloudflare.
 
 ## 🤝 Contributing
 
-PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Fork, branch, run the
-checks, open a PR.
+PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Good starting points:
+
+- [Getting started docs](https://markview.ai/docs/)
+- [Open issues](https://github.com/abgnydn/markview/issues) (look for labels like `good first issue` / `help wanted`)
+
+Fork, branch, run the checks, open a PR.
 
 ---
 

@@ -90,7 +90,7 @@ This benchmark site demonstrates kernel fusion — fusing sequential GPU dispatc
 - **Next.js 16** (App Router)
 - **WebGPU** compute shaders (WGSL)
 - **Cloudflare Workers** hosting (via OpenNext — see `wrangler.jsonc`)
-- **Cloudflare D1** (anonymous benchmark data)
+- **Cloudflare D1** (benchmark/device data; no account, name, email, or source IP attached to stored rows)
 - **Tailwind CSS v4**
 
 ## Development
@@ -104,13 +104,14 @@ npm run test:e2e  # Playwright, needs a WebGPU-capable machine
 
 ## Data Collection
 
-When users click Run, anonymous GPU stats and benchmark results are saved:
-- GPU model, vendor, architecture
-- Benchmark throughput (gen/s per benchmark, per-submit and batched)
-- Browser and OS (from user agent)
-- No personal data, no cookies, no IP logging
+When users click Run, benchmark/device stats and results are saved to the public results table:
+- GPU model, vendor, architecture, WebGPU limits/features, backend
+- Benchmark throughput (gen/s per benchmark, per-submit and batched) and timing stats, score, protocol version
+- Browser and OS (parsed from user agent), screen size, device pixel ratio, mobile flag
+- Timestamp and a random row UUID
+- No account, name, email, or source IP is attached to stored rows; the app reads request IP in memory for rate limiting. Provider/edge logging, retention, and cookie behavior are not verified by app source (see the privacy page).
 
-Submissions are anonymous and unauthenticated, so the server rejects
+Submissions are unauthenticated, so the server rejects
 structurally implausible rows (inconsistent min/mean/max/std, impossible
 throughputs) and rate-limits per IP; the dataset should still be treated as
 crowd-sourced telemetry, not a controlled experiment.
