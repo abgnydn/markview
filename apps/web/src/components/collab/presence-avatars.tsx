@@ -52,6 +52,10 @@ export function PresenceAvatars() {
               borderColor: p.color,
               color: p.color,
             }}
+            // The visible glyph is only an initial; expose the peer's name and
+            // the follow action to assistive tech instead of relying on title
+            // (which is ignored for the name once text content exists).
+            aria-label={`${p.name}${canFollow ? ' — follow to their current file' : ''}`}
             title={`${p.name}${canFollow ? ' — click to follow' : ''}`}
             onClick={() => { if (canFollow && p.activeFileId) follow(p.activeFileId); }}
           >
