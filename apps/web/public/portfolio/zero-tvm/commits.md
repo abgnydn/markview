@@ -1,25 +1,54 @@
 # Commits — zero-tvm
 
-## 2026-10-06
+## 2026-12-28
 
-- `06:13` **feat: 8-bit dense kernels serve kev-0.6b at 21/21 (kevq8) (#9)** — +550 −78 — [`0372074`](https://github.com/abgnydn/zero-tvm/commit/0372074905118bb74152c04cf379e4bd006f1a3b)
-- `04:14` **feat: boot-time GEMM autotune with persisted per-device pick (#8)** — +498 −38 — [`3b735fd`](https://github.com/abgnydn/zero-tvm/commit/3b735fd99dd0627374ac03870c674edc377f1d1d)
-- `03:57` **feat: serialize agent-server jobs through a FIFO queue (one at a time…** — +248 −9 — [`cc01339`](https://github.com/abgnydn/zero-tvm/commit/cc01339f76a0c5f2b09b1d28571eb5fce5615f8c)
-
-## 2026-10-02
-
-- `13:16` **fix: fold cSiluMul grid across z (qwen38 chunk corruption at cap 1024…** — +192 −43 — [`1095a21`](https://github.com/abgnydn/zero-tvm/commit/1095a2113b07be561c9f577d398398980ae4532d)
-- `05:27` **fix: hide local-weights cards off dev hosts (kev 401s on prod) (#5)** — +62 −3 — [`fce88d7`](https://github.com/abgnydn/zero-tvm/commit/fce88d75dcf4f6781d838b566db06494691e53b3)
-
-## 2026-09-28
-
-- `07:01` **feat: kev deciding characters on the roster with an in-place decision…** — +407 −41 — [`d1056af`](https://github.com/abgnydn/zero-tvm/commit/d1056afbed3e161d88fa4810efb766c535386f0a)
-- `04:58` **feat: qwen36 flagship default on every URL surface; Phi-3 stays the c…** — +129 −69 — [`b207a96`](https://github.com/abgnydn/zero-tvm/commit/b207a96deba9edc6a5120beea8f1dd24b63f842c)
-- `04:24` **chore: track opencode.jsonc project MCP overlay (context7 + chrome-de…** — +10 −0 — [`af45727`](https://github.com/abgnydn/zero-tvm/commit/af45727adfee52bb44717cacbb9d6a103ff45cd9)
-- `04:20` **feat: kev decision models over the engine + packed GDN question branc…** — +2948 −10 — [`c596dcc`](https://github.com/abgnydn/zero-tvm/commit/c596dcc080f9e9bd8ff651845f7b9c749e6c346b)
-- `03:58` **engine: GdnRewindRing + AbsorbedRecord, int8KV single-sourced to vari…** — +253 −180 — [`c224280`](https://github.com/abgnydn/zero-tvm/commit/c2242807dade31666d586662980752a97e95291c)
-- `03:55` **chore: move wonder-poc PoC to tools/wonder-poc (dev-only, off the bui…** — +272 −0 — [`f77aed5`](https://github.com/abgnydn/zero-tvm/commit/f77aed51947ea8b2bad0a278ff15f9b02ef3814f)
-
-## 2026-09-09
-
-- `12:13` **zero-tvm** — +208007 −0 — [`04a1544`](https://github.com/abgnydn/zero-tvm/commit/04a1544a342d92beddf75a2b3cfdfc67ff23c119)
+- `17:54` **Merge pull request #52 from abgnydn/feat/qwen4-chat-template** — +274 −15 — [`75e5955`](https://github.com/abgnydn/zero-tvm/commit/75e5955fe2f808f824f691fae9d5376ee353ff0f)
+- `17:42` **fix(tool-calls): route chatml-q4 to the XML dialect; drop stale dispa…** — +10 −8 — [`8a900fa`](https://github.com/abgnydn/zero-tvm/commit/8a900faf4a0f8e2b447f9d328c20d4e22a976aba)
+- `17:38` **feat(tokenizer): detect and render the Qwen4 chat template** — +264 −7 — [`92e0262`](https://github.com/abgnydn/zero-tvm/commit/92e0262d7fbbc5ba938df695885c79e67e6bc0c6)
+- `17:19` **Merge pull request #51 from abgnydn/fix/agent-stream-decode** — +177 −3 — [`869d06e`](https://github.com/abgnydn/zero-tvm/commit/869d06e877c9b930e63e9642b85c86e9fb3b6be1)
+- `17:08` **fix(agent): decode streamed output as growing prefix, not per token** — +177 −3 — [`7ead6b9`](https://github.com/abgnydn/zero-tvm/commit/7ead6b9945686522b0346164f9b077be32d329e1)
+- `16:52` **Merge pull request #50 from abgnydn/fix/gemma-stop-ids** — +99 −12 — [`8227926`](https://github.com/abgnydn/zero-tvm/commit/8227926c82adfadca5924daa34e1a4be126baf0c)
+- `16:50` **Merge pull request #49 from abgnydn/growth/bench-parity** — +57 −2 — [`aa48548`](https://github.com/abgnydn/zero-tvm/commit/aa485487c8ff0aa9db50e12a69907e0588d6cc20)
+- `16:39` **test(stop-ids): cover duplicate <end_of_turn> in config eos (gemma-3-…** — +7 −0 — [`12dc2a2`](https://github.com/abgnydn/zero-tvm/commit/12dc2a2a03c1dbd6584e22af9b57a365ba45cc46)
+- `16:37` **merge: sync with main after #48** — +315 −11 — [`7821dbf`](https://github.com/abgnydn/zero-tvm/commit/7821dbf527c38edaae8f2e2b325163137409185f)
+- `16:34` **fix(add-model): stop Gemma 3 turns on <end_of_turn> (106)** — +92 −12 — [`e5f5376`](https://github.com/abgnydn/zero-tvm/commit/e5f537600391c0a1408818f0335fbbf52a6ab3da)
+- `16:30` **Merge pull request #48 from abgnydn/fix/tokenizer-large-vocab** — +85 −7 — [`6c9bff6`](https://github.com/abgnydn/zero-tvm/commit/6c9bff613657ea684c04acedc55d5183213d156a)
+- `16:29` **Merge pull request #44 from abgnydn/feat/gemma-chat-template** — +230 −4 — [`03240c9`](https://github.com/abgnydn/zero-tvm/commit/03240c9c5bc9c1374515af47e3fd10d86ea44495)
+- `16:25` **merge: sync with main after #47** — +17 −1 — [`8d8c1c7`](https://github.com/abgnydn/zero-tvm/commit/8d8c1c7a5ad6abdcab957c4cb98f00195597fe1c)
+- `16:18` **merge: sync with main after #47 (share e2e race fix)** — +314 −18 — [`e5d4366`](https://github.com/abgnydn/zero-tvm/commit/e5d4366be9b0d67e40b4798f16a7b7f291a731ce)
+- `16:18` **Merge pull request #47 from abgnydn/fix/share-e2e-dc-race** — +17 −1 — [`f74ff87`](https://github.com/abgnydn/zero-tvm/commit/f74ff878ee2a4e6a3869f42edbb88b86fdc74289)
+- `16:12` **test(bench): pin shipped-model table to the registry** — +57 −2 — [`00fd470`](https://github.com/abgnydn/zero-tvm/commit/00fd47011b7af25166f8b85732ab649ffad17261)
+- `16:11` **Merge pull request #46 from abgnydn/growth/docs-quickstart** — +59 −5 — [`9d9e47b`](https://github.com/abgnydn/zero-tvm/commit/9d9e47b3928dd1d2222576523c12e224a870b714)
+- `16:11` **fix(tokenizer): load Gemma 3 tokenizer.json shape (262k vocab, pair m…** — +85 −7 — [`5c97ad3`](https://github.com/abgnydn/zero-tvm/commit/5c97ad3ad55a1a427ca2cbf0de3de1b1a2d2d53d)
+- `16:06` **fix(test): wait for fake chat datachannel before arming share guest** — +17 −1 — [`8ba1752`](https://github.com/abgnydn/zero-tvm/commit/8ba1752fd515a67e4efe9af93357a69a5b40783f)
+- `15:58` **docs(quickstart): state the real default model size and RAM need** — +59 −5 — [`cfd92d8`](https://github.com/abgnydn/zero-tvm/commit/cfd92d801f72e4ce8a6bb79ca3453e7d19047f4f)
+- `15:56` **Merge pull request #45 from abgnydn/growth/readme-onboard** — +135 −10 — [`a06d1a0`](https://github.com/abgnydn/zero-tvm/commit/a06d1a0f7289ddbc8df8735aba1d8d3abc8cb806)
+- `15:45` **docs(readme): correct add-model collision-guard wording and pin it** — +43 −16 — [`e8dde60`](https://github.com/abgnydn/zero-tvm/commit/e8dde60d019f119d003f9f544b46d6dc376257f7)
+- `15:40` **docs(readme): fix developer quick start and broken add-model example** — +107 −9 — [`2958cf3`](https://github.com/abgnydn/zero-tvm/commit/2958cf3298a87073675649a70af95d59300c2780)
+- `15:38` **Merge pull request #43 from abgnydn/growth/bench-discover** — +103 −2 — [`00f5c37`](https://github.com/abgnydn/zero-tvm/commit/00f5c3739176d9de09b49f09d3fb176f117da7a9)
+- `15:34` **feat(tokenizer): add Gemma 3 chat template renderer** — +230 −4 — [`c36dfcc`](https://github.com/abgnydn/zero-tvm/commit/c36dfcc1144ef6c4ef2567283358688ca098af26)
+- `15:25` **merge: sync with main after #41** — +256 −2 — [`4205e50`](https://github.com/abgnydn/zero-tvm/commit/4205e507a92c4bd981f1ac8e40a82b45174b77ec)
+- `15:22` **Merge pull request #41 from abgnydn/fix/share-host-left-settle** — +256 −2 — [`dd47c2f`](https://github.com/abgnydn/zero-tvm/commit/dd47c2f31644cd8a8daf06bc4f0729ec29e67247)
+- `15:20` **docs(bench): link the benchmarks page from landing and show the repro…** — +103 −2 — [`8e9b1a5`](https://github.com/abgnydn/zero-tvm/commit/8e9b1a597880de50ce0a65ada4bf73f33c0bd6c5)
+- `15:17` **Merge pull request #42 from abgnydn/growth/device-fit** — +124 −17 — [`6edfb3e`](https://github.com/abgnydn/zero-tvm/commit/6edfb3ef6d4c00d72e1106b9548f10c84464f2f6)
+- `15:07` **fix(share): settle guest reply when host link is lost mid-generation** — +45 −1 — [`7ba7264`](https://github.com/abgnydn/zero-tvm/commit/7ba72641a090f53a2fbfe76b9eeb001a15f150af)
+- `15:03` **fix(landing): require shader-f16 in the WebGPU device-fit probe** — +124 −17 — [`da4f2b3`](https://github.com/abgnydn/zero-tvm/commit/da4f2b3b82822e2e82487a8c0693c8cc387c0c1e)
+- `14:54` **test(share): add guest host-loss e2e baseline (red)** — +211 −1 — [`eee7d76`](https://github.com/abgnydn/zero-tvm/commit/eee7d76c59912feb6d91313d6abb165a07b3a6d9)
+- `14:47` **Merge pull request #40 from abgnydn/growth/first-action** — +111 −15 — [`46b2061`](https://github.com/abgnydn/zero-tvm/commit/46b2061eb5dfb67951070ad023fa76f7f133135b)
+- `14:35` **feat(landing): make first-run recommendation an actionable roster jump** — +111 −15 — [`a1f2ab8`](https://github.com/abgnydn/zero-tvm/commit/a1f2ab87af282cd36ebefd9e5c28a87bd9286fa8)
+- `13:52` **Merge pull request #39 from abgnydn/growth/first-run-ux** — +72 −5 — [`4547b9b`](https://github.com/abgnydn/zero-tvm/commit/4547b9bf5032b947e4c2f9c96c68e289c3b573d2)
+- `13:36` **Merge pull request #38 from abgnydn/feat/gemma3-d1152-tail** — +116 −18 — [`9576cdd`](https://github.com/abgnydn/zero-tvm/commit/9576cdd3bfebbb48c5d507a631dabd39e9bfd2e5)
+- `10:47` **chore(landing): harden first-run gate probe state** — +11 −4 — [`12259fd`](https://github.com/abgnydn/zero-tvm/commit/12259fdd072165108849ab492973b14b487c7cff)
+- `10:41` **fix(engine): ceil embedding D workgroup count for non-%256 hidden dims** — +11 −1 — [`1a86312`](https://github.com/abgnydn/zero-tvm/commit/1a863129086500c8926dd68403a2d9daa02cc681)
+- `10:38` **feat(landing): add real WebGPU check and first-run model recommendation** — +65 −5 — [`8e9bb1e`](https://github.com/abgnydn/zero-tvm/commit/8e9bb1e9b7ba0a6f5630974be03b68d7c02dbee9)
+- `10:33` **fix(norm): handle non-%256 hidden dim tails in add_norm/add3_norm** — +105 −17 — [`1bf6637`](https://github.com/abgnydn/zero-tvm/commit/1bf663714cf3bc4cbe6eb01f4c5f723ed03ac843)
+- `10:08` **Merge pull request #37 from abgnydn/fix/support-gelu-wording** — +2 −2 — [`427b87f`](https://github.com/abgnydn/zero-tvm/commit/427b87f8d32a15f9c004801cd227accdb8c6d336)
+- `10:03` **Merge pull request #36 from abgnydn/growth/bench-compat-landing** — +461 −5 — [`8fce25f`](https://github.com/abgnydn/zero-tvm/commit/8fce25f3fecb9e3c954b19a23c345ed7e9a8a49b)
+- `09:41` **docs: align benchmarks FFN row with GELU-tanh support** — +3 −3 — [`5fb16d3`](https://github.com/abgnydn/zero-tvm/commit/5fb16d374ad2a7333732865ee87e87a63e937667)
+- `09:39` **docs(compat): mark GeLU-tanh gated FFN as supported** — +2 −2 — [`6a66201`](https://github.com/abgnydn/zero-tvm/commit/6a66201328425cb90a418a2df3286ccd2b89193b)
+- `09:34` **merge: sync with main after #35** — +157 −8 — [`be00c42`](https://github.com/abgnydn/zero-tvm/commit/be00c423a5455c5d5e6ca8b0e672b27b4cc7b417)
+- `09:27` **Merge pull request #35 from abgnydn/feat/gemma3-gelu-ffn** — +157 −8 — [`09c522c`](https://github.com/abgnydn/zero-tvm/commit/09c522cde51375e3a5ede554543a7d03c8dd6e0d)
+- `08:11` **docs: apply missed benchmarks review fixes** — +6 −5 — [`d41dc2e`](https://github.com/abgnydn/zero-tvm/commit/d41dc2e27b4a9a4633b5d51ca54e817e7125cb18)
+- `07:54` **docs: address review findings on benchmarks page** — +4 −4 — [`af48938`](https://github.com/abgnydn/zero-tvm/commit/af489384b52ccb0aa80d2bc2d71d8aa62fdaa027)
+- `07:53` **fix(add-model): emit hiddenAct in generated spec and reject plain gelu** — +4 −1 — [`ef0f44f`](https://github.com/abgnydn/zero-tvm/commit/ef0f44f2efbd338d5115114a15fdb65822c905a3)
+- `07:37` **feat(docs): add benchmarks and model compatibility landing page** — +460 −5 — [`060dbe8`](https://github.com/abgnydn/zero-tvm/commit/060dbe8808f7c576c6a5b04b72704113c4ca0b6c)
