@@ -42,7 +42,7 @@ interface WorkspaceState {
 
   // Actions
   initialize: () => Promise<void>;
-  createWorkspace: (title: string, inputFiles: { filename: string; content: string }[]) => Promise<void>;
+  createWorkspace: (title: string, inputFiles: { filename: string; content: string; displayName?: string; order?: number }[]) => Promise<void>;
   switchWorkspace: (workspaceId: string) => Promise<void>;
   deleteWorkspace: (workspaceId: string) => Promise<void>;
   renameWorkspace: (workspaceId: string, title: string) => Promise<void>;
@@ -172,12 +172,17 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   createWorkspace: async (title, inputFiles) => {
     const id = generateId();
     const now = new Date();
-    const sorted = [...inputFiles].sort((a, b) => a.filename.localeCompare(b.filename));
+    // Shared-workspace copies arrive with the host's explicit order and
+    // display names; local imports without them keep alphabetical sorting.
+    const hasExplicitOrder = inputFiles.length > 0 && inputFiles.every((f) => typeof f.order === 'number');
+    const sorted = hasExplicitOrder
+      ? [...inputFiles].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      : [...inputFiles].sort((a, b) => a.filename.localeCompare(b.filename));
 
     const files: (FileMeta & { content: string })[] = sorted.map((f, i) => ({
       id: generateId(),
       filename: f.filename,
-      displayName: deriveDisplayName(f.filename),
+      displayName: f.displayName || deriveDisplayName(f.filename),
       content: f.content,
       order: i,
       size: new Blob([f.content]).size,

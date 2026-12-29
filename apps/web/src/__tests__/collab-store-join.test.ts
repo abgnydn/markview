@@ -411,12 +411,13 @@ describe('collab store joinRoom', () => {
     useCollabStore.getState().leaveSession();
   });
 
-  it('saves every shared file with its live content into a local workspace', async () => {
+  it('saves every shared file with its live content, shared order, and display name', async () => {
     const s = makeSession();
     h.createProvider.mockReturnValue(s.session);
+    // Deliberately not alphabetical: shared order must be preserved.
     const files = [
-      { id: 'f1', filename: 'intro.md', displayName: 'Intro', order: 0 },
-      { id: 'f2', filename: 'notes.md', displayName: 'Notes', order: 1 },
+      { id: 'f1', filename: 'zz-notes.md', displayName: 'Meeting Notes', order: 0 },
+      { id: 'f2', filename: 'aa-intro.md', displayName: 'Introduction', order: 1 },
     ];
     h.readFilesFromYDoc.mockReturnValue(files);
     h.readWorkspaceTitle.mockReturnValue('Team Handbook');
@@ -433,8 +434,8 @@ describe('collab store joinRoom', () => {
 
     expect(ok).toBe(true);
     expect(createWorkspace).toHaveBeenCalledWith('Team Handbook', [
-      { filename: 'intro.md', content: 'alpha GUEST-EDIT' },
-      { filename: 'notes.md', content: 'beta' },
+      { filename: 'zz-notes.md', displayName: 'Meeting Notes', order: 0, content: 'alpha GUEST-EDIT' },
+      { filename: 'aa-intro.md', displayName: 'Introduction', order: 1, content: 'beta' },
     ]);
 
     useCollabStore.getState().leaveSession();

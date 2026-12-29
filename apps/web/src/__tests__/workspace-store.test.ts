@@ -107,6 +107,18 @@ describe('workspace-store', () => {
     expect(s.files.length).toBe(2);
   });
 
+  it('preserves explicit shared order and display names when creating a workspace', async () => {
+    await useWorkspaceStore.getState().createWorkspace('Shared copy', [
+      { filename: 'zz-notes.md', displayName: 'Start Here', order: 0, content: 'first' },
+      { filename: 'aa-intro.md', displayName: 'Appendix', order: 1, content: 'second' },
+    ]);
+    const s = useWorkspaceStore.getState();
+    expect(s.files.map((f) => f.filename)).toEqual(['zz-notes.md', 'aa-intro.md']);
+    expect(s.files.map((f) => f.displayName)).toEqual(['Start Here', 'Appendix']);
+    expect(s.files.map((f) => f.order)).toEqual([0, 1]);
+    expect(s.activeFileContent).toBe('first');
+  });
+
   it('refuses to switch to a file belonging to another workspace', async () => {
     await useWorkspaceStore.getState().createWorkspace('A', [{ filename: 'a.md', content: 'alpha' }]);
     const aFile = useWorkspaceStore.getState().files[0];
