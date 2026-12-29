@@ -34,7 +34,7 @@ jobs:
       cancel-in-progress: false
     name: build + deploy
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
         with:
@@ -128,9 +128,12 @@ jobs:
           # document's entry chunk, and every chunk named in the HTML or the
           # entry chunk resolve with real asset MIME types, and require two
           # consecutive consistent reads. Convergence has been observed to
-          # take over ten minutes on some edges, so keep polling for up to
-          # fifteen, log the failing check each round, and include the
-          # cf-ray of the edge that answered so a stale PoP is identifiable.
+          # take 16-18 minutes on some edges: four releases timed out at the
+          # former 15-minute deadline and then passed verification on an
+          # immediate rerun. Keep polling for up to 22 minutes (with a 35-minute
+          # job timeout so build/deploy and the production smoke still fit),
+          # log the failing check each round, and include the cf-ray of the
+          # edge that answered so a stale PoP is identifiable.
           expected="$(git rev-parse HEAD)"
           reason=""
 
@@ -196,7 +199,7 @@ jobs:
             return 0
           }
 
-          deadline=$(( $(date +%s) + 900 ))
+          deadline=$(( $(date +%s) + 1320 ))
           streak=0
           attempt=0
           while [ "$(date +%s)" -lt "$deadline" ]; do
@@ -225,7 +228,7 @@ jobs:
               sleep 10
             fi
           done
-          echo "::error::Production deployment did not converge within 15 minutes — last: $reason"
+          echo "::error::Production deployment did not converge within 22 minutes — last: $reason"
           exit 1
 
       - name: Install smoke-test browser
