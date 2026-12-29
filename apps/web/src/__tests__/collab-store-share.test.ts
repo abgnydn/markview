@@ -15,6 +15,7 @@ const h = vi.hoisted(() => {
   };
   return {
     createProvider: vi.fn(),
+    updateFile: vi.fn(async (_id: string, _patch: { content?: string }) => 1),
     dbWorkspaces: new Map<string, { title: string }>(),
     dbFiles: new Map<string, { content: string; workspaceId: string; order: number; filename: string; displayName: string }>(),
     ws,
@@ -51,7 +52,7 @@ vi.mock('@/lib/storage/db', () => ({
         })),
       })),
       get: vi.fn(async (id: string) => h.dbFiles.get(id)),
-      update: vi.fn(async () => 1),
+      update: h.updateFile,
     },
   },
 }));
@@ -133,6 +134,7 @@ function makeAwarenessSession() {
 describe('collab store host live sync', () => {
   beforeEach(() => {
     h.createProvider.mockReset();
+    h.updateFile.mockClear();
     h.dbWorkspaces.clear();
     h.dbFiles.clear();
     h.wsListeners.clear();
@@ -250,6 +252,39 @@ describe('collab store host live sync', () => {
 
     expect(h.ws.activeFileContent).toBe('two LIVE');
     useCollabStore.getState().leaveSession();
+  });
+
+  it('flushes dirty host edits immediately when the tab becomes hidden', async () => {
+    const s = makeSession();
+    h.createProvider.mockReturnValue(s.session);
+    const original = Object.getOwnPropertyDescriptor(document, 'visibilityState');
+    const visibility = { value: 'hidden' as DocumentVisibilityState };
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibility.value });
+    try {
+      await useCollabStore.getState().shareWorkspace('ws1');
+      (s.ydoc.getMap('contents').get('f2') as Y.Text).insert(3, ' HIDDEN-EDIT');
+      expect(h.updateFile).not.toHaveBeenCalled();
+
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(h.updateFile).toHaveBeenCalledWith('f2', { content: 'two HIDDEN-EDIT' });
+
+      // A visible event does nothing; the dirty set was already flushed.
+      h.updateFile.mockClear();
+      visibility.value = 'visible';
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(h.updateFile).not.toHaveBeenCalled();
+
+      // Leaving the session removes the listener.
+      useCollabStore.getState().leaveSession();
+      h.updateFile.mockClear();
+      visibility.value = 'hidden';
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(h.updateFile).not.toHaveBeenCalled();
+    } finally {
+      useCollabStore.getState().leaveSession();
+      if (original) Object.defineProperty(document, 'visibilityState', original);
+      else delete (document as unknown as { visibilityState?: string }).visibilityState;
+    }
   });
 
   it('bumps contentRevision when a shared file changes for transclusion views', async () => {
