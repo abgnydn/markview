@@ -130,6 +130,54 @@ describe('ShareStatus guest actions', () => {
     expect(people.querySelector('.collab-status-people-label')!.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('shows a retryable error and toast when saving a copy fails, then allows retry', async () => {
+    saveSessionCopy.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const toasts: string[] = [];
+    const onToast = (e: Event) => {
+      const message = (e as CustomEvent<{ message?: string }>).detail?.message;
+      if (message) toasts.push(message);
+    };
+    window.addEventListener('markview:toast', onToast);
+    try {
+      await act(async () => { root.render(<ShareStatus />); });
+      await act(async () => {
+        container.querySelector<HTMLButtonElement>('.collab-status-pill')!.click();
+      });
+      await act(async () => {
+        container.querySelector<HTMLButtonElement>('.collab-status-save')!.click();
+      });
+
+      let save = container.querySelector<HTMLButtonElement>('.collab-status-save')!;
+      expect(save.disabled).toBe(false);
+      expect(save.textContent).toContain('Retry save');
+      expect(save.getAttribute('title')).toContain('Couldn’t save');
+      expect(toasts.filter((t) => t.includes('Couldn’t save'))).toHaveLength(1);
+
+      await act(async () => { save.click(); });
+      save = container.querySelector<HTMLButtonElement>('.collab-status-save')!;
+      expect(save.textContent).toContain('Saved');
+      expect(saveSessionCopy).toHaveBeenCalledTimes(2);
+      expect(toasts.filter((t) => t.includes('Couldn’t save'))).toHaveLength(1);
+    } finally {
+      window.removeEventListener('markview:toast', onToast);
+    }
+  });
+
+  it('surfaces a retryable error when saving a copy rejects', async () => {
+    saveSessionCopy.mockRejectedValueOnce(new Error('quota'));
+    await act(async () => { root.render(<ShareStatus />); });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('.collab-status-pill')!.click();
+    });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('.collab-status-save')!.click();
+    });
+
+    const save = container.querySelector<HTMLButtonElement>('.collab-status-save')!;
+    expect(save.textContent).toContain('Retry save');
+    expect(save.disabled).toBe(false);
+  });
+
   it('does not offer "Save a copy" to the host', async () => {
     useCollabStore.setState({ isHost: true });
     await act(async () => { root.render(<ShareStatus />); });

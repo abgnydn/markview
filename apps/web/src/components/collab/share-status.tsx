@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { useEffect, useRef, useState } from 'react';
-import { Users, Copy, Check, Square, ChevronDown, Download, RotateCw, Eye, EyeOff } from 'lucide-react';
+import { Users, Copy, Check, Square, ChevronDown, Download, RotateCw, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useCollabStore } from '@/stores/collab-store';
 
 /**
@@ -35,7 +35,7 @@ export function ShareStatus() {
   const [copied, setCopied] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(localUserName);
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [reconnecting, setReconnecting] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -77,7 +77,7 @@ export function ShareStatus() {
   }, []);
 
   const handleSaveCopy = async () => {
-    if (saveState !== 'idle') return;
+    if (saveState === 'saving' || saveState === 'saved') return;
     setSaveState('saving');
     let ok = false;
     try {
@@ -85,14 +85,19 @@ export function ShareStatus() {
     } catch {
       ok = false;
     }
-    setSaveState(ok ? 'saved' : 'idle');
-    if (ok) {
-      if (saveResetRef.current !== null) window.clearTimeout(saveResetRef.current);
-      saveResetRef.current = window.setTimeout(() => {
-        saveResetRef.current = null;
-        setSaveState('idle');
-      }, 2200);
+    if (!ok) {
+      setSaveState('error');
+      window.dispatchEvent(new CustomEvent('markview:toast', {
+        detail: { message: 'Couldn’t save a local copy. Your shared files are still in this session — try again.' },
+      }));
+      return;
     }
+    setSaveState('saved');
+    if (saveResetRef.current !== null) window.clearTimeout(saveResetRef.current);
+    saveResetRef.current = window.setTimeout(() => {
+      saveResetRef.current = null;
+      setSaveState('idle');
+    }, 2200);
   };
 
   const handleReconnect = async () => {
@@ -366,11 +371,23 @@ export function ShareStatus() {
               <button
                 className="collab-status-save"
                 onClick={() => void handleSaveCopy()}
-                disabled={saveState !== 'idle'}
-                title="Save the shared files as a local workspace"
+                disabled={saveState === 'saving' || saveState === 'saved'}
+                title={saveState === 'error'
+                  ? 'Couldn’t save a copy — try again'
+                  : 'Save the shared files as a local workspace'}
               >
-                {saveState === 'saved' ? <Check size={11} /> : <Download size={11} />}
-                {saveState === 'saved' ? 'Saved' : saveState === 'saving' ? 'Saving…' : 'Save a copy'}
+                {saveState === 'saved'
+                  ? <Check size={11} />
+                  : saveState === 'error'
+                    ? <AlertCircle size={11} />
+                    : <Download size={11} />}
+                {saveState === 'saved'
+                  ? 'Saved'
+                  : saveState === 'saving'
+                    ? 'Saving…'
+                    : saveState === 'error'
+                      ? 'Retry save'
+                      : 'Save a copy'}
               </button>
             )}
             <button
