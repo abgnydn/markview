@@ -725,6 +725,8 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     const title = uniqueCopyTitle(sharedTitle, existingTitles);
     const inputs = files.map((f) => ({
       filename: f.filename,
+      displayName: f.displayName,
+      order: f.order,
       content: yp!.readFileContent(_session.ydoc, f.id) ?? '',
     }));
     await useWorkspaceStore.getState().createWorkspace(title, inputs);

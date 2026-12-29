@@ -239,11 +239,13 @@ test.describe('collab guest editing', () => {
     // "intro" workspace is already present locally — the guest's save
     // takes the unique copy suffix instead of duplicating the title.
     await expect(guest.locator('.sidebar-title')).toHaveText('intro (copy)');
-    // The saved copy includes the mid-session file too — sorted first, so
-    // the guest lands on it; switch to intro to confirm the edit survived.
-    await expect(guest.locator('.markdown-content').first()).toContainText('Added mid-session.', { timeout: 15_000 });
-    await guest.locator('.sidebar-item', { hasText: 'intro' }).click();
+    // The saved copy preserves the shared order (intro, notes, extra), so
+    // the guest lands on the shared first file with the edit intact; the
+    // mid-session file was copied too and remains reachable.
     await expect(guest.locator('.markdown-content').first()).toContainText('GUEST-EDIT-TOKEN', { timeout: 15_000 });
+    await expect(guest.locator('.sidebar-nav .sidebar-item-name')).toHaveText(['intro', 'notes', 'extra']);
+    await guest.locator('.sidebar-item', { hasText: 'extra' }).click();
+    await expect(guest.locator('.markdown-content').first()).toContainText('Added mid-session.', { timeout: 15_000 });
 
     await guest.close();
   });
