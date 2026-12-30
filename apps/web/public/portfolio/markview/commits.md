@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 
+- `07:15` **chore(portfolio): daily sync 2026-12-29 (#373)** — +5296 −5225 — [`169fadd`](https://github.com/abgnydn/markview/commit/169fadd5d9c10cf164b0f43fc02bd8c2d97506e4)
 - `03:39` **fix(pages): return 404 for missing assets without cache poisoning (#372)** — +67 −37 — [`e5c3a20`](https://github.com/abgnydn/markview/commit/e5c3a20219d18f3ada8a04aa32582dc7c82470d2)
 - `02:27` **fix: surface retryable error when saving a shared copy fails (#371)** — +79 −14 — [`1e050eb`](https://github.com/abgnydn/markview/commit/1e050ebabd9cd70016102100aee8b60228efe018)
 - `01:42` **fix: flush host collab edits when the tab becomes hidden (#370)** — +45 −2 — [`a14b49e`](https://github.com/abgnydn/markview/commit/a14b49e2393d7fb4724e2cd41fab1d19c0f14c2a)
@@ -60,4 +61,3 @@
 
 - `22:33` **Fix-stale-content-when-reselecting-an-open-file (#323)** — +95 −4 — [`6cf2720`](https://github.com/abgnydn/markview/commit/6cf2720c7103b5f1047099cb92dfc2cf4f5f5b11)
 - `22:03` **docs: clarify standing approval for routine repository releases (#322)** — +1 −1 — [`7e0a0fd`](https://github.com/abgnydn/markview/commit/7e0a0fdde49bf7fc4dd3e147a6033bea03bfc917)
-- `21:03` **fix-editor-handle-image-drop-paste-without-local-workspace (#321)** — +199 −5 — [`8301034`](https://github.com/abgnydn/markview/commit/83010340f07084d7833feba927cd227570edc46c)

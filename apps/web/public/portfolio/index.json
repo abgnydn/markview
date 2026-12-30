@@ -1,10 +1,9 @@
 {
-  "generated_at": "2026-12-29T06:35:32.069Z",
+  "generated_at": "2026-12-30T01:15:18.090Z",
   "project_count": 41,
   "river_count": 500,
-  "activity_90d_total": 451,
+  "activity_90d_total": 450,
   "activity_90d": {
-    "2026-09-30": 2,
     "2026-10-02": 10,
     "2026-10-06": 9,
     "2026-12-18": 2,
@@ -17,7 +16,7 @@
     "2026-12-26": 45,
     "2026-12-27": 19,
     "2026-12-28": 98,
-    "2026-12-29": 9
+    "2026-12-29": 10
   },
   "categories": {
     "llm-inference": {
@@ -238,7 +237,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 153,
+      "stale_days": 154,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.20505470"
@@ -345,20 +344,20 @@
         "tauri",
         "vite"
       ],
-      "pushed_at": "2026-12-29T03:39:58Z",
+      "pushed_at": "2026-12-29T07:16:00Z",
       "default_branch": "main",
       "latest_tag": "desktop-v0.3.2",
       "commits_30d": 50,
       "commits_synced": 50,
       "last_commit": {
-        "sha": "e5c3a20219d18f3ada8a04aa32582dc7c82470d2",
-        "short_sha": "e5c3a20",
-        "message": "fix(pages): return 404 for missing assets without cache poisoning (#372)",
-        "type": "fix",
-        "date": "2026-12-29T03:39:56Z",
-        "url": "https://github.com/abgnydn/markview/commit/e5c3a20219d18f3ada8a04aa32582dc7c82470d2",
-        "additions": 67,
-        "deletions": 37
+        "sha": "169fadd5d9c10cf164b0f43fc02bd8c2d97506e4",
+        "short_sha": "169fadd",
+        "message": "chore(portfolio): daily sync 2026-12-29 (#373)",
+        "type": "chore",
+        "date": "2026-12-29T07:15:58Z",
+        "url": "https://github.com/abgnydn/markview/commit/169fadd5d9c10cf164b0f43fc02bd8c2d97506e4",
+        "additions": 5296,
+        "deletions": 5225
       },
       "status": "flagship",
       "open_issues": 4,
@@ -411,7 +410,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 168,
+      "stale_days": 169,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.20506887"
@@ -461,7 +460,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 175,
+      "stale_days": 176,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.20496086"
@@ -520,7 +519,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 0,
+      "stale_days": 1,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.20838918"
@@ -673,7 +672,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 213,
+      "stale_days": 214,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -730,7 +729,7 @@
       },
       "status": "library",
       "open_issues": 0,
-      "stale_days": 216,
+      "stale_days": 217,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -939,7 +938,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 224,
+      "stale_days": 225,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -1037,7 +1036,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 115,
+      "stale_days": 116,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": null
@@ -1085,7 +1084,7 @@
       },
       "status": "flagship",
       "open_issues": 0,
-      "stale_days": 168,
+      "stale_days": 169,
       "live_ok": null,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.20505472"
@@ -1134,7 +1133,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 134,
+      "stale_days": 135,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -1351,7 +1350,7 @@
       },
       "status": "paper-artifact",
       "open_issues": 0,
-      "stale_days": 153,
+      "stale_days": 154,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.19344276"
@@ -1402,7 +1401,7 @@
       },
       "status": "paper-artifact",
       "open_issues": 0,
-      "stale_days": 153,
+      "stale_days": 154,
       "live_ok": true,
       "has_citation": true,
       "citation_doi": "10.5281/zenodo.19331833"
@@ -1502,7 +1501,7 @@
       },
       "status": "derivative",
       "open_issues": 0,
-      "stale_days": 213,
+      "stale_days": 214,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -1551,7 +1550,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 213,
+      "stale_days": 214,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -1601,7 +1600,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 222,
+      "stale_days": 223,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1651,7 +1650,7 @@
       },
       "status": "library",
       "open_issues": 0,
-      "stale_days": 223,
+      "stale_days": 224,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1700,7 +1699,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 223,
+      "stale_days": 224,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1748,7 +1747,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 223,
+      "stale_days": 224,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1798,7 +1797,7 @@
       },
       "status": "library",
       "open_issues": 0,
-      "stale_days": 223,
+      "stale_days": 224,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1847,7 +1846,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 238,
+      "stale_days": 239,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1906,7 +1905,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 238,
+      "stale_days": 239,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -1956,7 +1955,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 238,
+      "stale_days": 239,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -2056,7 +2055,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 245,
+      "stale_days": 246,
       "live_ok": true,
       "has_citation": false,
       "citation_doi": null
@@ -2103,7 +2102,7 @@
       },
       "status": "library",
       "open_issues": 0,
-      "stale_days": 271,
+      "stale_days": 272,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -2154,7 +2153,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 275,
+      "stale_days": 276,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -2203,7 +2202,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 275,
+      "stale_days": 276,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -2255,7 +2254,7 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 275,
+      "stale_days": 276,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
@@ -2306,13 +2305,26 @@
       },
       "status": "experiment",
       "open_issues": 0,
-      "stale_days": 284,
+      "stale_days": 285,
       "live_ok": null,
       "has_citation": false,
       "citation_doi": null
     }
   ],
   "commits": [
+    {
+      "slug": "markview",
+      "name": "markview",
+      "language": "TypeScript",
+      "sha": "169fadd5d9c10cf164b0f43fc02bd8c2d97506e4",
+      "short_sha": "169fadd",
+      "message": "chore(portfolio): daily sync 2026-12-29 (#373)",
+      "type": "chore",
+      "date": "2026-12-29T07:15:58Z",
+      "url": "https://github.com/abgnydn/markview/commit/169fadd5d9c10cf164b0f43fc02bd8c2d97506e4",
+      "additions": 5296,
+      "deletions": 5225
+    },
     {
       "slug": "gpubench",
       "name": "gpubench",
@@ -3625,19 +3637,6 @@
       "url": "https://github.com/abgnydn/markview/commit/7e0a0fdde49bf7fc4dd3e147a6033bea03bfc917",
       "additions": 1,
       "deletions": 1
-    },
-    {
-      "slug": "markview",
-      "name": "markview",
-      "language": "TypeScript",
-      "sha": "83010340f07084d7833feba927cd227570edc46c",
-      "short_sha": "8301034",
-      "message": "fix-editor-handle-image-drop-paste-without-local-workspace (#321)",
-      "type": "other",
-      "date": "2026-12-26T21:03:04Z",
-      "url": "https://github.com/abgnydn/markview/commit/83010340f07084d7833feba927cd227570edc46c",
-      "additions": 199,
-      "deletions": 5
     },
     {
       "slug": "webgpu-q",
