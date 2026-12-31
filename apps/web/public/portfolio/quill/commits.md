@@ -1,5 +1,9 @@
 # Commits — quill
 
+## 2026-12-30
+
+- `04:51` **Rebuild Nib landing as Private Press (#15)** — +581 −641 — [`6cdb8e9`](https://github.com/abgnydn/nib/commit/6cdb8e9703f37279b648848dc2c0d3e4a4077b8a)
+
 ## 2026-10-06
 
 - `06:33` **Merge pull request #14 from abgnydn/claude/fallback-height-cap** — +12 −3 — [`67e56ed`](https://github.com/abgnydn/nib/commit/67e56ed4f347b57714d8bfb68bdb36c9cac0bc0d)
@@ -81,4 +85,3 @@
 - `17:17` **90-case held-out + no-filter ablation dataset** — +3964 −1 — [`4e5d72c`](https://github.com/abgnydn/nib/commit/4e5d72c7a423c3a497510451db593dc9a43484f9)
 - `12:12` **v2.3 dataset: 780 samples — pure self-bootstrap, no new targeted seeds** — +1560 −0 — [`27c25c6`](https://github.com/abgnydn/nib/commit/27c25c6214652743113e2f90a9c3a38c83af0d0c)
 - `12:02` **writeup: $0 self-improving RSFT loop on Qwen 2.5-1.5B** — +217 −0 — [`0686ebd`](https://github.com/abgnydn/nib/commit/0686ebd1b04a53f8609ff7beb6f18bd370036f81)
-- `11:22` **v2.2 verified: 93.3% on 60-case held-out, +5pp over v2.1, strict domi…** — +1145 −0 — [`35805c4`](https://github.com/abgnydn/nib/commit/35805c4b13d93b4e31c3a385242712bbf1ac4843)

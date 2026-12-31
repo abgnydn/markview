@@ -1,5 +1,9 @@
 # Commits — markview
 
+## 2026-12-30
+
+- `02:20` **chore(portfolio): daily sync 2026-12-30 (#374)** — +54 −55 — [`c29832e`](https://github.com/abgnydn/markview/commit/c29832e7afa4336198b704ea118ed982f6d76aae)
+
 ## 2026-12-29
 
 - `07:15` **chore(portfolio): daily sync 2026-12-29 (#373)** — +5296 −5225 — [`169fadd`](https://github.com/abgnydn/markview/commit/169fadd5d9c10cf164b0f43fc02bd8c2d97506e4)
@@ -60,4 +64,3 @@
 ## 2026-12-26
 
 - `22:33` **Fix-stale-content-when-reselecting-an-open-file (#323)** — +95 −4 — [`6cf2720`](https://github.com/abgnydn/markview/commit/6cf2720c7103b5f1047099cb92dfc2cf4f5f5b11)
-- `22:03` **docs: clarify standing approval for routine repository releases (#322)** — +1 −1 — [`7e0a0fd`](https://github.com/abgnydn/markview/commit/7e0a0fdde49bf7fc4dd3e147a6033bea03bfc917)
